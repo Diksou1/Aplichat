@@ -1,0 +1,5 @@
+﻿steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-f', 'Dockerfile.wa-webhook', '-t', 'gcr.io/cubic-9dfb1/iconos-crm-backend:wa-webhook-v1', '.']
+images:
+  - 'gcr.io/cubic-9dfb1/iconos-crm-backend:wa-webhook-v1'

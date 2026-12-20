@@ -1,0 +1,8 @@
+{
+  "name": "BotCRM & Live Intervene",
+  "description": "A comprehensive CRM for managing bot users and conversations, featuring live chat intervention, user tagging, and AI-powered response suggestions.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

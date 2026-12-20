@@ -1,0 +1,2 @@
+FROM gcr.io/cubic-9dfb1/iconos-crm-backend:wa-cobros-v2
+COPY dist/services/erpMetPagoService.js /app/dist/services/erpMetPagoService.js

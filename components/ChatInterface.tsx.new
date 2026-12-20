@@ -1,0 +1,1518 @@
+
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  Search,
+  MoreVertical,
+  Plus,
+  Send,
+  CheckCheck,
+  Bot,
+  User as UserIcon,
+  Pause,
+  Play,
+  Archive,
+  Paperclip,
+  Smile,
+  Mic,
+  MessageSquare,
+  Tag,
+  Info,
+  ChevronDown,
+  ArrowLeft,
+  ChevronRight,
+  Mail,
+  X,
+  Copy,
+  Edit,
+  Trash2,
+  Building,
+  Grid3x3,
+  List,
+  Zap,
+  Star,
+  LogOut,
+  Check,
+  AlertCircle,
+  Bell,
+  BellOff,
+  Megaphone,
+  Clock,
+  Heart,
+  AlertTriangle,
+  Shield,
+  CheckSquare,
+  Calendar,
+  FileText,
+  Image,
+  Camera,
+  Video,
+  Headphones,
+  BarChart3,
+  Menu,
+  ShoppingBag,
+  Receipt,
+  Users,
+  Leaf,
+  Coffee,
+  MapPin,
+  Activity,
+  Lightbulb,
+  Hash,
+  Flag,
+  Phone,
+  ExternalLink,
+  Reply,
+  ChevronsRight,
+  Globe,
+  Link2,
+  Folder,
+  RefreshCcw,
+  Pin
+} from 'lucide-react';
+import { BotUser, ChatMessage, Poll, MessageType, ScheduledEvent, PaymentFormat } from '../types';
+import { getBotResponse } from '../services/geminiService';
+import { CampaignCreator } from './CampaignCreator';
+import { emojiCategories, emojisByCategory } from './emojiData';
+import { EmojiText } from './EmojiText';
+import { EmojiInput } from './EmojiInput';
+import { PollCreator } from './PollCreator';
+import { EventCreator } from './EventCreator';
+import { MediaPicker } from './MediaPicker';
+import { DocumentPicker } from './DocumentPicker';
+import { CameraCapture } from './CameraCapture';
+import { ImageEditor } from './ImageEditor';
+import { AudioRecorder } from './AudioRecorder';
+import { ContactPicker } from './ContactPicker';
+import { VideoPreview } from './VideoPreview';
+import { SchedulerCalendar } from './SchedulerCalendar';
+import twemoji from 'twemoji';
+
+const API_BASE_URL = 'http://localhost:3001/api';
+const SERVER_URL = 'http://localhost:3001';
+
+const getFullMediaUrl = (url: string | undefined): string => {
+  if (!url) return '';
+  if (url.startsWith('blob:') || url.startsWith('http')) return url;
+  if (url.startsWith('/uploads')) {
+    return `${SERVER_URL}${url}`;
+  }
+  return url;
+};
+
+interface QuickReply {
+  id: string;
+  label: string;
+  message: string;
+}
+
+interface ChatInterfaceProps {
+  users: BotUser[];
+  onUpdateUser: (updatedUser: BotUser) => void;
+}
+
+// ✅ Control global de audio (WhatsApp-style: solo UN audio reproduce a la vez)
+class AudioController {
+  private currentAudio: { audio: HTMLAudioElement; setPlaying: (playing: boolean) => void } | null = null;
+
+  playAudio(audio: HTMLAudioElement, setPlaying: (playing: boolean) => void) {
+    if (this.currentAudio && this.currentAudio.audio !== audio) {
+      this.currentAudio.audio.pause();
+      this.currentAudio.setPlaying(false);
+    }
+    this.currentAudio = { audio, setPlaying };
+    audio.play();
+    setPlaying(true);
+  }
+
+  pauseAudio(audio: HTMLAudioElement, setPlaying: (playing: boolean) => void) {
+    if (this.currentAudio && this.currentAudio.audio === audio) {
+      audio.pause();
+      setPlaying(false);
+    }
+  }
+
+  clearCurrent(audio: HTMLAudioElement) {
+    if (this.currentAudio && this.currentAudio.audio === audio) {
+      this.currentAudio = null;
+    }
+  }
+}
+
+const audioController = new AudioController();
+
+// ✅ Cache de duraciones de audio (estilo WhatsApp - duración se calcula una sola vez)
+const audioDurationCache = new Map<string, number>();
+
+let audioContext: AudioContext | null = null;
+const getAudioContext = () => {
+  if (!audioContext) {
+    audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+  }
+  return audioContext;
+};
+
+const getAudioDurationFromUrl = async (url: string): Promise<number> => {
+  if (!url) return 0;
+  if (audioDurationCache.has(url)) {
+    const cached = audioDurationCache.get(url);
+    if (cached !== undefined && cached > 0) return cached;
+  }
+  try {
+    const response = await fetch(url);
+    const arrayBuffer = await response.arrayBuffer();
+    const audioContext = getAudioContext();
+    if (audioContext.state === 'suspended') {
+      audioContext.resume().catch(() => { });
+    }
+    const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+    const duration = audioBuffer.duration;
+    if (duration > 0) {
+      audioDurationCache.set(url, duration);
+    }
+    return duration;
+  } catch (error) {
+    console.warn(`No se pudo decodificar la duración para ${url}:`, error);
+    return 0;
+  }
+};
+
+const AudioDurationInList: React.FC<{ src: string }> = ({ src }) => {
+  const [duration, setDuration] = useState<number>(0);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!src) return;
+    const fullSrc = getFullMediaUrl(src);
+    if (audioDurationCache.has(fullSrc)) {
+      const cachedDuration = audioDurationCache.get(fullSrc);
+      if (cachedDuration && cachedDuration > 0) {
+        setDuration(cachedDuration);
+        return;
+      }
+    }
+    const loadDuration = async () => {
+      setIsLoading(true);
+      try {
+        const audio = new Audio(fullSrc);
+        audio.preload = 'metadata';
+        const nativeDuration = await new Promise<number>((resolve) => {
+          const timeout = setTimeout(() => resolve(0), 1000);
+          audio.onloadedmetadata = () => {
+            clearTimeout(timeout);
+            resolve(audio.duration);
+          };
+          audio.onerror = () => {
+            clearTimeout(timeout);
+            resolve(0);
+          };
+        });
+        if (nativeDuration > 0 && isFinite(nativeDuration)) {
+          audioDurationCache.set(fullSrc, nativeDuration);
+          setDuration(nativeDuration);
+        } else {
+          const decodedDuration = await getAudioDurationFromUrl(fullSrc);
+          if (decodedDuration > 0) {
+            setDuration(decodedDuration);
+          }
+        }
+      } catch (error) {
+        console.error('Error obteniendo duración del audio:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadDuration();
+  }, [src]);
+
+  const formatTime = (seconds: number) => {
+    if (!isFinite(seconds) || isNaN(seconds) || seconds < 0) return '0:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  if (!src) return <span className="audio-duration text-[13px] text-white/70">0:00</span>;
+  const cachedDuration = audioDurationCache.get(src);
+  const displayDuration = cachedDuration || duration;
+
+  return (
+    <span className="audio-duration text-[13px] text-white/70" dir="auto" style={{ minHeight: 0 }}>
+      {displayDuration > 0 ? formatTime(displayDuration) : (isLoading ? '...' : '0:00')}
+    </span>
+  );
+};
+
+// Componente para archivos de audio subidos (no grabados) - Estilo WhatsApp
+const AudioFilePlayer: React.FC<{ src: string, fileName?: string }> = ({ src, fileName }) => {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const fullSrc = getFullMediaUrl(src);
+
+  useEffect(() => {
+    if (audioRef.current) {
+      const audio = audioRef.current;
+      const updateProgress = () => {
+        setCurrentTime(audio.currentTime);
+        if (audio.duration > 0) {
+          setProgress((audio.currentTime / audio.duration) * 100);
+          if (!audioDurationCache.has(fullSrc)) {
+             audioDurationCache.set(fullSrc, audio.duration);
+          }
+        }
+      };
+      
+      const onEnded = () => {
+        setIsPlaying(false);
+        setProgress(0);
+        setCurrentTime(0);
+        audioController.clearCurrent(audio);
+      };
+
+      const onLoadedMetadata = () => {
+        if (audio.duration > 0) {
+          setDuration(audio.duration);
+          audioDurationCache.set(fullSrc, audio.duration);
+        }
+      };
+
+      audio.addEventListener('timeupdate', updateProgress);
+      audio.addEventListener('ended', onEnded);
+      audio.addEventListener('loadedmetadata', onLoadedMetadata);
+      
+      // Intentar cargar duración desde cache si existe
+      if (audioDurationCache.has(fullSrc)) {
+        setDuration(audioDurationCache.get(fullSrc) || 0);
+      } else {
+        getAudioDurationFromUrl(fullSrc).then(d => {
+          if (d > 0) {
+            setDuration(d);
+            audioDurationCache.set(fullSrc, d);
+          }
+        });
+      }
+
+      return () => {
+        audio.removeEventListener('timeupdate', updateProgress);
+        audio.removeEventListener('ended', onEnded);
+        audio.removeEventListener('loadedmetadata', onLoadedMetadata);
+      };
+    }
+  }, [fullSrc]);
+
+  const togglePlay = () => {
+    if (!audioRef.current) return;
+    if (isPlaying) {
+      audioController.pauseAudio(audioRef.current, setIsPlaying);
+    } else {
+      audioController.playAudio(audioRef.current, setIsPlaying);
+    }
+  };
+
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!audioRef.current) return;
+    const seekTime = (parseFloat(e.target.value) / 100) * duration;
+    audioRef.current.currentTime = seekTime;
+    setProgress(parseFloat(e.target.value));
+  };
+
+  const formatTime = (seconds: number) => {
+    if (!isFinite(seconds) || isNaN(seconds) || seconds < 0) return '0:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  return (
+    <div className="bg-[#202c33] rounded-xl p-3 flex items-center gap-3 min-w-[280px] border border-white/5 shadow-md">
+      <audio ref={audioRef} src={fullSrc} preload="metadata" />
+      
+      <button 
+        onClick={togglePlay}
+        className="w-12 h-12 rounded-full bg-[#00a884] flex items-center justify-center text-white hover:bg-[#06cf9c] transition-colors shadow-lg active:scale-95"
+      >
+        {isPlaying ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 fill-current ml-1" />}
+      </button>
+
+      <div className="flex-1 flex flex-col gap-1.5 min-w-0">
+        <div className="flex justify-between items-center px-1">
+          <span className="text-[13px] font-semibold text-white/90 truncate max-w-[150px]">
+            {fileName || 'Archivo de audio'}
+          </span>
+          <span className="text-[11px] text-[#8696a0] font-medium">
+            {formatTime(currentTime)} / {formatTime(duration)}
+          </span>
+        </div>
+        
+        <div className="relative h-1.5 w-full bg-[#1c272d] rounded-full overflow-hidden group">
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="0.1"
+            value={progress}
+            onChange={handleSeek}
+            className="absolute inset-0 w-full opacity-0 cursor-pointer z-20"
+          />
+          <div 
+            className="absolute left-0 top-0 h-full bg-[#00a884] transition-all duration-100 ease-out z-10"
+            style={{ width: `${progress}%` }}
+          />
+          <div className="absolute left-0 top-0 h-full w-full bg-white/10" />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Componente AudioPlayer profesional con Onda (Waveform) - Estilo WhatsApp
+const AudioPlayer: React.FC<{ src: string, sender: string }> = ({ src, sender }) => {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [waveformData, setWaveformData] = useState<number[]>([]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const requestRef = useRef<number | null>(null);
+  const fullSrc = getFullMediaUrl(src);
+
+  // Generar waveform estático basado en el URL (determinístico)
+  useEffect(() => {
+    const bars = 45;
+    const data = [];
+    const seed = src.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const random = (s: number) => {
+      const x = Math.sin(s) * 10000;
+      return x - Math.floor(x);
+    };
+
+    for (let i = 0; i < bars; i++) {
+      data.push(Math.floor(random(seed + i) * 60) + 10);
+    }
+    setWaveformData(data);
+    
+    // Cargar duración
+    if (audioDurationCache.has(fullSrc)) {
+      setDuration(audioDurationCache.get(fullSrc) || 0);
+    } else {
+      getAudioDurationFromUrl(fullSrc).then(d => {
+        if (d > 0) {
+          setDuration(d);
+          audioDurationCache.set(fullSrc, d);
+        }
+      });
+    }
+  }, [src, fullSrc]);
+
+  const animate = () => {
+    if (audioRef.current && canvasRef.current) {
+      setCurrentTime(audioRef.current.currentTime);
+      draw();
+      requestRef.current = requestAnimationFrame(animate);
+    }
+  };
+
+  const draw = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const width = canvas.width;
+    const height = canvas.height;
+    const barWidth = 2;
+    const gap = 2;
+    const progress = duration > 0 ? (currentTime / duration) : 0;
+
+    ctx.clearRect(0, 0, width, height);
+
+    waveformData.forEach((h, i) => {
+      const x = i * (barWidth + gap);
+      const isPast = (i / waveformData.length) <= progress;
+      
+      // Colores estilo WhatsApp
+      if (isPast) {
+        ctx.fillStyle = sender === 'user' ? '#53bdeb' : '#53bdeb'; // Azul cuando ya pasó
+      } else {
+        ctx.fillStyle = sender === 'user' ? '#94a2a9' : '#94a2a9'; // Gris cuando falta
+      }
+
+      // Dibujar barra centrada verticalmente
+      const barHeight = (h / 100) * height;
+      const y = (height - barHeight) / 2;
+      
+      ctx.beginPath();
+      ctx.roundRect(x, y, barWidth, barHeight, 2);
+      ctx.fill();
+    });
+  };
+
+  useEffect(() => {
+    draw();
+  }, [waveformData, duration, sender]);
+
+  useEffect(() => {
+    if (isPlaying) {
+      requestRef.current = requestAnimationFrame(animate);
+    } else if (requestRef.current) {
+      cancelAnimationFrame(requestRef.current);
+    }
+    return () => {
+      if (requestRef.current) cancelAnimationFrame(requestRef.current);
+    };
+  }, [isPlaying]);
+
+  const togglePlay = () => {
+    if (!audioRef.current) return;
+    if (isPlaying) {
+      audioController.pauseAudio(audioRef.current, setIsPlaying);
+    } else {
+      audioController.playAudio(audioRef.current, setIsPlaying);
+    }
+  };
+
+  const formatTime = (seconds: number) => {
+    if (!isFinite(seconds) || isNaN(seconds) || seconds < 0) return '0:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (!audioRef.current || !canvasRef.current || duration <= 0) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const clickProgress = x / rect.width;
+    audioRef.current.currentTime = clickProgress * duration;
+    setCurrentTime(audioRef.current.currentTime);
+    draw();
+  };
+
+  return (
+    <div className="flex items-center gap-3 py-1 min-w-[240px]">
+      <audio 
+        ref={audioRef} 
+        src={fullSrc} 
+        onEnded={() => {
+          setIsPlaying(false);
+          setCurrentTime(0);
+          audioController.clearCurrent(audioRef.current!);
+        }}
+        onLoadedMetadata={(e) => {
+          const d = (e.target as HTMLAudioElement).duration;
+          if (d > 0) {
+            setDuration(d);
+            audioDurationCache.set(fullSrc, d);
+          }
+        }}
+      />
+      
+      <div className="relative">
+        <button 
+          onClick={togglePlay}
+          className="text-[#8696a0] hover:text-white transition-colors"
+        >
+          {isPlaying ? <Pause className="w-7 h-7 fill-current" /> : <Play className="w-7 h-7 fill-current" />}
+        </button>
+      </div>
+
+      <div className="flex-1 flex flex-col gap-1">
+        <canvas 
+          ref={canvasRef}
+          width={180}
+          height={32}
+          className="cursor-pointer w-full h-8"
+          onClick={handleCanvasClick}
+        />
+        <div className="flex justify-between items-center">
+          <span className="text-[11px] text-[#8696a0] font-medium">
+            {formatTime(currentTime || 0)}
+          </span>
+        </div>
+      </div>
+      
+      <div className="relative flex items-end ml-1">
+        <div className="relative">
+          <UserIcon className="w-8 h-8 text-[#8696a0]" />
+          <Mic className="w-3.5 h-3.5 text-[#53bdeb] absolute -bottom-1 -right-1 bg-[#202c33] rounded-full" />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const ChatInterface: React.FC<ChatInterfaceProps> = ({ users, onUpdateUser }) => {
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [inputText, setInputText] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filter, setFilter] = useState<'Todos' | 'No leídos' | 'Favoritos' | 'Grupos'>('Todos');
+  const [isTyping, setIsTyping] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
+  const [showNewChat, setShowNewChat] = useState(false);
+  const [showCreateContactPanel, setShowCreateContactPanel] = useState(false);
+  const [newContactName, setNewContactName] = useState('');
+  const [newContactSurname, setNewContactSurname] = useState('');
+  const [newContactPhone, setNewContactPhone] = useState('');
+  const [selectedCountryCode, setSelectedCountryCode] = useState('+51');
+  const [syncWithPhone, setSyncWithPhone] = useState(true);
+  const [newChatSearchQuery, setNewChatSearchQuery] = useState('');
+  const initialSelectionMade = useRef(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const prevSelectedUserRef = useRef<string | null>(null);
+  const quickRepliesScrollRef = useRef<HTMLDivElement>(null);
+  const usersRef = useRef(users);
+  const onUpdateUserRef = useRef(onUpdateUser);
+
+  // Mantener refs actualizados para evitar cierres de scope en callbacks de polling
+  useEffect(() => {
+    usersRef.current = users;
+  }, [users]);
+
+  useEffect(() => {
+    onUpdateUserRef.current = onUpdateUser;
+  }, [onUpdateUser]);
+
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStateRef = useRef({ startX: 0, scrollLeft: 0 });
+  const [showBusinessPanel, setShowBusinessPanel] = useState(false);
+  const [showProfileSettings, setShowProfileSettings] = useState(false);
+  const [showOrdersPanel, setShowOrdersPanel] = useState(false);
+  const [confirmUrl, setConfirmUrl] = useState<string | null>(null);
+  const [showEventsPanel, setShowEventsPanel] = useState(false);
+  const [forcingOrder, setForcingOrder] = useState<any>(null);
+  const [botProfile, setBotProfile] = useState<{
+    name: string, 
+    avatar: string, 
+    status: string,
+    address?: string,
+    email?: string,
+    websites?: string[],
+    vertical?: string,
+    description?: string
+  } | null>(null);
+
+  const renderMessageStatus = (msg: ChatMessage) => {
+    if (msg.sender === 'user') return null;
+
+    if (msg.status === 'failed') {
+      return (
+        <AlertCircle className="w-3.5 h-3.5 text-red-500" title="Error al enviar" />
+      );
+    }
+
+    if (msg.status === 'read') {
+      return (
+        <svg viewBox="0 0 16 11" width="16" height="11" fill="none" className="text-[#53bdeb] ml-0.5" title="Leído">
+          <path d="M4.53 7L1.53 4L0.47 5.06L4.53 9.12L13.53 0.12L12.47 -0.94L4.53 7Z" fill="currentColor" transform="translate(0, 1)"/>
+          <path d="M8.53 7L5.53 4L4.47 5.06L8.53 9.12L17.53 0.12L16.47 -0.94L8.53 7Z" fill="currentColor" transform="translate(-2, 1)"/>
+        </svg>
+      );
+    }
+
+    if (msg.status === 'delivered') {
+      return (
+        <svg viewBox="0 0 16 11" width="16" height="11" fill="none" className="text-[#8696a0] ml-0.5" title="Entregado">
+          <path d="M4.53 7L1.53 4L0.47 5.06L4.53 9.12L13.53 0.12L12.47 -0.94L4.53 7Z" fill="currentColor" transform="translate(0, 1)"/>
+          <path d="M8.53 7L5.53 4L4.47 5.06L8.53 9.12L17.53 0.12L16.47 -0.94L8.53 7Z" fill="currentColor" transform="translate(-2, 1)"/>
+        </svg>
+      );
+    }
+
+    if (msg.status === 'sent' || msg.isSent) {
+      return (
+        <svg viewBox="0 0 16 11" width="16" height="11" fill="none" className="text-[#8696a0] ml-0.5" title="Enviado">
+          <path d="M4.53 7L1.53 4L0.47 5.06L4.53 9.12L13.53 0.12L12.47 -0.94L4.53 7Z" fill="currentColor" transform="translate(0, 1)"/>
+        </svg>
+      );
+    }
+
+    return <Clock className="w-3 h-3 text-[#8696a0] animate-pulse" title="Pendiente..." />;
+  };
+
+  // Cargar perfil del bot (Real de Meta API) - WhatsApp Official Account Info
+  useEffect(() => {
+    const fetchBotProfile = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/bot/profile`);
+        if (res.ok) {
+          const data = await res.json();
+          setBotProfile({
+            name: data.name,
+            avatar: data.avatar,
+            status: data.about,
+            address: data.address,
+            email: data.email,
+            websites: data.websites,
+            vertical: data.vertical,
+            description: data.description
+          });
+        }
+      } catch (err) {
+        console.error('Error fetching bot profile:', err);
+      }
+    };
+    fetchBotProfile();
+  }, []);
+  const userMessagesRef = useRef<Map<string, ChatMessage[]>>(new Map());
+  const [activeMessages, setActiveMessages] = useState<ChatMessage[]>([]);
+  // Robust selectedUser finding
+  const selectedUser = users.find(u => String(u.id) === String(selectedUserId));
+
+  // Effect para cargar historial completo al seleccionar usuario
+  useEffect(() => {
+    const handleIdUpdate = (e: any) => {
+      const { oldId, newId } = e.detail;
+      if (selectedUserId === oldId) {
+        console.log(`[CHAT] Updating selectedUserId from ${oldId} to ${newId}`);
+        setSelectedUserId(newId);
+      }
+    };
+    window.addEventListener('user_id_updated', handleIdUpdate);
+    return () => window.removeEventListener('user_id_updated', handleIdUpdate);
+  }, [selectedUserId]);
+
+  useEffect(() => {
+    if (selectedUserId) {
+      console.log(`[CHAT] Fetching history for ${selectedUserId}...`);
+      const fetchHistory = async () => {
+        try {
+          const res = await fetch(`${API_BASE_URL}/conversations/${encodeURIComponent(selectedUserId)}/messages`);
+          if (res.ok) {
+            const data = await res.json();
+            const serverMsgs = (data.messages || []).map((m: any) => ({
+              id: String(m.id),
+              sender: m.sender,
+              type: m.type || 'text',
+              text: m.text,
+              timestamp: new Date(m.timestamp),
+              mediaUrl: getFullMediaUrl(m.mediaUrl || m.media_url),
+              // Parsear JSON si vienen como strings (Postgres TEXT)
+              interactive: typeof m.interactive === 'string' ? JSON.parse(m.interactive) : m.interactive,
+              button: typeof m.button === 'string' ? JSON.parse(m.button) : m.button,
+              paymentFormat: typeof m.paymentFormat === 'string' ? JSON.parse(m.paymentFormat) : m.paymentFormat,
+              isSent: true 
+            }));
+
+            setActiveMessages(prev => {
+              const currentTempMsgs = prev.filter(m => String(m.id).startsWith('temp-'));
+              const merged = [...serverMsgs];
+
+              currentTempMsgs.forEach(tm => {
+                // Solo añadir si no hay uno real equivalente (mismo texto/media y mismo sender)
+                const exists = merged.some(sm =>
+                  String(sm.sender) === String(tm.sender) &&
+                  (sm.text === tm.text || (!sm.text && !tm.text)) &&
+                  (sm.mediaUrl === tm.mediaUrl || (!sm.mediaUrl && !tm.mediaUrl))
+                );
+
+                if (!exists) {
+                  merged.push(tm);
+                }
+              });
+
+              const finalMsgs = merged.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+              // Guardar en el cache ref para persistencia entre renders/errores
+              userMessagesRef.current.set(String(selectedUserId), finalMsgs);
+
+              console.log(`[CHAT] History merged: ${serverMsgs.length} from server, ${currentTempMsgs.length} local pending`);
+              return finalMsgs;
+            });
+          }
+        } catch (error) {
+          console.error('[CHAT] Error fetching history:', error);
+        }
+      };
+      fetchHistory();
+    } else {
+      setActiveMessages([]);
+    }
+  }, [selectedUserId]);
+
+  // Cargar eventos cuando se abre el panel
+  useEffect(() => {
+    if (showEventsPanel) {
+      const fetchEvents = async () => {
+        try {
+          const res = await fetch(`${API_BASE_URL}/scheduled-events`);
+          if (res.ok) {
+            const data = await res.json();
+            setScheduledEvents(data.events || []);
+          }
+        } catch (err) {
+          console.error("Error fetching events:", err);
+        }
+      };
+      fetchEvents();
+    }
+  }, [showEventsPanel]);
+
+  const handleToggleEventPause = async (eventId: string, currentIsPaused: boolean) => {
+    try {
+      const event = scheduledEvents.find(e => e.id === eventId);
+      if (!event) return;
+
+      const updatedSchedule = { 
+        ...event.schedule, 
+        isPaused: !currentIsPaused 
+      };
+
+      const res = await fetch(`${API_BASE_URL}/scheduled-events/${eventId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ schedule: updatedSchedule })
+      });
+
+      if (res.ok) {
+        setScheduledEvents(prev => prev.map(e => 
+          e.id === eventId ? { ...e, schedule: updatedSchedule } : e
+        ));
+      }
+    } catch (err) {
+      console.error("Error toggling event pause:", err);
+    }
+  };
+
+  const handleDeleteScheduledEvent = async (id: string) => {
+    if (!confirm('¿Estás seguro de que deseas eliminar este evento?')) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/scheduled-events/${id}`, {
+        method: 'DELETE'
+      });
+      if (res.ok) {
+        setScheduledEvents(prev => prev.filter(e => e.id !== id));
+      }
+    } catch (err) {
+      console.error("Error deleting scheduled event:", err);
+    }
+  };
+
+  // Effect para sincronizar nuevos mensajes desde el polling sin sobrescribir el historial
+  useEffect(() => {
+    if (selectedUserId && selectedUser) {
+      // Tomar solo los mensajes nuevos o actualizados de la prop `users`
+      const incomingMessages = (selectedUser.messages || []).map(m => ({
+        ...m,
+        id: String(m.id),
+        mediaUrl: getFullMediaUrl(m.mediaUrl || (m as any).media_url),
+        isDeleted: m.isDeleted || (m as any).is_deleted,
+        interactive: typeof m.interactive === 'string' ? JSON.parse(m.interactive) : m.interactive,
+        button: typeof m.button === 'string' ? JSON.parse(m.button) : m.button,
+        paymentFormat: typeof m.paymentFormat === 'string' ? JSON.parse(m.paymentFormat) : m.paymentFormat,
+        isSent: true 
+      }));
+
+      if (incomingMessages.length === 0) return;
+
+      setActiveMessages(prev => {
+        const updated = [...prev];
+        let hasChanges = false;
+
+        incomingMessages.forEach(im => {
+          const imId = String(im.id);
+          // 1. Buscar por ID exacto
+          const index = updated.findIndex(am => String(am.id) === imId);
+
+          if (index !== -1) {
+            // Ya lo tenemos, actualizar si hay cambios reales o si antes era un temporal
+            const current = updated[index];
+            if (current.text !== im.text || current.isDeleted !== im.isDeleted || String(current.id).startsWith('temp-') || !current.isSent) {
+              updated[index] = { ...im, id: imId, isSent: true }; // Asegurar que esté marcado como enviado
+              hasChanges = true;
+            }
+          } else {
+            // 2. Si no hay ID exacto, buscar si es un mensaje temporal que ya se hizo real en el server
+            const tempIndex = updated.findIndex(am =>
+              String(am.id).startsWith('temp-') &&
+              am.sender === im.sender &&
+              (String(am.text || '').trim() === String(im.text || '').trim()) &&
+              (am.type === im.type) && // Verificar tipo para no mezclar imagen con texto
+              (am.mediaUrl === im.mediaUrl || (!am.mediaUrl && !im.mediaUrl))
+            );
+
+            if (tempIndex !== -1) {
+              console.log(`[POLLING] Reemplazando temporal ${updated[tempIndex].id} con real ${imId}`);
+              updated[tempIndex] = { ...im, id: imId, isSent: true }; // Reemplazar temp por real
+              hasChanges = true;
+            } else {
+              // Es simplemente un mensaje nuevo del server
+              updated.push({ ...im, isSent: true }); // Marcar como enviado si viene del server
+              hasChanges = true;
+            }
+          }
+        });
+
+        if (hasChanges) {
+          return updated.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+        }
+        return prev;
+      });
+    }
+  }, [users, selectedUserId]);
+
+  // Estados para mensajes rápidos
+  const [showQuickRepliesPanel, setShowQuickRepliesPanel] = useState(false);
+  const [quickReplies, setQuickReplies] = useState<QuickReply[]>([
+    { id: '1', label: 'Ayuda', message: '¿En qué podemos ayudarte?' },
+    { id: '2', label: 'Gracias', message: 'Gracias por contactarnos.' }
+  ]);
+  const [selectedQuickReply, setSelectedQuickReply] = useState<string | null>(null);
+  const [searchQuickReplies, setSearchQuickReplies] = useState('');
+  const [editingQuickReply, setEditingQuickReply] = useState<QuickReply | null>(null);
+  const [showQuickReplyMenu, setShowQuickReplyMenu] = useState<string | null>(null);
+  const [showHeaderMenu, setShowHeaderMenu] = useState(false);
+  const [showChatMenu, setShowChatMenu] = useState(false);
+  const [showChatSearch, setShowChatSearch] = useState(false);
+  const [chatSearchQuery, setChatSearchQuery] = useState('');
+  const [searchType, setSearchType] = useState<'keyword' | 'date'>('keyword');
+  const [showCalendarScheduler, setShowCalendarScheduler] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [showCalendar, setShowCalendar] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const [showAttachmentsMenu, setShowAttachmentsMenu] = useState(false);
+  const [showMsgDropdown, setShowMsgDropdown] = useState<string | null>(null);
+  const attachmentButtonRefDesktop = useRef<HTMLButtonElement>(null);
+  const attachmentButtonRefMobile = useRef<HTMLButtonElement>(null);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showPollCreator, setShowPollCreator] = useState(false);
+  const [showEventCreator, setShowEventCreator] = useState(false);
+  const [editingEvent, setEditingEvent] = useState<ScheduledEvent | null>(null);
+  const [initialEventData, setInitialEventData] = useState<{ date: string, time: string } | null>(null);
+   const [scheduledEvents, setScheduledEvents] = useState<ScheduledEvent[]>([]);
+   
+   // Cargar eventos programados desde la DB al iniciar
+   useEffect(() => {
+     const fetchEvents = async () => {
+       try {
+         const res = await fetch(`${API_BASE_URL}/scheduled-events`);
+         if (res.ok) {
+           const data = await res.json();
+           setScheduledEvents(data.events || []);
+         } else {
+           // Fallback a localStorage si la API falla
+           const saved = localStorage.getItem('scheduledEvents');
+           if (saved) setScheduledEvents(JSON.parse(saved));
+         }
+       } catch (err) {
+         console.error("Error fetching scheduled events:", err);
+       }
+     };
+     fetchEvents();
+   }, []);
+  const [showDocumentPicker, setShowDocumentPicker] = useState(false);
+  const [showMediaPicker, setShowMediaPicker] = useState(false);
+  const [showCamera, setShowCamera] = useState(false);
+  const [showImageEditor, setShowImageEditor] = useState(false);
+  const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
+  const [selectedImageFiles, setSelectedImageFiles] = useState<File[]>([]);
+  const [showAudioRecorder, setShowAudioRecorder] = useState(false);
+  const [showContactPicker, setShowContactPicker] = useState(false);
+  const [showVideoPreview, setShowVideoPreview] = useState(false);
+  const [selectedVideoFiles, setSelectedVideoFiles] = useState<File[]>([]);
+  const [showVideoEmojiPicker, setShowVideoEmojiPicker] = useState(false);
+  const [activeEmojiCategory, setActiveEmojiCategory] = useState('category-0');
+  const [emojiSearchQuery, setEmojiSearchQuery] = useState('');
+
+  // ✅ Estados para visor de imagen a pantalla completa
+  const [showFullScreenViewer, setShowFullScreenViewer] = useState(false);
+  const [showGalleryMenu, setShowGalleryMenu] = useState(false);
+  const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
+  const [imageZoom, setImageZoom] = useState(1);
+  const [imagePosition, setImagePosition] = useState({ x: 0, y: 0 });
+  const [isDraggingImage, setIsDraggingImage] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const galleryRef = useRef<HTMLDivElement>(null);
+  const galleryItemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const videoFileInputRef = useRef<HTMLInputElement>(null); // Input oculto para agregar más videos
+  const audioFileInputRef = useRef<HTMLInputElement>(null); // Input oculto para subir archivos de audio
+
+  // ✅ Estados para grabación de audio
+  const [isRecording, setIsRecording] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [recordingTime, setRecordingTime] = useState(0);
+  const [waveformHeights, setWaveformHeights] = useState<number[]>([]);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const waveformAnimationRef = useRef<NodeJS.Timeout | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const isCancelledRef = useRef<boolean>(false);
+
+  const filteredUsersForNewChat = users.filter(user => {
+    const matchesSearch = user.name.toLowerCase().includes(newChatSearchQuery.toLowerCase()) ||
+      user.phone.includes(newChatSearchQuery);
+    return matchesSearch && !user.isBroadcast; // Excluir listas de difusión del nuevo chat simple
+  }).sort((a, b) => a.name.localeCompare(b.name));
+
+  const filteredUsers = users.filter(user => {
+    const matchesSearch = user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.phone.includes(searchQuery);
+
+    if (filter === 'Favoritos') return matchesSearch && user.tags.includes('Priority');
+    if (filter === 'No leídos') return matchesSearch && !user.isBotEnabled;
+    return matchesSearch;
+  }).sort((a, b) => {
+    const aLastMsg = a.messages?.[a.messages.length - 1];
+    const bLastMsg = b.messages?.[b.messages.length - 1];
+
+    const aTime = aLastMsg ? new Date(aLastMsg.timestamp).getTime() : new Date(a.lastSeen).getTime();
+    const bTime = bLastMsg ? new Date(bLastMsg.timestamp).getTime() : new Date(b.lastSeen).getTime();
+
+    return bTime - aTime;
+  });
+
+
+  // Simular "Mi usuario" (el bot)
+  const meUser = {
+    id: 'me',
+    name: botProfile?.name ? `${botProfile.name} (Tú)` : 'Hijo Dikson (Tú)',
+    phone: '',
+    avatar: botProfile?.avatar || 'https://ui-avatars.com/api/?name=Hijo+Dikson&background=00a884&color=fff',
+    status: botProfile?.status || 'Envía mensajes a este mismo número.'
+  };
+
+  // Agrupar contactos por letra para el panel de Nuevo Chat
+  const groupedContacts = filteredUsersForNewChat.reduce((acc, user) => {
+    const firstLetter = user.name.charAt(0).toUpperCase();
+    if (!acc[firstLetter]) acc[firstLetter] = [];
+    acc[firstLetter].push(user);
+    return acc;
+  }, {} as Record<string, BotUser[]>);
+
+  const alphabet = Object.keys(groupedContacts).sort();
+
+  // Sincronizar cache ref con cambios de mensajes activos
+  useEffect(() => {
+    if (selectedUserId && activeMessages.length > 0) {
+      userMessagesRef.current.set(String(selectedUserId), activeMessages);
+    }
+  }, [activeMessages, selectedUserId]);
+
+  // Mantener un ref con el estado global de usuarios para acceso síncrono
+  useEffect(() => {
+    users.forEach(user => {
+      // Si ya tenemos historial cargado para este usuario en nuestro cache, no sobrescribir con el resumen corto del pooling
+      if (!userMessagesRef.current.has(String(user.id))) {
+        userMessagesRef.current.set(String(user.id), user.messages || []);
+      }
+    });
+  }, [users]);
+
+  // Scroll automático al final cuando hay nuevos mensajes
+  useEffect(() => {
+    if (activeMessages.length > 0) {
+      if (prevSelectedUserRef.current !== selectedUserId) {
+        // Al cambiar de usuario, saltar abajo instantáneamente
+        setTimeout(() => {
+          messagesEndRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' });
+        }, 50);
+        prevSelectedUserRef.current = selectedUserId;
+      } else {
+        // Al recibir un nuevo mensaje en el mismo usuario, hacer scroll suave (animado)
+        setTimeout(() => {
+          messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }, 50);
+      }
+    } else {
+       prevSelectedUserRef.current = selectedUserId;
+    }
+  }, [activeMessages, selectedUserId]);
+
+  // Parse emojis when emoji picker opens or category changes - WhatsApp Web style
+  useEffect(() => {
+    if (showEmojiPicker) {
+      // Small delay to ensure DOM is ready
+      setTimeout(() => {
+        const picker = document.querySelector('[data-emoji-picker]') as HTMLElement;
+        if (picker) {
+          twemoji.parse(picker, {
+            folder: 'svg',
+            ext: '.svg',
+            className: 'emoji',
+            size: 'svg'
+          });
+        }
+      }, 100);
+    }
+  }, [showEmojiPicker, activeEmojiCategory]);
+
+  // Funciones para mensajes rápidos
+  const filteredQuickReplies = quickReplies.filter(qr =>
+    qr.label.toLowerCase().includes(searchQuickReplies.toLowerCase()) ||
+    qr.message.toLowerCase().includes(searchQuickReplies.toLowerCase())
+  );
+
+  const handleQuickReplyClick = (message: string) => {
+    setInputText(message);
+    setShowQuickRepliesPanel(false);
+  };
+
+  const handleCreateQuickReply = () => {
+    const newQuickReply: QuickReply = {
+      id: Date.now().toString(),
+      label: '',
+      message: ''
+    };
+    setEditingQuickReply(newQuickReply);
+    setShowQuickRepliesPanel(false);
+  };
+
+  const handleSaveQuickReply = (qr: QuickReply) => {
+    if (qr.id && quickReplies.find(q => q.id === qr.id)) {
+      setQuickReplies(prev => prev.map(q => q.id === qr.id ? qr : q));
+    } else {
+      setQuickReplies(prev => [...prev, { ...qr, id: Date.now().toString() }]);
+    }
+    setEditingQuickReply(null);
+  };
+
+  const handleCloneQuickReply = (qr: QuickReply) => {
+    // Extraer el label base (removiendo " (X)" si existe)
+    const baseLabel = qr.label.replace(/\s*\(\d+\)\s*$/, '');
+
+    // Buscar todos los labels que empiecen con el base y tengan formato "base (X)"
+    const existingLabels = quickReplies
+      .map(q => q.label)
+      .filter(label => {
+        const regex = new RegExp(`^${baseLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\(\\d+\\)\\s*$`);
+        return regex.test(label);
+      });
+
+    // Extraer números existentes
+    const existingNumbers = existingLabels
+      .map(label => {
+        const match = label.match(/\((\d+)\)/);
+        return match ? parseInt(match[1], 10) : 0;
+      })
+      .filter(num => num > 0);
+
+    // Encontrar el siguiente número disponible
+    const nextNumber = existingNumbers.length > 0
+      ? Math.max(...existingNumbers) + 1
+      : 1;
+
+    const cloned: QuickReply = {
+      ...qr,
+      id: Date.now().toString(),
+      label: `${baseLabel} (${nextNumber})`
+    };
+    setQuickReplies(prev => [...prev, cloned]);
+    setShowQuickReplyMenu(null);
+  };
+
+  const handleDeleteQuickReply = (id: string) => {
+    setQuickReplies(prev => prev.filter(q => q.id !== id));
+    setShowQuickReplyMenu(null);
+    if (selectedQuickReply === id) {
+      setSelectedQuickReply(null);
+    }
+  };
+
+  // Funciones para drag/scroll de quick replies
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!quickRepliesScrollRef.current) return;
+    setIsDragging(true);
+    dragStateRef.current.startX = e.pageX - quickRepliesScrollRef.current.offsetLeft;
+    dragStateRef.current.scrollLeft = quickRepliesScrollRef.current.scrollLeft;
+    e.preventDefault();
+  };
+
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    if (!isDragging || !quickRepliesScrollRef.current) return;
+    e.preventDefault();
+    const x = e.pageX - quickRepliesScrollRef.current.offsetLeft;
+    const walk = (x - dragStateRef.current.startX) * 2; // Multiplicador para hacer el scroll más rápido
+    quickRepliesScrollRef.current.scrollLeft = dragStateRef.current.scrollLeft - walk;
+  }, [isDragging]);
+
+  const handleMouseUp = useCallback(() => {
+    setIsDragging(false);
+  }, []);
+
+  const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Solo cancelar drag si el botón del mouse no está presionado
+    if (e.buttons === 0) {
+      setIsDragging(false);
+    }
+  };
+
+  // Effect para agregar event listeners globales cuando se está arrastrando
+  useEffect(() => {
+    if (isDragging) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = 'grabbing';
+      document.body.style.userSelect = 'none';
+    } else {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    }
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+  }, [isDragging, handleMouseMove, handleMouseUp]);
+
+  // Effect para cerrar el menú con ESC
+  useEffect(() => {
+    const handleEscKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && showChatMenu) {
+        setShowChatMenu(false);
+      }
+    };
+
+    if (showChatMenu) {
+      document.addEventListener('keydown', handleEscKey);
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleEscKey);
+    };
+  }, [showChatMenu]);
+
+  // Effect para cerrar el chat con ESC y navegación con flechas en el visor
+  useEffect(() => {
+    const handleEscKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showFullScreenViewer) {
+          setShowFullScreenViewer(false);
+        } else if (showEmojiPicker) {
+          setShowEmojiPicker(false);
+        } else if (showChatMenu) {
+          setShowChatMenu(false);
+        } else if (showChatSearch) {
+          setShowChatSearch(false);
+        } else if (showQuickRepliesPanel) {
+          setShowQuickRepliesPanel(false);
+        } else if (editingQuickReply) {
+          setEditingQuickReply(null);
+        } else if (selectedUserId) {
+          setSelectedUserId(null);
+        } else if (showNewChat) {
+          setShowNewChat(false);
+        }
+      }
+
+      // Navegación con flechas en el visor de imagen
+      if (showFullScreenViewer && selectedUser && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        const mediaMsgs = activeMessages.filter(
+          m => m.type === 'image' || m.type === 'video' || m.type === 'audio'
+        );
+
+        if (e.key === 'ArrowLeft' && selectedMediaIndex > 0) {
+          e.preventDefault();
+          setSelectedMediaIndex(selectedMediaIndex - 1);
+          setImageZoom(1);
+          setImagePosition({ x: 0, y: 0 });
+        } else if (e.key === 'ArrowRight' && selectedMediaIndex < mediaMsgs.length - 1) {
+          e.preventDefault();
+          setSelectedMediaIndex(selectedMediaIndex + 1);
+          setImageZoom(1);
+          setImagePosition({ x: 0, y: 0 });
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleEscKey);
+
+    return () => {
+      document.removeEventListener('keydown', handleEscKey);
+    };
+  }, [showFullScreenViewer, showEmojiPicker, showChatMenu, showChatSearch, showQuickRepliesPanel, editingQuickReply, selectedUserId, selectedMediaIndex, selectedUser]);
+
+  // ✅ Funciones para grabación de audio
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        }
+      });
+      streamRef.current = stream; // Guardar el stream para pausar/reanudar
+
+      // Detectar el mejor formato de audio disponible (priorizando MP4/AAC para máxima compatibilidad)
+      let mimeType = 'audio/mp4';
+      if (MediaRecorder.isTypeSupported('audio/mp4')) {
+        mimeType = 'audio/mp4';
+      } else if (MediaRecorder.isTypeSupported('audio/mpeg')) {
+        mimeType = 'audio/mpeg';
+      } else if (MediaRecorder.isTypeSupported('audio/ogg;codecs=opus')) {
+        mimeType = 'audio/ogg;codecs=opus';
+      } else if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+        mimeType = 'audio/webm;codecs=opus';
+      } else {
+        // Fallback a cualquier tipo soportado
+        mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+      }
+
+      const mediaRecorder = new MediaRecorder(stream, { mimeType });
+      mediaRecorderRef.current = mediaRecorder;
+      audioChunksRef.current = [];
+      isCancelledRef.current = false; // Inicializar como no cancelado
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      mediaRecorder.onstop = async () => {
+        const recorderChunks = audioChunksRef.current;
+        const currentMimeType = mimeType;
+
+        try {
+          // Solo enviar si NO fue cancelado y hay chunks de audio
+          if (!isCancelledRef.current && recorderChunks.length > 0) {
+            const audioBlob = new Blob(recorderChunks, { type: currentMimeType });
+            const audioUrl = URL.createObjectURL(audioBlob);
+
+            // 💡 EXPERIMENTAL: 'Engañar' a Meta diciendo que es .ogg si es opus
+            // WhatsApp Cloud API es muy estricta con las extensiones.
+            const isMp4 = currentMimeType.includes('mp4');
+            const isOpus = currentMimeType.includes('opus') || currentMimeType.includes('ogg');
+            const extension = isMp4 ? 'm4a' : (isOpus ? 'ogg' : 'webm');
+            const finalMimeType = isMp4 ? 'audio/mp4' : (isOpus ? 'audio/ogg' : currentMimeType);
+
+            const audioFile = new File([audioBlob], `audio_${Date.now()}.${extension}`, { type: finalMimeType });
+
+            console.log('Enviando audio grabado:', {
+              size: audioBlob.size,
+              mimeType: finalMimeType,
+              nativeRecorderMime: mediaRecorder.mimeType, // Ver qué está sacando realmente el browser
+              extension: extension
+            });
+
+            // Limpiar UI inmediatamente para respuesta instantánea
+            setIsRecording(false);
+            setIsPaused(false);
+            setRecordingTime(0);
+
+            // Enviar el audio como mensaje (sin bloquear el cierre de la UI)
+            handleSendMessage('human', 'audio', {
+              mediaUrl: audioUrl,
+              mediaType: finalMimeType,
+              fileName: audioFile.name,
+              file: audioFile
+            });
+          }
+        } catch (error) {
+          console.error('Error procesando o enviando audio grabado:', error);
+          alert('No se pudo enviar el audio. Verifica tu conexión.');
+        } finally {
+          // ✅ LIMPIEZA DE STREAM (SIEMPRE)
+          if (streamRef.current) {
+            streamRef.current.getTracks().forEach(track => track.stop());
+            streamRef.current = null;
+          }
+          audioChunksRef.current = [];
+          setWaveformHeights([]);
+          isCancelledRef.current = false;
+
+          if (recordingTimerRef.current) {
+            clearInterval(recordingTimerRef.current);
+          }
+          if (waveformAnimationRef.current) {
+            clearInterval(waveformAnimationRef.current);
+          }
+        }
+      };
+
+      mediaRecorder.onerror = (event) => {
+        console.error('Error en la grabación:', event);
+        cancelRecording();
+        alert('Error al grabar audio. Por favor, intenta de nuevo.');
+      };
+
+      // Iniciar grabación (Sin timeslice para mayor estabilidad del contenedor OGG/WebM)
+      mediaRecorder.start();
+      setIsRecording(true);
+      setRecordingTime(0);
+
+      // Iniciar contador de tiempo
+      recordingTimerRef.current = setInterval(() => {
+        setRecordingTime(prev => prev + 1);
+      }, 1000);
+
+      // ✅ Inicializar waveform con alturas aleatorias
+      const initialHeights = Array.from({ length: 20 }, () => Math.random() * 60 + 20);
+      setWaveformHeights(initialHeights);
+
+      // ✅ Animar waveform continuamente
+      waveformAnimationRef.current = setInterval(() => {
+        setWaveformHeights(prev =>
+          prev.map(() => Math.random() * 60 + 20)
+        );
+      }, 150);
+
+    } catch (error) {
+      console.error('Error al iniciar la grabación:', error);
+      alert('No se pudo acceder al micrófono. Por favor, verifica los permisos del navegador.');
+      setIsRecording(false);
+    }
+  };
+
+  const pauseRecording = () => {
+    if (mediaRecorderRef.current && isRecording && !isPaused && mediaRecorderRef.current.state === 'recording') {
+      try {
+        mediaRecorderRef.current.pause();
+        setIsPaused(true);
+
+        // Pausar el timer
+        if (recordingTimerRef.current) {
+          clearInterval(recordingTimerRef.current);
+          recordingTimerRef.current = null;
+        }
+
+        // Detener la animación del waveform
+        if (waveformAnimationRef.current) {
+          clearInterval(waveformAnimationRef.current);
+          waveformAnimationRef.current = null;
+        }
+      } catch (err) {
+        console.error('Error al pausar grabación:', err);
+      }
+    }
+  };
+
+  const resumeRecording = () => {
+    if (mediaRecorderRef.current && isRecording && isPaused && mediaRecorderRef.current.state === 'paused') {
+      try {
+        mediaRecorderRef.current.resume();
+        setIsPaused(false);
+
+        // Reanudar el timer
+        recordingTimerRef.current = setInterval(() => {
+          setRecordingTime(prev => prev + 1);
+        }, 1000);
+
+        // Reanudar la animación del waveform
+        waveformAnimationRef.current = setInterval(() => {
+          setWaveformHeights(prev =>
+            prev.map(() => Math.random() * 60 + 20)
+          );
+        }, 150);
+      } catch (err) {
+        console.error('Error al reanudar grabación:', err);
+      }
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      try {
+        mediaRecorderRef.current.stop();
+        // El resto se maneja en onstop
+      } catch (err) {
+        console.error('Error al detener grabación:', err);
+        cancelRecording();
+      }
+    }
+  };
+
+  const cancelRecording = () => {
+    isCancelledRef.current = true;
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      try {
+        mediaRecorderRef.current.stop();
+      } catch (err) {
+        console.error('Error al cancelar grabación:', err);
+      }
+    }
+    setIsRecording(false);
+    setIsPaused(false);
+    setRecordingTime(0);
+    setWaveformHeights([]);
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+    }
+  };
+
+  const formatRecordingTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  // ✅ Burbuja tipo "bomba de tiempo" para eventos programados pendientes
+  const ScheduledEventBubble: React.FC<{ event: ScheduledEvent }> = ({ event }) => {
+    const [timeLeft, setTimeLeft] = useState(() => Math.max(0, event.schedule.timestamp - Date.now()));
+
+    useEffect(() => {
+      if (timeLeft <= 0) return;
+
+      const timer = setInterval(() => {
+        setTimeLeft(Math.max(0, event.schedule.timestamp - Date.now()));
+      }, 1000);
+      return () => clearInterval(timer);
+    }, [event.schedule.timestamp, timeLeft]);
+
+    if (timeLeft <= 0) {
+      return (
+        <div className="flex justify-end mb-1.5 opacity-50 relative z-10">
+          <div className="bg-[#144d37] text-white px-3.5 py-1.5 rounded-xl rounded-tr-none text-[13px] flex items-center gap-2">
+            <Clock className="w-3.5 h-3.5 animate-pulse" />
+            <span>Enviando evento programado...</span>
+          </div>
+        </div>
+      );
+    }
+
+    const seconds = Math.floor((timeLeft / 1000) % 60);
+    const minutes = Math.floor((timeLeft / 1000 / 60) % 60);
+    const hours = Math.floor((timeLeft / (1000 * 60 * 60)) % 24);
+    const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+
+    let timeString = '';
+    if (days > 0) timeString += `${days}d `;
+    if (hours > 0 || days > 0) timeString += `${hours}h `;
+    timeString += `${minutes}m ${seconds}s`;
+
+    return (
+      <div className="flex justify-end mb-1.5 opacity-80 relative z-10">
+        <div className="bg-[#144d37] text-white px-3.5 py-2 rounded-xl rounded-tr-none max-w-[65%] shadow-lg border border-yellow-500/30 relative overflow-hidden group">
+          <div className="absolute inset-0 bg-black/10"></div>
+
+          <div className="relative z-10">
+            <div className="flex items-center justify-between gap-2 text-yellow-500 font-medium mb-1 border-b border-white/10 pb-1">
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4" />
+                <span className="text-[13px]">Programado en: {timeString}</span>
+              </div>
+              {event.retries && event.retries > 0 && (
+                <span className="text-[10px] bg-red-500/20 text-red-400 px-1.5 py-0.5 rounded border border-red-500/30">
+                  Intento {event.retries}/3
+                </span>
+              )}
+            </div>
+            {event.error && (
+              <div className="text-[11px] text-red-400 bg-red-500/10 p-1.5 rounded mb-2 border border-red-500/20 italic line-clamp-2">
+                Error: {event.error}
+              </div>
+            )}
+
+            <div className="text-[14px] text-white/90 truncate mt-1">
+              {event.content.texts?.length || event.content.text ? (
+                <span>{event.content.texts?.[0] || event.content.text} {event.content.texts && event.content.texts.length > 1 ? `(+${event.content.texts.length - 1})` : ''}</span>
+              ) : event.content.images?.length || event.content.image ? (
+                <span className="flex items-center gap-1"><Camera className="w-3.5 h-3.5" /> Foto</span>
+              ) : event.content.audios?.length || event.content.audio ? (
+                <span className="flex items-center gap-1"><Mic className="w-3.5 h-3.5" /> Audio</span>
+              ) : event.content.videos?.length || event.content.video ? (
+                <span className="flex items-center gap-1"><Video className="w-3.5 h-3.5" /> Video</span>
+              ) : event.content.documents?.length || event.content.document ? (
+                <span className="flex items-center gap-1"><FileText className="w-3.5 h-3.5" /> Documento</span>
+              ) : 'Evento programado'}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };

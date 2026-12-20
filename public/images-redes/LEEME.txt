@@ -1,0 +1,14 @@
+Coloca aquí tus PNG con estos nombres exactos (minúsculas):
+
+  instagram.png
+  messenger.png
+  tiktok.png
+  whatsapp.png
+  telegram.png
+  email.png   (icono del canal Gmail en la app)
+  sms.png
+
+Ruta en el navegador de prueba:
+  http://localhost:3000/images-redes/instagram.png
+
+Si esa URL abre la imagen, los iconos en Integraciones funcionarán.

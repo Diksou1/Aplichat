@@ -1,0 +1,2 @@
+FROM gcr.io/cubic-9dfb1/iconos-crm-backend:blocked-v4
+COPY scripts/integrationsController.wa-signup.js /app/dist/controllers/integrationsController.js

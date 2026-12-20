@@ -1,0 +1,367 @@
+  function loadScriptOnce(src) {
+    return new Promise(function (resolve, reject) {
+      var existing = document.querySelector('script[data-apli-src="' + src + '"]');
+      if (existing) {
+        if (existing.getAttribute('data-loaded') === '1') return resolve();
+        existing.addEventListener('load', function () {
+          resolve();
+        });
+        existing.addEventListener('error', function () {
+          reject(new Error('script'));
+        });
+        return;
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.setAttribute('data-apli-src', src);
+      s.onload = function () {
+        s.setAttribute('data-loaded', '1');
+        resolve();
+      };
+      s.onerror = function () {
+        reject(new Error('script'));
+      };
+      document.head.appendChild(s);
+    });
+  }
+
+  function buildCatalogCanvasLayout(theme, products) {
+    var store = getStoreDisplayName();
+    var isSw = !!(theme && theme.id === 'streetwear');
+    var cols = 2;
+    var cardW = 320;
+    var cardH = 360;
+    var gap = 18;
+    var padX = 28;
+    var W = padX * 2 + cols * cardW + (cols - 1) * gap;
+    var navH = 56;
+    var heroH = 220;
+    var introH = isSw ? 130 : 70;
+    var footerH = isSw ? 110 : 60;
+    var rows = Math.max(1, Math.ceil(products.length / cols));
+    var gridH = rows * cardH + Math.max(0, rows - 1) * gap + 24;
+    var H = navH + heroH + introH + gridH + footerH;
+    var canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    var pageBg = isSw ? '#050505' : (theme && theme.pageBg) || '#f9fafb';
+    var pageFg = isSw ? '#fafafa' : (theme && theme.pageFg) || '#111827';
+    var cardBg = isSw ? '#0a0a0a' : (theme && theme.cardBg) || '#ffffff';
+    return {
+      canvas: canvas,
+      ctx: ctx,
+      store: store,
+      isSw: isSw,
+      products: products,
+      W: W,
+      H: H,
+      navH: navH,
+      heroH: heroH,
+      introH: introH,
+      footerH: footerH,
+      cols: cols,
+      cardW: cardW,
+      cardH: cardH,
+      gap: gap,
+      padX: padX,
+      pageBg: pageBg,
+      pageFg: pageFg,
+      cardBg: cardBg,
+    };
+  }
+
+  async function paintCatalogCanvas(layout) {
+    var ctx = layout.ctx;
+    var W = layout.W;
+    var H = layout.H;
+    var isSw = layout.isSw;
+    var store = layout.store;
+    var pageBg = layout.pageBg;
+    var pageFg = layout.pageFg;
+    var cardBg = layout.cardBg;
+
+    ctx.fillStyle = pageBg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Nav
+    ctx.fillStyle = pageBg;
+    ctx.fillRect(0, 0, W, layout.navH);
+    ctx.strokeStyle = isSw ? '#ffffff' : '#e5e7eb';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, layout.navH);
+    ctx.lineTo(W, layout.navH);
+    ctx.stroke();
+
+    var icon = typeof getAdminBrandIconUrl === 'function' ? getAdminBrandIconUrl() : '';
+    var iconImg = await loadImageCors(icon);
+    if (iconImg) {
+      try {
+        ctx.drawImage(iconImg, 18, 14, 28, 28);
+      } catch (e) {}
+    }
+    ctx.fillStyle = pageFg;
+    ctx.font = "bold 18px Oswald, Arial Narrow, sans-serif";
+    ctx.textAlign = 'left';
+    ctx.fillText(String(store).toUpperCase(), iconImg ? 56 : 18, 36);
+    ctx.textAlign = 'right';
+    ctx.font = '18px sans-serif';
+    ctx.fillText('🛒', W - 22, 36);
+
+    // Hero
+    var heroY = layout.navH;
+    var banner = typeof getAdminBannerUrl === 'function' ? getAdminBannerUrl() : '';
+    var bannerImg = await loadImageCors(banner);
+    ctx.fillStyle = '#111111';
+    ctx.fillRect(0, heroY, W, layout.heroH);
+    if (bannerImg) {
+      try {
+        ctx.drawImage(bannerImg, 0, heroY, W, layout.heroH);
+      } catch (e) {}
+    }
+    var label = String(store).toUpperCase();
+    ctx.font = "bold 22px Oswald, Arial Narrow, sans-serif";
+    var tw = Math.min(W - 80, ctx.measureText(label).width + 36);
+    var lx = (W - tw) / 2;
+    var ly = heroY + layout.heroH / 2 - 22;
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(lx, ly, tw, 44);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(lx, ly, tw, 44);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(lx + 5, ly + 5, tw, 44);
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(lx, ly, tw, 44);
+    ctx.strokeRect(lx, ly, tw, 44);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, W / 2, ly + 30);
+
+    // Intro
+    var introY = heroY + layout.heroH;
+    ctx.fillStyle = pageBg;
+    ctx.fillRect(0, introY, W, layout.introH);
+    ctx.fillStyle = pageFg;
+    ctx.textAlign = 'center';
+    if (isSw) {
+      ctx.font = '20px sans-serif';
+      ctx.fillText('♛', W / 2, introY + 28);
+      ctx.font = "bold 48px Oswald, Impact, sans-serif";
+      ctx.fillText('CATÁLOGO', W / 2, introY + 78);
+      ctx.font = "12px Oswald, sans-serif";
+      ctx.fillText('WALK IN STYLE', W / 2, introY + 108);
+    } else {
+      ctx.font = "bold 32px system-ui,sans-serif";
+      ctx.fillText(themeDisplayName(themeFromLayout(layout)), W / 2, introY + 42);
+    }
+
+    // Products grid
+    var gridY = introY + layout.introH + 8;
+    for (var i = 0; i < layout.products.length; i++) {
+      var p = layout.products[i];
+      var col = i % layout.cols;
+      var row = Math.floor(i / layout.cols);
+      var x = layout.padX + col * (layout.cardW + layout.gap);
+      var y = gridY + row * (layout.cardH + layout.gap);
+
+      ctx.fillStyle = cardBg;
+      ctx.fillRect(x, y, layout.cardW, layout.cardH);
+      if (isSw) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, layout.cardW, layout.cardH);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x + 4, y + 4, layout.cardW, layout.cardH);
+        ctx.fillStyle = cardBg;
+        ctx.fillRect(x, y, layout.cardW, layout.cardH);
+        ctx.strokeRect(x, y, layout.cardW, layout.cardH);
+      } else {
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, layout.cardW, layout.cardH);
+      }
+
+      var imgH = 210;
+      ctx.fillStyle = '#222222';
+      ctx.fillRect(x, y, layout.cardW, imgH);
+      var img = await loadImageCors(p.img);
+      if (img) {
+        try {
+          ctx.drawImage(img, x, y, layout.cardW, imgH);
+        } catch (e) {}
+      }
+      if (isSw) {
+        var num = String(i + 1).padStart(2, '0');
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(x + 10, y + 10, 34, 22);
+        ctx.strokeStyle = '#ffffff';
+        ctx.strokeRect(x + 10, y + 10, 34, 22);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = "bold 12px Oswald,sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillText(num, x + 27, y + 25);
+      }
+
+      var bodyY = y + imgH;
+      ctx.fillStyle = cardBg;
+      ctx.fillRect(x, bodyY, layout.cardW, layout.cardH - imgH);
+      ctx.fillStyle = pageFg;
+      ctx.textAlign = 'left';
+      ctx.font = "bold 15px Oswald,sans-serif";
+      ctx.fillText(String(p.name || '').slice(0, 28).toUpperCase(), x + 12, bodyY + 28);
+      ctx.font = 'bold 18px system-ui,sans-serif';
+      ctx.fillText(p.price || '', x + 12, bodyY + 58);
+      if (isSw) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x + layout.cardW - 98, bodyY + 38, 86, 28);
+        ctx.fillStyle = '#000000';
+        ctx.font = 'bold 11px system-ui,sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('+ AGREGAR', x + layout.cardW - 55, bodyY + 56);
+      }
+      if (p.sizes) {
+        ctx.fillStyle = isSw ? '#ffffff' : '#f3f4f6';
+        ctx.fillRect(x + 12, bodyY + 78, Math.min(layout.cardW - 24, 180), 22);
+        ctx.fillStyle = '#000000';
+        ctx.font = 'bold 10px system-ui,sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('TALLAS: ' + String(p.sizes).slice(0, 22), x + 18, bodyY + 93);
+      }
+    }
+
+    // Footer
+    var footY = H - layout.footerH;
+    ctx.fillStyle = pageBg;
+    ctx.fillRect(0, footY, W, layout.footerH);
+    ctx.fillStyle = pageFg;
+    ctx.textAlign = 'center';
+    if (isSw) {
+      ctx.font = '18px sans-serif';
+      ctx.fillText('♛', W / 2, footY + 28);
+      ctx.font = "bold 18px Oswald,sans-serif";
+      ctx.fillText(String(store).toUpperCase(), W / 2, footY + 54);
+      ctx.font = '11px Oswald,sans-serif';
+      ctx.fillText('WALK IN STYLE', W / 2, footY + 74);
+    }
+    var link = getPublicCatalogLinkFromAdmin();
+    if (link) {
+      ctx.fillStyle = isSw ? 'rgba(255,255,255,.55)' : '#6b7280';
+      ctx.font = '11px system-ui,sans-serif';
+      ctx.fillText(link, W / 2, H - 14);
+    }
+    return layout.canvas;
+  }
+
+  function themeFromLayout(layout) {
+    return { id: layout.isSw ? 'streetwear' : 'default' };
+  }
+
+  function canvasPagesToPdfBlob(canvas) {
+    // Split tall canvas into A4-ish pages as JPEG images, then wrap in a minimal PDF.
+    var pageW = 595; // A4 pt
+    var pageH = 842;
+    var scale = pageW / canvas.width;
+    var sliceSrcH = Math.floor(pageH / scale);
+    var pages = [];
+    var y = 0;
+    while (y < canvas.height) {
+      var h = Math.min(sliceSrcH, canvas.height - y);
+      var slice = document.createElement('canvas');
+      slice.width = canvas.width;
+      slice.height = h;
+      slice.getContext('2d').drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+      var dataUrl = slice.toDataURL('image/jpeg', 0.92);
+      var b64 = dataUrl.split(',')[1];
+      var raw = atob(b64);
+      var bytes = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      pages.push({ bytes: bytes, w: pageW, h: Math.round(h * scale) });
+      y += h;
+    }
+    return jpegPagesToPdf(pages);
+  }
+
+  function jpegPagesToPdf(pages) {
+    var enc = new TextEncoder();
+    var parts = [];
+    var offsets = [0];
+    function add(strOrUint8) {
+      if (typeof strOrUint8 === 'string') parts.push(enc.encode(strOrUint8));
+      else parts.push(strOrUint8);
+    }
+    function joinParts() {
+      var total = 0;
+      for (var i = 0; i < parts.length; i++) total += parts[i].length;
+      var out = new Uint8Array(total);
+      var o = 0;
+      for (var j = 0; j < parts.length; j++) {
+        out.set(parts[j], o);
+        o += parts[j].length;
+      }
+      return out;
+    }
+    function currentOffset() {
+      var n = 0;
+      for (var i = 0; i < parts.length; i++) n += parts[i].length;
+      return n;
+    }
+
+    add('%PDF-1.4\n');
+    var objIds = [];
+    // 1: Catalog
+    offsets[1] = currentOffset();
+    add('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    // 2: Pages (placeholder filled after kids known)
+    var pagesObjPos = currentOffset();
+    offsets[2] = pagesObjPos;
+    var kids = [];
+    var nextId = 3;
+    var pageObjs = [];
+    for (var p = 0; p < pages.length; p++) {
+      var contentId = nextId++;
+      var imageId = nextId++;
+      var pageId = nextId++;
+      kids.push(pageId + ' 0 R');
+      pageObjs.push({ pageId: pageId, contentId: contentId, imageId: imageId, page: pages[p] });
+    }
+    add(
+      '2 0 obj\n<< /Type /Pages /Kids [' +
+        kids.join(' ') +
+        '] /Count ' +
+        pages.length +
+        ' >>\nendobj\n'
+    );
+
+    for (var k = 0; k < pageObjs.length; k++) {
+      var po = pageObjs[k];
+      var pg = po.page;
+      var stream =
+        'q\n' + pg.w + ' 0 0 ' + pg.h + ' 0 0 cm\n/Im' + k + ' Do\nQ\n';
+      offsets[po.contentId] = currentOffset();
+      add(
+        po.contentId +
+          ' 0 obj\n<< /Length ' +
+          stream.length +
+          ' >>\nstream\n' +
+          stream +
+          'endstream\nendobj\n'
+      );
+      offsets[po.imageId] = currentOffset();
+      add(
+        po.imageId +
+          ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' +
+          Math.round(pg.w / (595 / (document.createElement('canvas').width || 1)) || 1) +
+          ' /Height ' +
+          Math.round(pg.h) +
+          ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' +
+          pg.bytes.length +
+          ' >>\nstream\n'
+      );
+      // Fix: use actual jpeg pixel dimensions stored separately
+    }
+    // The above image width logic is broken. Rewrite jpegPagesToPdf cleanly below in the patch script.
+    return null;
+  }

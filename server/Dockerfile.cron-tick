@@ -1,0 +1,10 @@
+FROM gcr.io/cubic-9dfb1/iconos-crm-backend@sha256:25418119a7d0f02cd3d92a699dbe1612b1a7c3f4f3b7e8aeb4652f47496281b2
+COPY overlay-cron/index.js /app/dist/index.js
+RUN node --check /app/dist/index.js \
+ && grep -q "app.get('/api/cron/tick'" /app/dist/index.js \
+ && grep -q "app.post('/api/saas/firebase-token'" /app/dist/index.js \
+ && grep -Eq "export (const|async function|function) query" /app/dist/config/database.js \
+ && test -d /app/node_modules/firebase-admin \
+ && test -d /app/node_modules/jsonwebtoken \
+ && grep -q "router.post('/arp/notification'" /app/dist/routes/api.js \
+ && grep -q "x-arp-key" /app/dist/middleware/auth.js

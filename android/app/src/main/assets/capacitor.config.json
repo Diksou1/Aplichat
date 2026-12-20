@@ -1,0 +1,22 @@
+{
+	"appId": "com.apli.chat",
+	"appName": "Apli Chat",
+	"webDir": "scratch/prod_deploy_popups_url",
+	"server": {
+		"url": "https://apli-chats.web.app",
+		"cleartext": true
+	},
+	"android": {
+		"allowMixedContent": true
+	},
+	"plugins": {
+		"GoogleAuth": {
+			"scopes": [
+				"profile",
+				"email"
+			],
+			"serverClientId": "79455911942-hicgk1vs52vpcubqftlma8aeqnrl9i8k.apps.googleusercontent.com",
+			"forceCodeForRefreshToken": true
+		}
+	}
+}

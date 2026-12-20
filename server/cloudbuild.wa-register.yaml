@@ -1,0 +1,5 @@
+﻿steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-f', 'Dockerfile.wa-register', '-t', 'gcr.io/cubic-9dfb1/iconos-crm-backend:wa-register-v1', '.']
+images:
+  - 'gcr.io/cubic-9dfb1/iconos-crm-backend:wa-register-v1'

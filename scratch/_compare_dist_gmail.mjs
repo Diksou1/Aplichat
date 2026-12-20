@@ -1,0 +1,14 @@
+import fs from 'fs';
+const a = fs.readFileSync('scratch/prod_deploy_popups_url/assets/index-DwFReim7-catselect.js', 'utf8');
+const b = fs.readFileSync('dist/assets/index-DwFReim7-catselect.js', 'utf8');
+console.log('scratch gmail-shell', a.includes('gmail-shell'));
+console.log('dist gmail-shell', b.includes('gmail-shell'));
+console.log('scratch wt&&o', a.includes('wt&&o&&!Mn'));
+console.log('dist wt&&o', b.includes('wt&&o&&!Mn'));
+console.log('sizes', a.length, b.length);
+const di = fs.readFileSync('dist/index.html', 'utf8');
+const si = fs.readFileSync('scratch/prod_deploy_popups_url/index.html', 'utf8');
+console.log('dist html gmail-shell', di.includes('gmail-shell'));
+console.log('scratch html gmail-shell', si.includes('gmail-shell'));
+console.log('dist script v', (di.match(/catselect\.js\?v=[0-9]+/) || [])[0]);
+console.log('scratch script v', (si.match(/catselect\.js\?v=[0-9]+/) || [])[0]);

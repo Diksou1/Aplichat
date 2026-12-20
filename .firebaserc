@@ -1,0 +1,21 @@
+{
+  "projects": {
+    "default": "cubic-9dfb1"
+  },
+  "targets": {
+    "cubic-9dfb1": {
+      "hosting": {
+        "waami": [
+          "apli-chats"
+        ],
+        "menu": [
+          "apli-menu"
+        ],
+        "catalogo": [
+          "apli-catalogo"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

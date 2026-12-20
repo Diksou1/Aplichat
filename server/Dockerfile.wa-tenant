@@ -1,0 +1,3 @@
+FROM gcr.io/cubic-9dfb1/iconos-crm-backend:wa-webhook-v1
+COPY dist/models/User.js /app/dist/models/User.js
+COPY dist/controllers/webhookController.js /app/dist/controllers/webhookController.js

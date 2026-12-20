@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Apli Chat</string>
+    <string name="title_activity_main">Apli Chat</string>
+    <string name="package_name">com.apli.chat</string>
+    <string name="custom_url_scheme">com.apli.chat</string>
+    <!-- Web OAuth Client ID for Google Sign-In (not the Android client ID) -->
+    <string name="server_client_id">79455911942-hicgk1vs52vpcubqftlma8aeqnrl9i8k.apps.googleusercontent.com</string>
+</resources>

@@ -1,0 +1,21 @@
+{
+  "name": "Mi tema ejemplo",
+  "description": "Plantilla personalizada de ejemplo",
+  "accentColor": "#0f766e",
+  "pageBg": "#f0fdfa",
+  "pageFg": "#134e4a",
+  "mutedFg": "#0f766e",
+  "cardBg": "#ffffff",
+  "cardBorder": "1px solid #99f6e4",
+  "cardRadius": "16px",
+  "cardShadow": "0 8px 20px rgba(15,118,110,.12)",
+  "navBg": "#ccfbf1",
+  "navFg": "#134e4a",
+  "headingFont": "Georgia, serif",
+  "bodyFont": "system-ui, sans-serif",
+  "buttonRadius": "12px",
+  "productImageRadius": "12px 12px 0 0",
+  "heroOverlay": "rgba(15,118,110,.35)",
+  "chipBg": "#ccfbf1",
+  "chipFg": "#0f766e"
+}

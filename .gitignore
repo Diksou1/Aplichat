@@ -1,0 +1,47 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Secretos y entornos reales (se configuran en Render, no en git)
+.env
+.env.*
+server/.env
+server/env_prod.yaml
+server-erp/env.yaml
+server-erp/deploy-env.yaml
+server_backup_*/
+db_direct.js
+server/check_db.js
+server/check_users.js
+server/delete_users.js
+server/fix_db.js
+server/list_last_users.js
+
+# Builds y cachés locales
+.firebase/
+android/.gradle/
+android/build/
+android/**/build/
+android/local.properties
+android/app/build/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

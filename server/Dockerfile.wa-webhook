@@ -1,0 +1,2 @@
+﻿FROM gcr.io/cubic-9dfb1/iconos-crm-backend:wa-register-v1
+COPY scripts/webhookVerify.fix.js /app/dist/middleware/webhookVerify.js

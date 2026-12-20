@@ -17,8 +17,8 @@ function resolveApiBase(): string {
     }
   }
 
-  // Production-style default (Cloud Run backend used by apli-chats.web.app)
-  return 'https://iconos-crm-backend-678007643078.southamerica-east1.run.app/api';
+  // Production default: Render backend
+  return 'https://apli-iqi1.onrender.com/api';
 }
 
 export const API_BASE_URL = resolveApiBase();

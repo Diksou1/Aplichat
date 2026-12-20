@@ -65,15 +65,22 @@
     (function() {
       const originalFetch = window.fetch;
       const CLOUD_API = 'https://iconos-crm-backend-678007643078.southamerica-east1.run.app';
+      const RENDER_API = 'https://apli-iqi1.onrender.com';
       const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      function rewriteApi(resource) {
+        if (typeof resource === 'string' && resource.indexOf(CLOUD_API) === 0) {
+          return isLocal ? (resource.slice(CLOUD_API.length) || '/') : (RENDER_API + resource.slice(CLOUD_API.length));
+        }
+        if (resource && typeof resource === 'object' && typeof resource.url === 'string' && resource.url.indexOf(CLOUD_API) === 0) {
+          const next = isLocal ? (resource.url.slice(CLOUD_API.length) || '/') : (RENDER_API + resource.url.slice(CLOUD_API.length));
+          return next;
+        }
+        return resource;
+      }
       window.fetch = function(resource, config) {
-        // En local: Cloud Run Ã¢â€ â€™ mismo origen /api (proxy) para evitar CORS
-        if (isLocal && typeof resource === 'string' && resource.indexOf(CLOUD_API) === 0) {
-          resource = resource.slice(CLOUD_API.length) || '/';
-        } else if (isLocal && typeof resource === 'string' && resource.indexOf('/api/') === 0) {
+        resource = rewriteApi(resource);
+        if (isLocal && typeof resource === 'string' && resource.indexOf('/api/') === 0) {
           // ya same-origin
-        } else if (isLocal && resource && typeof resource === 'object' && typeof resource.url === 'string' && resource.url.indexOf(CLOUD_API) === 0) {
-          resource = resource.url.slice(CLOUD_API.length) || '/';
         }
 
         if (typeof resource === 'string' && (resource.includes('run.app/api') || resource.includes('/api/'))) {

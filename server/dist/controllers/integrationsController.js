@@ -209,30 +209,66 @@ const saveWhatsAppConfig = async (req, res) => {
     }
     const companyId = req.user?.company_id;
     const slotId = req.slotId || "slot-1";
+    if (!companyId) {
+      res.status(401).json({ success: false, error: "Empresa no identificada" });
+      return;
+    }
     const channels = await ChannelModel.findAll(companyId, slotId);
-    let whatsappChannel = channels.find((c) => c.type === "whatsapp");
-    const { query: query2 } = await import("../config/database.js");
+    const whatsappChannel = channels.find((c) => c.type === "whatsapp");
+    const existingByExternal = await ChannelModel.findAnyByExternalId(phoneNumberId, "whatsapp");
+    if (existingByExternal && existingByExternal.id !== whatsappChannel?.id) {
+      const sameCompany = String(existingByExternal.company_id || "") === String(companyId);
+      res.status(409).json({
+        success: false,
+        code: "PHONE_NUMBER_ID_IN_USE",
+        error: sameCompany
+          ? `Este Phone Number ID (${phoneNumberId}) ya est\xE1 vinculado en otro slot (${existingByExternal.slot_id || "slot-1"}) de tu empresa. Descon\xE9ctalo all\xED primero.`
+          : `Este Phone Number ID (${phoneNumberId}) ya est\xE1 vinculado a otra empresa en el CRM. Descon\xE9ctalo primero en esa cuenta o usa otro n\xFAmero.`
+      });
+      return;
+    }
+    const prevSettings = whatsappChannel?.settings || {};
+    const mergedSettings = {
+      ...prevSettings,
+      appSecret: appSecret || prevSettings.appSecret || "",
+      verifyToken: verifyToken || prevSettings.verifyToken || "",
+      apiVersion: apiVersion || prevSettings.apiVersion || "v21.0"
+    };
     if (whatsappChannel) {
-      await query2(
-        `UPDATE channels SET external_id = $1, access_token = $2, settings = $3, status = 'active', updated_at = NOW() WHERE id = $4`,
-        [phoneNumberId, accessToken, { ...whatsappChannel.settings || {}, appSecret, verifyToken, apiVersion }, whatsappChannel.id]
+      await query(
+        `UPDATE channels SET external_id = $1, access_token = $2, settings = $3::jsonb, status = 'active', updated_at = NOW() WHERE id = $4`,
+        [phoneNumberId, accessToken, JSON.stringify(mergedSettings), whatsappChannel.id]
       );
     } else {
       await ChannelModel.create({
         type: "whatsapp",
         external_id: phoneNumberId,
         access_token: accessToken,
-        settings: { appSecret, verifyToken, apiVersion },
+        settings: mergedSettings,
         status: "active",
         slot_id: slotId,
         company_id: companyId
       });
     }
+    await SettingsModel.set("whatsapp_disabled", "false", "Autodesbloqueo por registro manual", companyId, slotId);
     invalidateBotProfileCache("whatsapp", slotId, companyId);
+    invalidateIntegStatusCache(companyId, slotId);
     res.json({ success: true, message: "Configuraci\xF3n de WhatsApp guardada correctamente" });
   } catch (error) {
+    if (error?.code === "23505") {
+      res.status(409).json({
+        success: false,
+        code: "PHONE_NUMBER_ID_IN_USE",
+        error: "Este Phone Number ID ya est\xE1 vinculado a otra cuenta o slot en el CRM. Descon\xE9ctalo primero en esa cuenta o usa otro n\xFAmero."
+      });
+      return;
+    }
     logger.error("Error al guardar config de WhatsApp", error);
-    res.status(500).json({ success: false, error: "Error al guardar config de WhatsApp" });
+    res.status(500).json({
+      success: false,
+      error: "Error al guardar config de WhatsApp",
+      code: error?.code || void 0
+    });
   }
 };
 const embeddedSignupWhatsApp = async (req, res) => {

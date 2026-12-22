@@ -1343,7 +1343,7 @@ export function SettingsIntegrationsPane() {
                 { label: "Meta Configuration ID", value: metaConfigIdInput, setter: setMetaConfigIdInput, placeholder: "Obtenlo en Meta Developers > Login for Business" },
                 { label: "API Version", value: whatsappApiVersion, setter: setWhatsappApiVersion, placeholder: "v21.0" },
                 { label: "Access Token", value: whatsappAccessToken, setter: setWhatsappAccessToken, placeholder: whatsappHasAccessToken ? 'Reemplazar token...' : 'Pega tu token aquí', has: whatsappHasAccessToken },
-                { label: "App Secret", value: whatsappAppSecret, setter: setWhatsappAppSecret, placeholder: whatsappHasAppSecret ? '6f4c042d78e5dbf611bcd85b6a6ffd59' : 'App Secret ya configurado', has: true },
+                { label: "App Secret", value: whatsappAppSecret, setter: setWhatsappAppSecret, placeholder: whatsappHasAppSecret ? 'Reemplazar app secret...' : 'Pega la clave secreta de tu App Meta', has: whatsappHasAppSecret },
                 { label: "Verify Token", value: whatsappVerifyToken, setter: setWhatsappVerifyToken, placeholder: whatsappHasVerifyToken ? 'Reemplazar verify token...' : 'Crea un string secreto', has: whatsappHasVerifyToken },
               ].map((input, i) => (
                 <label key={i} className="text-[11px] text-[#8696a0] font-bold uppercase tracking-wider">

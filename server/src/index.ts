@@ -89,6 +89,7 @@ app.use(cors({
                       origin.includes('apli-catalogo.web.app') ||
                       origin.includes('apli-menu.web.app') ||
                       origin.includes('apli-chats.web.app') ||
+                      origin.endsWith('.onrender.com') ||
                       /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
 
     if (isAllowed) {
@@ -124,6 +125,7 @@ const corsMw = cors({
       origin.includes('apli-menu.web.app') ||
       origin.includes('apli-chats.web.app') ||
       origin.includes('cubic-9dfb1.web.app') ||
+      origin.endsWith('.onrender.com') ||
       (allowedOrigins.length > 0 && allowedOrigins.includes(origin)) ||
       /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)
     ) {

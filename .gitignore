@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# El backend de Render usa el build compilado que si incluye el filtro por empresa
+!server/dist/
+!server/dist/**
+
 # Secretos y entornos reales (se configuran en Render, no en git)
 .env
 .env.*

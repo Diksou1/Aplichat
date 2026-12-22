@@ -1,0 +1,1 @@
+{"version":3,"file":"aiBotService.d.ts","sourceRoot":"","sources":["../../src/services/aiBotService.ts"],"names":[],"mappings":"AAmDA,qBAAa,YAAY;IACvB;;OAEG;WACU,aAAa,CACxB,WAAW,EAAE,MAAM,EACnB,SAAS,CAAC,EAAE,MAAM,GACjB,OAAO,CAAC;QAAE,MAAM,EAAE,MAAM,CAAC;QAAC,aAAa,EAAE,MAAM,GAAG,IAAI,CAAA;KAAE,GAAG,IAAI,CAAC;CA+EpE"}

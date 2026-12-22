@@ -1,0 +1,625 @@
+import crypto from 'crypto';
+import { query } from '../config/database.js';
+import { UserModel } from '../models/User.js';
+import { MessageModel } from '../models/Message.js';
+import { SettingsModel } from '../models/Settings.js';
+import { logger } from '../utils/logger.js';
+import { loadMetaCredentialsFromDb, getMetaAppSecret } from '../config/metaCredentials.js';
+import { getMetaPageAccessToken, enrichInstagramContactProfile } from '../services/instagramMessagingService.js';
+import { processIncomingSocialComment } from '../services/socialCommentReplyService.js';
+import { isUserBlocked } from '../utils/blockedUser.js';
+const GRAPH = 'https://graph.facebook.com/v21.0';
+/** Cache token de página (me/accounts) para no golpear Graph en cada mensaje. */
+const pageTokenCache = new Map();
+const PAGE_TOKEN_TTL_MS = 5 * 60_000;
+async function getPageAccessTokenForWebhook(channel, companyId, slotId = 'slot-1') {
+    if (!companyId)
+        return null;
+    const cacheKey = `token:${channel}:${companyId}:${slotId}`;
+    const cached = pageTokenCache.get(cacheKey);
+    if (cached && Date.now() - cached.at < PAGE_TOKEN_TTL_MS) {
+        return cached.token;
+    }
+    const creds = await getMetaPageAccessToken(channel, companyId, slotId);
+    if (!creds?.pageToken)
+        return null;
+    pageTokenCache.set(cacheKey, { token: creds.pageToken, at: Date.now() });
+    return creds.pageToken;
+}
+async function getPreferredPageIdForWebhook(channel, companyId, slotId = 'slot-1') {
+    if (!companyId)
+        return null;
+    const cacheKey = `pageId:${channel}:${companyId}:${slotId}`;
+    const cached = pageIdCache.get(cacheKey);
+    if (cached && Date.now() - cached.at < PAGE_TOKEN_TTL_MS) {
+        return cached.id;
+    }
+    const pageIdKey = channel === 'messenger' ? 'messenger_facebook_page_id' : 'instagram_facebook_page_id';
+    const pageId = String((await SettingsModel.get(pageIdKey, companyId, slotId)) || '').trim();
+    const igId = channel === 'instagram'
+        ? String((await SettingsModel.get('instagram_business_account_id', companyId, slotId)) || '').trim()
+        : '';
+    const finalId = igId || pageId || null;
+    if (finalId) {
+        pageIdCache.set(cacheKey, { id: finalId, at: Date.now() });
+    }
+    return finalId;
+}
+/** Cache por remitente: nombre/foto ya resueltos (Graph tiene límites). */
+const senderProfileCache = new Map();
+const SENDER_PROFILE_TTL_MS = 2 * 60 * 60_000;
+const pageIdCache = new Map();
+async function findCompanyAndSlotByMetaId(metaId) {
+    try {
+        const r = await query(`SELECT company_id, slot_id FROM settings 
+       WHERE (key = 'instagram_facebook_page_id' OR key = 'instagram_business_account_id' OR key = 'messenger_facebook_page_id') 
+       AND value = $1 LIMIT 1`, [metaId]);
+        return {
+            companyId: r.rows[0]?.company_id || null,
+            slotId: r.rows[0]?.slot_id || 'slot-1'
+        };
+    }
+    catch (e) {
+        logger.error('Error buscando empresa por Meta ID', { metaId, error: e });
+        return { companyId: null, slotId: 'slot-1' };
+    }
+}
+async function resolveMessengerCustomerId(primarySenderId, channel, recipientId) {
+    const sender = String(primarySenderId || '').trim();
+    const recipient = String(recipientId || '').trim();
+    // Identificar quién es el cliente y quién es la empresa
+    let companyId = null;
+    let slotId = 'slot-1';
+    let contactId = sender;
+    if (recipient) {
+        const res = await findCompanyAndSlotByMetaId(recipient);
+        companyId = res.companyId;
+        slotId = res.slotId;
+        if (companyId) {
+            contactId = sender;
+        }
+        else {
+            // Intentar al revés (por si Meta invierte el orden en algunos eventos)
+            const resRev = await findCompanyAndSlotByMetaId(sender);
+            companyId = resRev.companyId;
+            slotId = resRev.slotId;
+            if (companyId)
+                contactId = recipient;
+        }
+    }
+    // Fallback si no se encontró empresa por ID: buscar por token (menos preciso en multi-tenant)
+    if (!companyId) {
+        const rows = await query(`SELECT company_id, slot_id, value FROM settings 
+       WHERE key = $1 AND value IS NOT NULL AND value <> '' 
+       ORDER BY updated_at DESC LIMIT 5`, [channel === 'messenger' ? 'messenger_facebook_page_id' : 'instagram_facebook_page_id']);
+        if (rows.rows[0]?.company_id) {
+            companyId = rows.rows[0].company_id;
+            slotId = rows.rows[0].slot_id || slotId;
+        }
+    }
+    return { contactId, companyId, slotId };
+}
+async function fetchMessagingSenderProfile(senderId, pageAccessToken, channel) {
+    const req = async (fields) => {
+        const url = new URL(`${GRAPH}/${encodeURIComponent(senderId)}`);
+        url.searchParams.set('fields', fields);
+        url.searchParams.set('access_token', pageAccessToken);
+        const r = await fetch(url.toString());
+        const d = (await r.json());
+        return { ok: r.ok, d };
+    };
+    try {
+        if (channel === 'messenger') {
+            const { ok, d } = await req('first_name,last_name,profile_pic');
+            if (ok && !d.error) {
+                const fn = String(d.first_name || '').trim();
+                const ln = String(d.last_name || '').trim();
+                const name = [fn, ln].filter(Boolean).join(' ') || null;
+                const avatarUrl = d.profile_pic
+                    ? String(d.profile_pic)
+                    : null;
+                if (name || avatarUrl)
+                    return { name, avatarUrl };
+            }
+            return null;
+        }
+        let { ok, d } = await req('name,username,profile_pic');
+        if (!ok || d.error) {
+            const second = await req('name,username,profile_picture_url');
+            ok = second.ok;
+            d = second.d;
+        }
+        if (!ok || d.error) {
+            logger.debug('Graph perfil remitente IG', {
+                id: senderId.slice(0, 12),
+                err: d.error?.message,
+            });
+            return null;
+        }
+        const username = String(d.username || '').trim();
+        const nameRaw = String(d.name || '').trim();
+        const name = nameRaw || (username ? `@${username}` : '') || username || null;
+        const avatarUrl = (d.profile_pic &&
+            String(d.profile_pic)) ||
+            (d.profile_picture_url &&
+                String(d.profile_picture_url)) ||
+            null;
+        return { name, avatarUrl };
+    }
+    catch (e) {
+        logger.warn('fetchMessagingSenderProfile', e);
+        return null;
+    }
+}
+/**
+ * Actualiza nombre y foto del contacto en BD (visible en lista de chats).
+ */
+async function enrichSenderProfileFromWebhook(senderId, channel, companyId, slotId = 'slot-1') {
+    if (channel === 'instagram' && companyId) {
+        await enrichInstagramContactProfile(senderId, companyId, slotId);
+        return;
+    }
+    const cacheKey = `${channel}:${senderId}:${slotId}`;
+    const last = senderProfileCache.get(cacheKey);
+    if (last && Date.now() - last < SENDER_PROFILE_TTL_MS)
+        return;
+    const pageToken = await getPageAccessTokenForWebhook(channel, companyId, slotId);
+    if (!pageToken)
+        return;
+    const user = await UserModel.findByPhone(senderId, channel, slotId);
+    if (!user)
+        return;
+    const prof = await fetchMessagingSenderProfile(senderId, pageToken, channel);
+    if (!prof || (!prof.name && !prof.avatarUrl))
+        return;
+    senderProfileCache.set(cacheKey, Date.now());
+    const updates = {};
+    if (prof.name && String(prof.name).trim() !== String(user.name || '').trim()) {
+        updates.name = prof.name;
+    }
+    if (prof.avatarUrl &&
+        String(prof.avatarUrl).trim() !== String(user.avatar_url || '').trim()) {
+        updates.avatar_url = prof.avatarUrl;
+    }
+    if (Object.keys(updates).length === 0)
+        return;
+    await UserModel.update(user.id, updates);
+}
+async function getWebhookVerifyToken() {
+    const wa = await SettingsModel.get('whatsapp_verify_token');
+    if (wa?.trim())
+        return wa.trim();
+    const ig = process.env.INSTAGRAM_VERIFY_TOKEN?.trim();
+    if (ig)
+        return ig;
+    return process.env.WHATSAPP_VERIFY_TOKEN?.trim() || 'crm_bot_verify_token_default';
+}
+export const verifyInstagramWebhook = (req, res) => {
+    void (async () => {
+        try {
+            const mode = req.query['hub.mode'];
+            const token = String(req.query['hub.verify_token'] || '');
+            const challenge = req.query['hub.challenge'];
+            const expected = await getWebhookVerifyToken();
+            if (mode === 'subscribe' && expected && token === expected) {
+                logger.info('Webhook Instagram/Messenger verificado (GET)');
+                res.status(200).send(challenge);
+                return;
+            }
+            logger.warn('Verificación Instagram webhook fallida', {
+                mode,
+                hasToken: Boolean(expected),
+            });
+            res.status(403).send('Forbidden');
+        }
+        catch (e) {
+            logger.error('verifyInstagramWebhook', e);
+            res.status(500).send('Error');
+        }
+    })();
+};
+/** Firma Meta (mismo App Secret que en developers) — solo producción; el body ya viene como JSON. */
+export const verifyInstagramPostSignature = async (req, res, next) => {
+    if (process.env.NODE_ENV !== 'production') {
+        next();
+        return;
+    }
+    try {
+        const signature = req.headers['x-hub-signature-256'];
+        if (!signature) {
+            res.status(401).json({ error: 'Missing signature' });
+            return;
+        }
+        await loadMetaCredentialsFromDb();
+        const appSecret = getMetaAppSecret();
+        if (!appSecret) {
+            logger.warn('instagram webhook: sin META_APP_SECRET, se omite firma');
+            next();
+            return;
+        }
+        const hash = signature.replace('sha256=', '');
+        const payload = req.rawBody ? req.rawBody : JSON.stringify(req.body);
+        const expectedHash = crypto.createHmac('sha256', appSecret).update(payload).digest('hex');
+        if (hash.length !== expectedHash.length) {
+            res.status(401).json({ error: 'Invalid signature' });
+            return;
+        }
+        const a = Buffer.from(hash, 'hex');
+        const b = Buffer.from(expectedHash, 'hex');
+        if (!crypto.timingSafeEqual(a, b)) {
+            res.status(401).json({ error: 'Invalid signature' });
+            return;
+        }
+        next();
+    }
+    catch (e) {
+        logger.error('verifyInstagramPostSignature', e);
+        res.status(500).json({ error: 'Signature error' });
+    }
+};
+function timestampFromMeta(ts) {
+    const n = typeof ts === 'string' ? Number.parseInt(ts, 10) : Number(ts);
+    if (!Number.isFinite(n))
+        return new Date();
+    return new Date(n > 1_000_000_000_000 ? n : n * 1000);
+}
+async function messageExists(mid) {
+    if (!mid)
+        return false;
+    const r = await query('SELECT 1 FROM messages WHERE whatsapp_message_id = $1 LIMIT 1', [mid]);
+    return r.rows.length > 0;
+}
+async function persistIncomingDm(senderId, mid, text, channel, timestamp, companyId, slotId = 'slot-1', media) {
+    if (!senderId || !mid)
+        return;
+    let safeMid = mid;
+    if (await messageExists(safeMid)) {
+        safeMid = `${mid}-dup-${Date.now()}`;
+        logger.warn('MID duplicado en webhook; se guarda con sufijo', { channel, senderId: senderId.slice(0, 8), mid });
+    }
+    const existing = await UserModel.findByPhone(senderId, channel, slotId);
+    if (isUserBlocked(existing)) {
+        logger.info('DM ignorado (usuario bloqueado)', {
+            channel,
+            senderId: senderId.slice(0, 8),
+            mid: safeMid,
+        });
+        return;
+    }
+    const user = await UserModel.findOrCreate({
+        phone: senderId,
+        name: undefined,
+        channel,
+        is_bot_enabled: true,
+        company_id: companyId || undefined,
+        slot_id: slotId
+    });
+    if (isUserBlocked(user)) {
+        logger.info('DM ignorado tras findOrCreate (bloqueado)', { channel, userId: user.id });
+        return;
+    }
+    await MessageModel.create({
+        user_id: user.id,
+        whatsapp_message_id: safeMid,
+        sender: 'user',
+        type: media?.type || 'text',
+        text: text || '(mensaje)',
+        media_url: media?.url || undefined,
+        status: 'delivered',
+        timestamp,
+        company_id: companyId || undefined,
+        slot_id: slotId
+    });
+    await UserModel.updateLastSeen(user.id);
+    logger.info('Mensaje Instagram/Messenger guardado', { channel, companyId, senderId: senderId.slice(0, 8), mid: safeMid });
+}
+function parseMetaAttachment(atts) {
+    if (!Array.isArray(atts) || atts.length === 0)
+        return {};
+    const first = atts[0] || {};
+    const rawType = String(first.type || '').toLowerCase();
+    const payload = first.payload || {};
+    // Extraer URL de diversas posibles ubicaciones en el payload de Meta
+    const url = String(payload.url ||
+        payload.media_url ||
+        payload.elements?.[0]?.image_url ||
+        payload.sticker_url ||
+        '').trim() || undefined;
+    // Detección agresiva de stickers por dominio CDN
+    const isStickerUrl = url && (url.includes('scontent.cdninstagram.com') ||
+        url.includes('fbcdn.net/v/t39.1997-6/') ||
+        url.includes('giphy.com') ||
+        url.includes('cdninstagram.com') ||
+        url.includes('facebook.com/stickers'));
+    // Prioridad STICKER: si la URL huele a sticker, ES un sticker.
+    if (rawType === 'sticker' || isStickerUrl)
+        return { type: 'sticker', url };
+    if (rawType === 'image')
+        return { type: 'image', url };
+    if (rawType === 'video')
+        return { type: 'video', url };
+    if (rawType === 'audio' || rawType === 'voice')
+        return { type: 'audio', url };
+    if (rawType === 'file' || rawType === 'document' || rawType === 'template')
+        return { type: 'document', url };
+    return { type: 'document', url };
+}
+async function handleMessagingEvent(event, channel) {
+    if (event.read || event.delivery)
+        return;
+    logger.info('Webhook evento completo', {
+        channel,
+        event: JSON.stringify(event),
+    });
+    const message = event.message;
+    const postback = event.postback;
+    if (!message && !postback)
+        return;
+    const senderRaw = String(event.sender?.id || '').trim();
+    const recipientRaw = String(event.recipient?.id || '').trim();
+    const { contactId, companyId, slotId } = await resolveMessengerCustomerId(senderRaw, channel, recipientRaw);
+    if (!contactId)
+        return;
+    if (postback) {
+        const postbackTitle = String(postback.title || '').trim();
+        const postbackPayload = String(postback.payload || '').trim();
+        const text = postbackPayload || postbackTitle || '(button_click)';
+        const postbackMid = `postback-${contactId}-${Date.now()}`;
+        const ts = event.timestamp !== undefined
+            ? timestampFromMeta(event.timestamp)
+            : new Date();
+        await persistIncomingDm(contactId, postbackMid, text, channel, ts, companyId, slotId);
+        await enrichSenderProfileFromWebhook(contactId, channel, companyId, slotId);
+        logger.info('POSTBACK RECIBIDO', { channel, companyId, sender: contactId.slice(0, 8), payload: postbackPayload });
+        return;
+    }
+    if (!message)
+        return;
+    if (message.is_echo === true && !postback) {
+        logger.info('Webhook echo ignorado (mensaje saliente detectado automáticamente)', {
+            channel,
+            mid: String(message.mid || '').slice(0, 8),
+        });
+        return;
+    }
+    const mid = String(message.mid || message.message_id || '').trim() || `ig-${contactId}-${Date.now()}`;
+    let text = String(message.text || '').trim();
+    const quickReplyPayload = String(message.quick_reply?.payload || '').trim();
+    if (quickReplyPayload) {
+        text = quickReplyPayload;
+    }
+    const atts = message.attachments;
+    const media = parseMetaAttachment(atts);
+    if (!text && atts?.length) {
+        if (media.type === 'sticker') {
+            text = 'Sticker';
+        }
+        else {
+            text = `[${atts[0].type || 'adjunto'}]`;
+        }
+    }
+    const ts = event.timestamp !== undefined
+        ? timestampFromMeta(event.timestamp)
+        : new Date();
+    await persistIncomingDm(contactId, mid, text, channel, ts, companyId, slotId, media);
+    await enrichSenderProfileFromWebhook(contactId, channel, companyId, slotId);
+}
+/** Comentario nuevo en publicación de Facebook (field: feed). */
+async function handleFeedCommentChange(value, pageId) {
+    const item = String(value.item || '').toLowerCase();
+    const verb = String(value.verb || '').toLowerCase();
+    if (item !== 'comment' || verb !== 'add')
+        return;
+    const commentId = String(value.comment_id || '').trim();
+    const postId = String(value.post_id || '').trim();
+    const parentId = String(value.parent_id || '').trim();
+    // Solo comentarios de primer nivel en la publicación.
+    // Respuestas a comentarios (p.ej. el propio bot) no deben re-disparar reglas.
+    if (parentId && postId && parentId !== postId)
+        return;
+    const publishedMediaId = postId || parentId;
+    const commentText = String(value.message || value.text || '').trim();
+    const from = value.from || {};
+    const commenterId = String(from.id || '').trim();
+    const commenterName = String(from.name || '').trim();
+    if (!commentId || !publishedMediaId || !commentText)
+        return;
+    // Comentario de la propia página → ignorar (evita loop)
+    if (commenterId && commenterId === String(pageId || '').trim())
+        return;
+    const { companyId, slotId } = await findCompanyAndSlotByMetaId(pageId);
+    if (!companyId) {
+        logger.warn('feed comment: empresa no encontrada', {
+            pageId: pageId.slice(0, 8),
+            postId: publishedMediaId.slice(0, 12),
+        });
+        return;
+    }
+    await processIncomingSocialComment({
+        channel: 'messenger',
+        companyId,
+        slotId,
+        publishedMediaId,
+        commentId,
+        commentText,
+        commenterId,
+        commenterName,
+        pageId,
+    });
+}
+/** Comentario nuevo en publicación de Instagram (field: comments). */
+async function handleInstagramCommentChange(value, igAccountId) {
+    const commentId = String(value.id || '').trim();
+    const commentText = String(value.text || '').trim();
+    const media = value.media || {};
+    const publishedMediaId = String(media.id || value.media_id || '').trim();
+    const parentId = String(value.parent_id || '').trim();
+    // Respuestas anidadas (incluye eco del bot) no deben re-disparar auto-respuestas.
+    if (parentId && parentId !== publishedMediaId)
+        return;
+    const from = value.from || {};
+    const commenterId = String(from.id || '').trim();
+    const commenterName = String(from.username || '').trim();
+    if (!commentId || !commentText || !publishedMediaId)
+        return;
+    if (commenterId && commenterId === String(igAccountId || '').trim())
+        return;
+    const { companyId, slotId } = await findCompanyAndSlotByMetaId(igAccountId);
+    if (!companyId) {
+        logger.warn('IG comment: empresa no encontrada', { igAccountId: igAccountId.slice(0, 8) });
+        return;
+    }
+    await processIncomingSocialComment({
+        channel: 'instagram',
+        companyId,
+        slotId,
+        publishedMediaId,
+        commentId,
+        commentText,
+        commenterId,
+        commenterName,
+        pageId: igAccountId,
+    });
+}
+/** Cambios estilo `field: messages` (algunas suscripciones Meta). */
+async function handleMessagesChangeValue(value, channel) {
+    const senderRaw = String(value.sender?.id || value.from || '').trim();
+    const recipientRaw = String(value.recipient?.id || '').trim();
+    const { contactId, companyId, slotId } = await resolveMessengerCustomerId(senderRaw, channel, recipientRaw);
+    const msg = value.message;
+    if (msg?.is_echo === true) {
+        logger.info('Webhook change echo ignorado auto', { channel });
+        return;
+    }
+    const postback = value.postback;
+    if (!contactId || (!msg && !postback))
+        return;
+    if (postback) {
+        const postbackTitle = String(postback.title || '').trim();
+        const postbackPayload = String(postback.payload || '').trim();
+        const text = postbackPayload || postbackTitle || '(button_click)';
+        const ts = value.timestamp !== undefined
+            ? timestampFromMeta(value.timestamp)
+            : new Date();
+        await persistIncomingDm(contactId, `postback-${contactId}-${Date.now()}`, text, channel, ts, companyId, slotId);
+        await enrichSenderProfileFromWebhook(contactId, channel, companyId, slotId);
+        logger.info('POSTBACK(change) RECIBIDO', { channel, companyId, sender: contactId.slice(0, 8), payload: postbackPayload });
+        return;
+    }
+    if (!msg)
+        return;
+    const mid = String(msg.mid || msg.message_id || '').trim() || `ig-${contactId}-${Date.now()}`;
+    let text = String(msg.text || '').trim();
+    const quickReplyPayload = String(msg.quick_reply?.payload || '').trim();
+    if (quickReplyPayload)
+        text = quickReplyPayload;
+    const atts = msg.attachments;
+    const media = parseMetaAttachment(atts);
+    if (!text && atts?.length) {
+        if (media.type === 'sticker') {
+            text = 'Sticker';
+        }
+        else {
+            text = `[${atts[0].type || 'adjunto'}]`;
+        }
+    }
+    const ts = value.timestamp !== undefined
+        ? timestampFromMeta(value.timestamp)
+        : new Date();
+    await persistIncomingDm(contactId, mid, text, channel, ts, companyId, slotId, media);
+    await enrichSenderProfileFromWebhook(contactId, channel, companyId, slotId);
+}
+async function processEntry(entry, channel) {
+    const entryId = String(entry.id || '').trim();
+    const messaging = entry.messaging;
+    logger.info('Webhook entry recibido', {
+        channel,
+        hasMessaging: Array.isArray(messaging),
+        messagingCount: Array.isArray(messaging) ? messaging.length : 0,
+        hasStandby: Array.isArray(entry.standby),
+        standbyCount: Array.isArray(entry.standby) ? entry.standby.length : 0,
+        hasChanges: Array.isArray(entry.changes),
+        changesCount: Array.isArray(entry.changes) ? entry.changes.length : 0,
+    });
+    if (Array.isArray(messaging)) {
+        for (const ev of messaging) {
+            if (ev && typeof ev === 'object')
+                await handleMessagingEvent(ev, channel);
+        }
+    }
+    const standby = entry.standby;
+    if (Array.isArray(standby)) {
+        for (const ev of standby) {
+            if (ev && typeof ev === 'object')
+                await handleMessagingEvent(ev, channel);
+        }
+    }
+    const changes = entry.changes;
+    if (!Array.isArray(changes))
+        return;
+    for (const ch of changes) {
+        if (!ch || typeof ch !== 'object')
+            continue;
+        const c = ch;
+        logger.info('Webhook change detectado', {
+            channel,
+            field: String(c.field || ''),
+            valueKeys: c.value ? Object.keys(c.value) : [],
+        });
+        if ((c.field === 'messages' || c.field === 'messaging_postbacks') && c.value) {
+            await handleMessagesChangeValue(c.value, channel);
+            continue;
+        }
+        if (c.field === 'feed' && c.value && channel === 'messenger' && entryId) {
+            await handleFeedCommentChange(c.value, entryId);
+            continue;
+        }
+        if (c.field === 'comments' && c.value && channel === 'instagram' && entryId) {
+            await handleInstagramCommentChange(c.value, entryId);
+            continue;
+        }
+        // Fallback defensivo: algunas configuraciones envían message/postback con otros field names.
+        if (c.value && (c.value.message || c.value.postback || c.value.sender || c.value.from)) {
+            await handleMessagesChangeValue(c.value, channel);
+        }
+    }
+}
+export const handleInstagramWebhook = async (req, res) => {
+    logger.info('INICIO handleInstagramWebhook', {
+        method: req.method,
+        headers: req.headers,
+        body: JSON.stringify(req.body)
+    });
+    try {
+        res.status(200).json({ status: 'ok' });
+    }
+    catch (e) {
+        logger.error('Error enviando 200 OK a Meta', e);
+        return;
+    }
+    try {
+        const body = req.body;
+        const objectType = String(body.object || '');
+        logger.info('Webhook Instagram/Messaging', {
+            object: objectType,
+            entries: Array.isArray(body.entry) ? body.entry.length : 0,
+        });
+        let channel = 'instagram';
+        if (objectType === 'page')
+            channel = 'messenger';
+        else if (objectType !== 'instagram') {
+            logger.warn('Webhook objeto no soportado (esperado instagram o page)', { object: objectType });
+            return;
+        }
+        const entries = body.entry || [];
+        for (const raw of entries) {
+            if (raw && typeof raw === 'object') {
+                await processEntry(raw, channel);
+            }
+        }
+    }
+    catch (e) {
+        logger.error('handleInstagramWebhook', e);
+    }
+};
+//# sourceMappingURL=instagramWebhookController.js.map

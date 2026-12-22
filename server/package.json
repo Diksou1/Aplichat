@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc",
+    "build": "node -e \"console.log('Build omitido: se despliega el dist precompilado versionado')\"",
+    "build:ts": "tsc",
     "start": "node dist/index.js",
     "migrate": "node -r dotenv/config dist/migrations/run.js"
   },

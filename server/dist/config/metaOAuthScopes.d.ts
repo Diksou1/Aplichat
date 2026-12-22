@@ -1,0 +1,1 @@
+//# sourceMappingURL=metaOAuthScopes.d.ts.map

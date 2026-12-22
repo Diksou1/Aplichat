@@ -840,6 +840,7 @@ export const getBotProfile = async (req: Request, res: Response): Promise<void> 
                 email: '',
                 websites: [],
                 vertical: '',
+                connected: true,
                 channel: 'whatsapp',
                 id: displayPhone,
             });
@@ -877,6 +878,7 @@ export const getBotProfile = async (req: Request, res: Response): Promise<void> 
         email: profile.email || '',
         websites: profile.websites || [],
         vertical: profile.vertical || '',
+        connected: true,
         channel: 'whatsapp',
         id: displayPhone || whatsappChannel?.id || '',
     };

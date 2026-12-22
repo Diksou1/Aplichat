@@ -1,2 +1,270 @@
-"use strict";
-//# sourceMappingURL=messengerOAuthController.js.map
+import axios from 'axios';
+import { SettingsModel } from '../models/Settings.js';
+import { logger } from '../utils/logger.js';
+import { loadMetaCredentialsFromDb, getMetaAppId, getMetaAppSecret, } from '../config/metaCredentials.js';
+import { invalidateBotProfileCache } from './botController.js';
+import { query } from '../config/database.js';
+import { MESSENGER_OAUTH_SCOPES, getMetaBusinessLoginConfigId } from '../config/metaOAuthScopes.js';
+import { exchangeLongLivedMetaToken, exchangeMetaOAuthCode } from '../services/metaOAuthExchange.js';
+import { invalidateMessengerMetaCaches, ensureMessengerPageSubscribed } from '../services/instagramMessagingService.js';
+import { invalidateIntegStatusCache } from './integrationsController.js';
+const GRAPH = 'https://graph.facebook.com/v21.0';
+const DIALOG = 'https://www.facebook.com/v21.0/dialog/oauth';
+const SETTINGS = {
+    userToken: 'messenger_user_access_token',
+    expiresAt: 'messenger_token_expires_at',
+    fbPageId: 'messenger_facebook_page_id',
+    pageToken: 'messenger_page_access_token',
+    pageName: 'messenger_page_name',
+    updatedAt: 'messenger_updated_at',
+};
+const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
+async function savePendingState(state) {
+    const expires = new Date(Date.now() + OAUTH_STATE_TTL_MS);
+    await query('INSERT INTO temp_oauth_states (state, expires) VALUES ($1, $2)', [state, expires]);
+}
+async function getPopPendingState(state) {
+    const res = await query('DELETE FROM temp_oauth_states WHERE state = $1 AND expires > NOW() RETURNING state', [state]);
+    return res.rows.length > 0;
+}
+function apiBaseUrl(req) {
+    const force = process.env.API_PUBLIC_URL?.trim();
+    if (force)
+        return force.replace(/\/$/, '');
+    const host = req.get('host') || `localhost:${process.env.PORT || 8080}`;
+    const proto = req.protocol || 'http';
+    return `${proto}://${host}`;
+}
+function frontBaseUrl() {
+    return (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/$/, '');
+}
+function redirectUriFromReq(req) {
+    return `${apiBaseUrl(req)}/api/messenger/oauth/callback`;
+}
+export const getStatus = async (req, res) => {
+    try {
+        const companyId = req.user?.company_id;
+        const slotId = req.slotId || 'slot-1';
+        const [token, expiresAt, pageName, updatedAt, avatar] = await Promise.all([
+            SettingsModel.get(SETTINGS.userToken, companyId, slotId),
+            SettingsModel.get(SETTINGS.expiresAt, companyId, slotId),
+            SettingsModel.get(SETTINGS.pageName, companyId, slotId),
+            SettingsModel.get(SETTINGS.updatedAt, companyId, slotId),
+            SettingsModel.get('messenger_page_avatar', companyId, slotId),
+        ]);
+        const connected = Boolean(token?.trim());
+        res.json({
+            connected,
+            pageName: pageName || undefined,
+            expiresAt: expiresAt || undefined,
+            updatedAt: updatedAt || undefined,
+            avatar: avatar || undefined,
+        });
+    }
+    catch (e) {
+        logger.error('getStatus messenger', e);
+        res.status(500).json({ error: 'Error al leer estado Messenger' });
+    }
+};
+export const startOAuth = async (req, res) => {
+    try {
+        await loadMetaCredentialsFromDb();
+        const clientId = getMetaAppId();
+        const secret = getMetaAppSecret();
+        if (!clientId || !secret) {
+            res.status(400).send('Falta App ID / clave secreta. Guárdalas en el CRM primero.');
+            return;
+        }
+        const slotId = req.slotId || 'slot-1';
+        const companyId = req.user?.company_id || '';
+        const state = `${Date.now()}-${Math.random().toString(36).slice(2)}|${slotId}|${companyId}`;
+        await savePendingState(state);
+        const redirect = redirectUriFromReq(req);
+        const configId = getMetaBusinessLoginConfigId();
+        const params = new URLSearchParams({
+            client_id: clientId,
+            redirect_uri: redirect,
+            state,
+            response_type: 'code',
+        });
+        if (configId) {
+            params.set('config_id', configId);
+        }
+        else {
+            params.set('scope', MESSENGER_OAUTH_SCOPES);
+        }
+        res.redirect(302, `${DIALOG}?${params.toString()}`);
+    }
+    catch (e) {
+        logger.error('startOAuth messenger', e);
+        res.status(500).send('Error iniciando OAuth');
+    }
+};
+async function persistMessengerAccessToken(accessToken, companyId, slotId, expiresIn) {
+    let token = accessToken;
+    const longLived = await exchangeLongLivedMetaToken(token);
+    token = longLived.accessToken;
+    if (longLived.expiresIn) {
+        const expMs = Date.now() + longLived.expiresIn * 1000;
+        await SettingsModel.set(SETTINGS.expiresAt, new Date(expMs).toISOString(), 'Messenger token expiry', companyId, slotId);
+    }
+    else if (expiresIn) {
+        const expMs = Date.now() + expiresIn * 1000;
+        await SettingsModel.set(SETTINGS.expiresAt, new Date(expMs).toISOString(), 'Messenger token expiry', companyId, slotId);
+    }
+    await SettingsModel.set(SETTINGS.userToken, token, 'Messenger user access token (OAuth)', companyId, slotId);
+    try {
+        const { data: accounts } = await axios.get(`${GRAPH}/me/accounts`, { params: { access_token: token } });
+        const pages = accounts?.data || [];
+        if (pages.length > 0) {
+            const p = pages[0];
+            const pageToken = p.access_token || token;
+            try {
+                const { data: pInfo } = await axios.get(`${GRAPH}/${p.id}`, {
+                    params: { fields: 'name,picture.type(large)', access_token: pageToken },
+                });
+                await SettingsModel.set(SETTINGS.pageName, pInfo.name || p.name || '', 'Messenger page name', companyId, slotId);
+                if (pInfo.picture?.data?.url) {
+                    await SettingsModel.set('messenger_page_avatar', pInfo.picture.data.url, 'Messenger page avatar', companyId, slotId);
+                }
+            }
+            catch (infoErr) {
+                logger.warn('No se pudo obtener info extendida de la página Messenger', infoErr);
+                await SettingsModel.set(SETTINGS.pageName, p.name || '', 'Messenger page name', companyId, slotId);
+            }
+            await SettingsModel.set(SETTINGS.fbPageId, p.id, 'Messenger FB page id', companyId, slotId);
+            await SettingsModel.set(SETTINGS.pageToken, pageToken, 'Messenger page access token', companyId, slotId);
+            await SettingsModel.set('messenger_page_token_updated_at', new Date().toISOString(), 'Messenger page token updated', companyId, slotId);
+            try {
+                await axios.post(`${GRAPH}/${p.id}/subscribed_apps`, {
+                    subscribed_fields: 'messages,messaging_postbacks,messaging_optins,message_deliveries,message_reads,feed',
+                }, { params: { access_token: pageToken } });
+            }
+            catch (subErr) {
+                logger.warn('Suscripción fallida', subErr);
+            }
+        }
+    }
+    catch (ex) {
+        logger.warn('No se pudieron resolver páginas para Messenger', ex);
+    }
+    await SettingsModel.set(SETTINGS.updatedAt, new Date().toISOString(), 'Messenger connection updated', companyId, slotId);
+    invalidateMessengerMetaCaches(companyId, slotId);
+    invalidateIntegStatusCache(companyId, slotId);
+    void ensureMessengerPageSubscribed(companyId, slotId);
+    invalidateBotProfileCache('messenger', slotId, companyId);
+}
+export const completeOAuthFromCode = async (req, res) => {
+    try {
+        const code = String(req.body?.code || '').trim();
+        if (!code) {
+            res.status(400).json({ error: 'code requerido' });
+            return;
+        }
+        const companyId = req.user?.company_id || '';
+        const slotId = req.slotId || 'slot-1';
+        const redirectUri = String(req.body?.redirectUri || '').trim() || undefined;
+        const { accessToken, expiresIn } = await exchangeMetaOAuthCode(code, redirectUri);
+        await persistMessengerAccessToken(accessToken, companyId, slotId, expiresIn);
+        res.json({ success: true, connected: true });
+    }
+    catch (e) {
+        logger.error('completeOAuthFromCode messenger', e);
+        res.status(500).json({ error: e.message || 'Error al completar OAuth de Messenger' });
+    }
+};
+export const oauthCallback = async (req, res) => {
+    const errUrl = (reason) => `${frontBaseUrl()}/?integrationSelectedKey=messenger&meta_oauth=error&reason=${encodeURIComponent(reason)}`;
+    try {
+        const code = String(req.query.code || '').trim();
+        const state = String(req.query.state || '').trim();
+        if (!code || !state) {
+            res.redirect(302, errUrl('missing_code'));
+            return;
+        }
+        const [stateToken, slotId = 'slot-1', companyId = ''] = state.split('|');
+        const valid = await getPopPendingState(state);
+        if (!valid) {
+            logger.warn('Messenger OAuth: State inválido o expirado');
+        }
+        await loadMetaCredentialsFromDb();
+        const redirect = redirectUriFromReq(req);
+        const { accessToken, expiresIn } = await exchangeMetaOAuthCode(code, redirect);
+        await persistMessengerAccessToken(accessToken, companyId, slotId, expiresIn);
+        res.send(`
+      <html>
+        <body style="font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background: #111; color: white; text-align: center;">
+          <div style="padding: 20px; border-radius: 20px; border: 1px solid #0084FF; background: #1a1a1a;">
+            <h2 style="color: #0084FF;">¡Conexión Exitosa!</h2>
+            <p>Sincronizando con el CRM...</p>
+            <script>
+              if (window.opener) window.opener.postMessage({ type: 'META_OAUTH_SUCCESS' }, '*');
+              setTimeout(() => { window.close(); }, 1500);
+            </script>
+          </div>
+        </body>
+      </html>
+    `);
+    }
+    catch (e) {
+        logger.error('oauthCallback messenger', e);
+        res.send('<html><body>Error en la conexión</body></html>');
+    }
+};
+export const linkAccessToken = async (accessToken, companyId, slotId = 'slot-1') => {
+    await persistMessengerAccessToken(accessToken, companyId || '', slotId);
+};
+export const disconnect = async (req, res) => {
+    try {
+        const companyId = req.user?.company_id;
+        const slotId = req.slotId || 'slot-1';
+        logger.info('Iniciando desconexión de Messenger...', { companyId, slotId });
+        await SettingsModel.set(SETTINGS.userToken, '', undefined, companyId, slotId);
+        await SettingsModel.set(SETTINGS.expiresAt, '', undefined, companyId, slotId);
+        await SettingsModel.set(SETTINGS.fbPageId, '', undefined, companyId, slotId);
+        await SettingsModel.set(SETTINGS.pageToken, '', undefined, companyId, slotId);
+        await SettingsModel.set(SETTINGS.pageName, '', undefined, companyId, slotId);
+        await SettingsModel.set('messenger_page_avatar', '', undefined, companyId, slotId);
+        await SettingsModel.set(SETTINGS.updatedAt, '', undefined, companyId, slotId);
+        invalidateMessengerMetaCaches(companyId, slotId);
+        invalidateIntegStatusCache(companyId, slotId);
+        invalidateBotProfileCache('messenger', slotId, companyId);
+        logger.info('Messenger desconectado correctamente');
+        res.json({ success: true, connected: false });
+    }
+    catch (e) {
+        logger.error('Error al desconectar Messenger', e);
+        // Devolvemos éxito de todos modos para que el UI se limpie
+        res.json({ success: true, connected: false, warning: 'Limpieza parcial' });
+    }
+};
+export const saveManualConnection = async (req, res) => {
+    try {
+        const { userAccessToken, facebookPageId, expiresAtIso, expiresInDays } = req.body;
+        const companyId = req.user?.company_id;
+        const slotId = req.slotId || 'slot-1';
+        if (!userAccessToken) {
+            res.status(400).json({ error: 'userAccessToken requerido' });
+            return;
+        }
+        let expiresAt = '';
+        if (expiresAtIso) {
+            const d = Date.parse(expiresAtIso);
+            if (Number.isFinite(d))
+                expiresAt = new Date(d).toISOString();
+        }
+        else if (Number.isFinite(expiresInDays) && expiresInDays > 0) {
+            expiresAt = new Date(Date.now() + expiresInDays * 86400000).toISOString();
+        }
+        await SettingsModel.set(SETTINGS.userToken, userAccessToken, 'Messenger user access token (manual)', companyId, slotId);
+        await SettingsModel.set(SETTINGS.expiresAt, expiresAt, 'Messenger token expiry', companyId, slotId);
+        if (facebookPageId)
+            await SettingsModel.set(SETTINGS.fbPageId, facebookPageId, 'Messenger FB page id', companyId, slotId);
+        await SettingsModel.set(SETTINGS.updatedAt, new Date().toISOString(), 'Messenger connection updated', companyId, slotId);
+        invalidateBotProfileCache('messenger', slotId, companyId);
+        res.json({ success: true });
+    }
+    catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+};

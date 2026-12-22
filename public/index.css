@@ -1,0 +1,11 @@
+/* production had no dedicated index.css; placeholder to avoid HTML rewrite */
+
+html[data-catalog-theme] .grid button.inline-flex,
+html[data-catalog-theme='vitrina'] .grid button.inline-flex,
+html[data-catalog-theme='vitrina'] #catalog-products button.inline-flex,
+.grid > div button.inline-flex {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}

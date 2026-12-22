@@ -1,12 +1,8 @@
 import fs from 'fs';
-const files = [
-  'scratch/prod_deploy_popups_url/assets/index-DwFReim7-catselect.js',
-  'scratch/prod_deploy_popups_url/assets/index-DwFReim7.js',
-];
-for (const p of files) {
-  const s = fs.readFileSync(p, 'utf8');
-  const ids = [...s.matchAll(/79455911942-[a-z0-9]+\.apps\.googleusercontent\.com/g)].map((m) => m[0]);
-  console.log(p, [...new Set(ids)]);
-  const idx = s.indexOf('google-login');
-  if (idx >= 0) console.log('context:', s.slice(Math.max(0, idx - 200), idx + 400));
-}
+
+const s = fs.readFileSync('scratch/live-apli-chats-render/assets/index-DwFReim7-catselect.js', 'utf8');
+const ids = [...s.matchAll(/[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com/g)].map((m) => m[0]);
+console.log([...new Set(ids)]);
+console.log('google-login idx', s.indexOf('/saas/google-login'));
+const i = s.indexOf('google-login');
+console.log(s.slice(Math.max(0, i - 200), i + 250));

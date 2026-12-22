@@ -182,7 +182,9 @@ export const getIntegrationsStatus = async (req: Request, res: Response): Promis
 
 export const connectWhatsApp = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { ok, missing } = await validateWhatsAppRuntimeConfig();
+    const slotId = (req as any).slotId || 'slot-1';
+    const companyId = (req as any).user?.company_id;
+    const { ok, missing } = await validateWhatsAppRuntimeConfig(companyId, slotId);
     if (!ok) {
       res.status(400).json({
         success: false,
@@ -192,8 +194,6 @@ export const connectWhatsApp = async (req: Request, res: Response): Promise<void
       return;
     }
 
-    const slotId = (req as any).slotId || 'slot-1';
-    const companyId = (req as any).user?.company_id;
     await SettingsModel.set('whatsapp_disabled', 'false', 'WhatsApp habilitado desde Waami', companyId, slotId);
     invalidateBotProfileCache('whatsapp', slotId, companyId);
     res.json({ success: true, connected: true });

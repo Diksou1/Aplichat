@@ -65,7 +65,7 @@
     (function() {
       const originalFetch = window.fetch;
       const CLOUD_API = 'https://iconos-crm-backend-678007643078.southamerica-east1.run.app';
-      const RENDER_API = 'https://apli-iqi1.onrender.com';
+      const RENDER_API = 'https://aplichat-backend.onrender.com';
       const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
       function rewriteApi(resource) {
         if (typeof resource === 'string' && resource.indexOf(CLOUD_API) === 0) {

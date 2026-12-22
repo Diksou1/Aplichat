@@ -1,26 +1,50 @@
 import { SettingsModel } from '../models/Settings.js';
+import { ChannelModel } from '../models/Channel.js';
 function envStr(key) {
     const v = process.env[key];
     return typeof v === 'string' ? v.trim() : '';
 }
 /**
- * Config dinámica: primero BD (Settings), fallback a ENV.
- * Permite registrar credenciales desde el CRM sin tocar `.env`.
+ * Config dinámica por empresa: canal propio (`channels`) → Settings → ENV.
+ * El CRM guarda las credenciales del número en `channels` (external_id + access_token),
+ * así que ese canal tiene prioridad. El ENV global solo se usa como respaldo cuando no
+ * hay empresa en contexto (webhooks legacy).
  */
 export async function getWhatsAppRuntimeConfig(companyId, slotId = 'slot-1') {
-    const disabled = ((await SettingsModel.get('whatsapp_disabled', companyId, slotId)) ?? 'true') === 'true';
-    const [dbPhone, dbToken, dbSecret, dbVerify, dbVersion] = await Promise.all([
+    const [dbDisabled, dbPhone, dbToken, dbSecret, dbVerify, dbVersion] = await Promise.all([
+        SettingsModel.get('whatsapp_disabled', companyId, slotId),
         SettingsModel.get('whatsapp_phone_number_id', companyId, slotId),
         SettingsModel.get('whatsapp_access_token', companyId, slotId),
         SettingsModel.get('whatsapp_app_secret', companyId, slotId),
         SettingsModel.get('whatsapp_verify_token', companyId, slotId),
         SettingsModel.get('whatsapp_api_version', companyId, slotId),
     ]);
-    const phoneNumberId = String(dbPhone || envStr('WHATSAPP_PHONE_NUMBER_ID'));
-    const accessToken = String(dbToken || envStr('WHATSAPP_ACCESS_TOKEN'));
-    const appSecret = String(dbSecret || envStr('WHATSAPP_APP_SECRET'));
-    const verifyToken = String(dbVerify || envStr('WHATSAPP_VERIFY_TOKEN'));
-    const apiVersion = String(dbVersion || envStr('WHATSAPP_API_VERSION') || 'v21.0');
+    let chPhone = '';
+    let chToken = '';
+    let chSecret = '';
+    let chVerify = '';
+    let chVersion = '';
+    if (companyId) {
+        const channel = await ChannelModel.findOneByType(companyId, 'whatsapp', slotId).catch(() => null);
+        const isActive = !!channel && channel.status === 'active' && !!channel.external_id && channel.external_id !== 'pending_id';
+        if (isActive) {
+            chPhone = String(channel.external_id || '');
+            chToken = String(channel.access_token || '');
+            const cs = channel.settings || {};
+            chSecret = String(cs.appSecret || '');
+            chVerify = String(cs.verifyToken || '');
+            chVersion = String(cs.apiVersion || '');
+        }
+    }
+    const disabled = (dbDisabled ?? 'true') === 'true';
+    // Credenciales de envío: nunca se heredan de otra empresa.
+    const envOnlyWithoutCompany = (key) => (companyId ? '' : envStr(key));
+    const phoneNumberId = String(dbPhone || chPhone || envOnlyWithoutCompany('WHATSAPP_PHONE_NUMBER_ID'));
+    const accessToken = String(dbToken || chToken || envOnlyWithoutCompany('WHATSAPP_ACCESS_TOKEN'));
+    // Secretos a nivel de app (firma de webhooks): pueden venir del ENV global.
+    const appSecret = String(dbSecret || chSecret || envStr('WHATSAPP_APP_SECRET'));
+    const verifyToken = String(dbVerify || chVerify || envStr('WHATSAPP_VERIFY_TOKEN'));
+    const apiVersion = String(dbVersion || chVersion || envStr('WHATSAPP_API_VERSION') || 'v21.0');
     return {
         phoneNumberId,
         accessToken,

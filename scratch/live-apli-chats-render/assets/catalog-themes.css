@@ -1,0 +1,3582 @@
+﻿/* Temas del catÃ¡logo â€” compatible con catÃ¡logo pÃºblico viejo (sin #catalog-products) */
+
+html[data-catalog-theme],
+html[data-catalog-theme] body,
+html[data-catalog-theme] #root,
+html[data-catalog-theme] #root > div,
+html[data-catalog-theme] .min-h-screen {
+  background: var(--cat-page-bg) !important;
+  background-color: var(--cat-page-bg) !important;
+  color: var(--cat-page-fg) !important;
+  font-family: var(--cat-body-font) !important;
+}
+
+html[data-catalog-theme] #catalog-products,
+html[data-catalog-theme] section#catalog-products,
+html[data-catalog-theme] section.py-12,
+html[data-catalog-theme] section.py-16 {
+  background: var(--cat-page-bg) !important;
+  color: var(--cat-page-fg) !important;
+}
+
+html[data-catalog-theme] nav.sticky,
+html[data-catalog-theme] nav.sticky.top-0 {
+  background: var(--cat-nav-bg) !important;
+  color: var(--cat-nav-fg) !important;
+  overflow: visible !important;
+}
+
+html[data-catalog-theme] nav.sticky button {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Sin tinte encima del banner (la imagen se ve limpia) */
+html[data-catalog-theme] section.bg-cover > .absolute.inset-0,
+html[data-catalog-theme] section.h-64 > .absolute.inset-0,
+html[data-catalog-theme] section.h-80 > .absolute.inset-0,
+html[data-catalog-theme] .bg-cover > .bg-black\/40 {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Nombre de tienda en el banner: contenedor legible */
+html[data-catalog-theme='streetwear'] section.bg-cover .relative.z-10, [data-catalog-theme='streetwear'] section.bg-cover .relative.z-10,
+html[data-catalog-theme='streetwear'] section.h-64 .relative.z-10, [data-catalog-theme='streetwear'] section.h-64 .relative.z-10,
+html[data-catalog-theme='streetwear'] section.h-80 .relative.z-10 , [data-catalog-theme='streetwear'] section.h-80 .relative.z-10 {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html[data-catalog-theme='streetwear-blanco'] section.bg-cover .relative.z-10, [data-catalog-theme='streetwear-blanco'] section.bg-cover .relative.z-10,
+html[data-catalog-theme='streetwear-blanco'] section.h-64 .relative.z-10, [data-catalog-theme='streetwear-blanco'] section.h-64 .relative.z-10,
+html[data-catalog-theme='streetwear-blanco'] section.h-80 .relative.z-10 , [data-catalog-theme='streetwear-blanco'] section.h-80 .relative.z-10 {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html[data-catalog-theme='streetwear'] section.bg-cover h1, [data-catalog-theme='streetwear'] section.bg-cover h1,
+html[data-catalog-theme='streetwear'] section.h-64 h1, [data-catalog-theme='streetwear'] section.h-64 h1,
+html[data-catalog-theme='streetwear'] section.h-80 h1, [data-catalog-theme='streetwear'] section.h-80 h1,
+html[data-catalog-theme='streetwear'] section.bg-cover .relative.z-10 > h1, [data-catalog-theme='streetwear'] section.bg-cover .relative.z-10 > h1,
+html[data-catalog-theme='noche'] section.bg-cover h1,
+html[data-catalog-theme='editorial'] section.bg-cover h1 {
+  display: inline-block !important;
+  max-width: min(92vw, 36rem);
+  margin: 0 auto !important;
+  padding: 0.7rem 1.35rem !important;
+  background: #000 !important;
+  color: #fff !important;
+  border: 2px solid #fafafa !important;
+  box-shadow: 5px 5px 0 #fafafa !important;
+  border-radius: 2px !important;
+  font-family: 'Oswald', Impact, 'Arial Narrow', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  text-shadow: none !important;
+  line-height: 1.15 !important;
+  word-break: break-word;
+}
+html[data-catalog-theme='streetwear-blanco'] section.bg-cover h1, [data-catalog-theme='streetwear-blanco'] section.bg-cover h1,
+html[data-catalog-theme='streetwear-blanco'] section.h-64 h1, [data-catalog-theme='streetwear-blanco'] section.h-64 h1,
+html[data-catalog-theme='streetwear-blanco'] section.h-80 h1, [data-catalog-theme='streetwear-blanco'] section.h-80 h1,
+html[data-catalog-theme='streetwear-blanco'] section.bg-cover .relative.z-10 > h1, [data-catalog-theme='streetwear-blanco'] section.bg-cover .relative.z-10 > h1,
+html[data-catalog-theme='noche'] section.bg-cover h1,
+html[data-catalog-theme='editorial'] section.bg-cover h1 {
+  display: inline-block !important;
+  max-width: min(92vw, 36rem);
+  margin: 0 auto !important;
+  padding: 0.7rem 1.35rem !important;
+  background: #ffffff !important;
+  color: #111111 !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 5px 5px 0 #111111 !important;
+  border-radius: 2px !important;
+  font-family: 'Oswald', Impact, 'Arial Narrow', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  text-shadow: none !important;
+  line-height: 1.15 !important;
+  word-break: break-word;
+}
+
+/* Otros temas: contenedor con tokens */
+html[data-catalog-theme]:not([data-catalog-theme='streetwear']):not([data-catalog-theme='classic']):not([data-catalog-theme='vitrina']) section.bg-cover h1,
+html[data-catalog-theme]:not([data-catalog-theme='streetwear']):not([data-catalog-theme='classic']):not([data-catalog-theme='vitrina']) section.h-64 h1,
+html[data-catalog-theme]:not([data-catalog-theme='streetwear']):not([data-catalog-theme='classic']):not([data-catalog-theme='vitrina']) section.h-80 h1 {
+  display: inline-block !important;
+  padding: 0.65rem 1.25rem !important;
+  background: var(--cat-card-bg, #111) !important;
+  color: var(--cat-page-fg, #fff) !important;
+  border: 2px solid var(--cat-page-fg, #fff) !important;
+  border-radius: var(--cat-card-radius, 8px) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  text-shadow: none !important;
+}
+html[data-catalog-theme]:not([data-catalog-theme='streetwear-blanco']):not([data-catalog-theme='classic']):not([data-catalog-theme='vitrina']) section.bg-cover h1,
+html[data-catalog-theme]:not([data-catalog-theme='streetwear-blanco']):not([data-catalog-theme='classic']):not([data-catalog-theme='vitrina']) section.h-64 h1,
+html[data-catalog-theme]:not([data-catalog-theme='streetwear-blanco']):not([data-catalog-theme='classic']):not([data-catalog-theme='vitrina']) section.h-80 h1 {
+  display: inline-block !important;
+  padding: 0.65rem 1.25rem !important;
+  background: var(--cat-card-bg, #111) !important;
+  color: var(--cat-page-fg, #111111) !important;
+  border: 2px solid var(--cat-page-fg, #111111) !important;
+  border-radius: var(--cat-card-radius, 8px) !important;
+  box-shadow: 0 8px 24px rgba(255,255,255, 0.35) !important;
+  text-shadow: none !important;
+}
+
+/* ========== STREETWEAR DISEÃ‘O (funciona sin #catalog-products) ========== */
+html[data-catalog-theme='streetwear'] body, [data-catalog-theme='streetwear'] body,
+html[data-catalog-theme='streetwear'] .min-h-screen, [data-catalog-theme='streetwear'] .min-h-screen,
+html[data-catalog-theme='streetwear'] section.py-12, [data-catalog-theme='streetwear'] section.py-12,
+html[data-catalog-theme='streetwear'] section.py-16, [data-catalog-theme='streetwear'] section.py-16,
+html[data-catalog-theme='streetwear'] #catalog-products , [data-catalog-theme='streetwear'] #catalog-products {
+  background-color: #050505 !important;
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(255,255,255,0.045), transparent 42%),
+    radial-gradient(ellipse at 88% 100%, rgba(255,255,255,0.03), transparent 40%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") !important;
+  background-size: auto, auto, 160px 160px !important;
+  color: #f5f5f5 !important;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+html[data-catalog-theme='streetwear-blanco'] body, [data-catalog-theme='streetwear-blanco'] body,
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen, [data-catalog-theme='streetwear-blanco'] .min-h-screen,
+html[data-catalog-theme='streetwear-blanco'] section.py-12, [data-catalog-theme='streetwear-blanco'] section.py-12,
+html[data-catalog-theme='streetwear-blanco'] section.py-16, [data-catalog-theme='streetwear-blanco'] section.py-16,
+html[data-catalog-theme='streetwear-blanco'] #catalog-products , [data-catalog-theme='streetwear-blanco'] #catalog-products {
+  background-color: #ffffff !important;
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(0,0,0,0.045), transparent 42%),
+    radial-gradient(ellipse at 88% 100%, rgba(0,0,0,0.03), transparent 40%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") !important;
+  background-size: auto, auto, 160px 160px !important;
+  color: #171717 !important;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+
+html[data-catalog-theme='streetwear'] nav.sticky , [data-catalog-theme='streetwear'] nav.sticky {
+  background: #000 !important;
+  color: #fafafa !important;
+  border-bottom: 3px solid #fafafa !important;
+  box-shadow: 0 3px 0 rgba(255,255,255,0.15) !important;
+}
+html[data-catalog-theme='streetwear-blanco'] nav.sticky , [data-catalog-theme='streetwear-blanco'] nav.sticky {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border-bottom: 3px solid #111111 !important;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.15) !important;
+}
+
+html[data-catalog-theme='streetwear'] nav.sticky span, [data-catalog-theme='streetwear'] nav.sticky span,
+html[data-catalog-theme='streetwear'] nav.sticky .text-gray-900, [data-catalog-theme='streetwear'] nav.sticky .text-gray-900,
+html[data-catalog-theme='streetwear'] nav.sticky .font-bold , [data-catalog-theme='streetwear'] nav.sticky .font-bold {
+  color: #fafafa !important;
+  font-family: 'Oswald', Impact, sans-serif !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+html[data-catalog-theme='streetwear-blanco'] nav.sticky span, [data-catalog-theme='streetwear-blanco'] nav.sticky span,
+html[data-catalog-theme='streetwear-blanco'] nav.sticky .text-gray-900, [data-catalog-theme='streetwear-blanco'] nav.sticky .text-gray-900,
+html[data-catalog-theme='streetwear-blanco'] nav.sticky .font-bold , [data-catalog-theme='streetwear-blanco'] nav.sticky .font-bold {
+  color: #111111 !important;
+  font-family: 'Oswald', Impact, sans-serif !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+
+/* Fila de filtros (Todo / CategorÃ­as / GÃ©neroâ€¦): siempre visible */
+html[data-catalog-theme='streetwear'] nav.sticky .overflow-x-auto, [data-catalog-theme='streetwear'] nav.sticky .overflow-x-auto,
+html[data-catalog-theme='streetwear'] nav.sticky [class*='overflow-x-auto'] , [data-catalog-theme='streetwear'] nav.sticky [class*='overflow-x-auto'] {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  max-height: none !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+html[data-catalog-theme='streetwear-blanco'] nav.sticky .overflow-x-auto, [data-catalog-theme='streetwear-blanco'] nav.sticky .overflow-x-auto,
+html[data-catalog-theme='streetwear-blanco'] nav.sticky [class*='overflow-x-auto'] , [data-catalog-theme='streetwear-blanco'] nav.sticky [class*='overflow-x-auto'] {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  max-height: none !important;
+  border-color: rgba(0,0,0, 0.2) !important;
+}
+
+html[data-catalog-theme='streetwear'] nav.sticky button , [data-catalog-theme='streetwear'] nav.sticky button {
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #fafafa !important;
+  border: 2px solid #fafafa !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-family: 'Oswald', sans-serif !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  transform: skewX(-6deg);
+  box-shadow: 2px 2px 0 rgba(255,255,255,0.2) !important;
+}
+html[data-catalog-theme='streetwear-blanco'] nav.sticky button , [data-catalog-theme='streetwear-blanco'] nav.sticky button {
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #111111 !important;
+  border: 2px solid #111111 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-family: 'Oswald', sans-serif !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  transform: skewX(-6deg);
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.2) !important;
+}
+
+html[data-catalog-theme='streetwear'] nav.sticky button.bg-gray-900, [data-catalog-theme='streetwear'] nav.sticky button.bg-gray-900,
+html[data-catalog-theme='streetwear'] nav.sticky button[class*='bg-gray-900'] , [data-catalog-theme='streetwear'] nav.sticky button[class*='bg-gray-900'] {
+  background: #fafafa !important;
+  color: #111 !important;
+  border-color: #fafafa !important;
+}
+html[data-catalog-theme='streetwear-blanco'] nav.sticky button.bg-gray-900, [data-catalog-theme='streetwear-blanco'] nav.sticky button.bg-gray-900,
+html[data-catalog-theme='streetwear-blanco'] nav.sticky button[class*='bg-gray-900'] , [data-catalog-theme='streetwear-blanco'] nav.sticky button[class*='bg-gray-900'] {
+  background: #111111 !important;
+  color: #111 !important;
+  border-color: #111111 !important;
+}
+
+html[data-catalog-theme='streetwear'] nav.sticky input[type='text'] , [data-catalog-theme='streetwear'] nav.sticky input[type='text'] {
+  background: #111 !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+html[data-catalog-theme='streetwear-blanco'] nav.sticky input[type='text'] , [data-catalog-theme='streetwear-blanco'] nav.sticky input[type='text'] {
+  background: #111 !important;
+  color: #111111 !important;
+  border-color: rgba(0,0,0, 0.35) !important;
+}
+
+/* Drawer / filtros: mismo look streetwear (no blanco genÃ©rico) */
+html[data-catalog-theme='streetwear'] aside[aria-label='MenÃº del catÃ¡logo'], [data-catalog-theme='streetwear'] aside[aria-label='MenÃº del catÃ¡logo'],
+html[data-catalog-theme='streetwear'] #apli-pub-menu-drawer, [data-catalog-theme='streetwear'] #apli-pub-menu-drawer,
+html[data-catalog-theme='streetwear'] aside[role='dialog'] , [data-catalog-theme='streetwear'] aside[role='dialog'] {
+  background: #0a0a0a !important;
+  color: #fafafa !important;
+  border-right: 2px solid #fafafa !important;
+  font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+}
+html[data-catalog-theme='streetwear-blanco'] aside[aria-label='MenÃº del catÃ¡logo'], [data-catalog-theme='streetwear-blanco'] aside[aria-label='MenÃº del catÃ¡logo'],
+html[data-catalog-theme='streetwear-blanco'] #apli-pub-menu-drawer, [data-catalog-theme='streetwear-blanco'] #apli-pub-menu-drawer,
+html[data-catalog-theme='streetwear-blanco'] aside[role='dialog'] , [data-catalog-theme='streetwear-blanco'] aside[role='dialog'] {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border-right: 2px solid #111111 !important;
+  font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+}
+html[data-catalog-theme='streetwear'] aside[aria-label='MenÃº del catÃ¡logo'] span, [data-catalog-theme='streetwear'] aside[aria-label='MenÃº del catÃ¡logo'] span,
+html[data-catalog-theme='streetwear'] aside[aria-label='MenÃº del catÃ¡logo'] p, [data-catalog-theme='streetwear'] aside[aria-label='MenÃº del catÃ¡logo'] p,
+html[data-catalog-theme='streetwear'] aside[aria-label='MenÃº del catÃ¡logo'] button, [data-catalog-theme='streetwear'] aside[aria-label='MenÃº del catÃ¡logo'] button,
+html[data-catalog-theme='streetwear'] #apli-pub-menu-drawer button, [data-catalog-theme='streetwear'] #apli-pub-menu-drawer button,
+html[data-catalog-theme='streetwear'] #apli-pub-menu-drawer p, [data-catalog-theme='streetwear'] #apli-pub-menu-drawer p,
+html[data-catalog-theme='streetwear'] #apli-pub-menu-drawer span, [data-catalog-theme='streetwear'] #apli-pub-menu-drawer span,
+html[data-catalog-theme='streetwear'] #apli-pub-menu-drawer div , [data-catalog-theme='streetwear'] #apli-pub-menu-drawer div {
+  color: #fafafa !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  background-color: transparent !important;
+}
+html[data-catalog-theme='streetwear-blanco'] aside[aria-label='MenÃº del catÃ¡logo'] span, [data-catalog-theme='streetwear-blanco'] aside[aria-label='MenÃº del catÃ¡logo'] span,
+html[data-catalog-theme='streetwear-blanco'] aside[aria-label='MenÃº del catÃ¡logo'] p, [data-catalog-theme='streetwear-blanco'] aside[aria-label='MenÃº del catÃ¡logo'] p,
+html[data-catalog-theme='streetwear-blanco'] aside[aria-label='MenÃº del catÃ¡logo'] button, [data-catalog-theme='streetwear-blanco'] aside[aria-label='MenÃº del catÃ¡logo'] button,
+html[data-catalog-theme='streetwear-blanco'] #apli-pub-menu-drawer button, [data-catalog-theme='streetwear-blanco'] #apli-pub-menu-drawer button,
+html[data-catalog-theme='streetwear-blanco'] #apli-pub-menu-drawer p, [data-catalog-theme='streetwear-blanco'] #apli-pub-menu-drawer p,
+html[data-catalog-theme='streetwear-blanco'] #apli-pub-menu-drawer span, [data-catalog-theme='streetwear-blanco'] #apli-pub-menu-drawer span,
+html[data-catalog-theme='streetwear-blanco'] #apli-pub-menu-drawer div , [data-catalog-theme='streetwear-blanco'] #apli-pub-menu-drawer div {
+  color: #111111 !important;
+  border-color: rgba(0,0,0, 0.15) !important;
+  background-color: transparent !important;
+}
+html[data-catalog-theme='streetwear'] #apli-pub-menu-drawer button:hover , [data-catalog-theme='streetwear'] #apli-pub-menu-drawer button:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-catalog-theme='streetwear-blanco'] #apli-pub-menu-drawer button:hover , [data-catalog-theme='streetwear-blanco'] #apli-pub-menu-drawer button:hover {
+  background: rgba(0,0,0, 0.08) !important;
+}
+
+/* Search pill debajo del hero */
+html[data-catalog-theme='streetwear'] section input[type='text'], [data-catalog-theme='streetwear'] section input[type='text'],
+html[data-catalog-theme='streetwear'] .min-h-screen input[type='text'] , [data-catalog-theme='streetwear'] .min-h-screen input[type='text'] {
+  background: #0a0a0a !important;
+  color: #fff !important;
+  border: 3px solid #fafafa !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 #fafafa !important;
+  font-family: 'Oswald', sans-serif !important;
+  letter-spacing: 0.06em !important;
+  transform: skewX(-3deg);
+}
+html[data-catalog-theme='streetwear-blanco'] section input[type='text'], [data-catalog-theme='streetwear-blanco'] section input[type='text'],
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen input[type='text'] , [data-catalog-theme='streetwear-blanco'] .min-h-screen input[type='text'] {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border: 3px solid #111111 !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 #111111 !important;
+  font-family: 'Oswald', sans-serif !important;
+  letter-spacing: 0.06em !important;
+  transform: skewX(-3deg);
+}
+
+/* ========== Paneles laterales / modales (carrito, variantes, detalle) ========== */
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0, [data-catalog-theme='streetwear'] .fixed.right-0.top-0,
+html[data-catalog-theme='streetwear'] [class*='fixed inset-y-0 right-0'], [data-catalog-theme='streetwear'] [class*='fixed inset-y-0 right-0'],
+html[data-catalog-theme='streetwear'] [class*='fixed right-0 top-0'] , [data-catalog-theme='streetwear'] [class*='fixed right-0 top-0'] {
+  background: #050505 !important;
+  background-color: #050505 !important;
+  color: #fafafa !important;
+  border-left: 2px solid #fafafa !important;
+  font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.55) !important;
+}
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0, [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0,
+html[data-catalog-theme='streetwear-blanco'] [class*='fixed inset-y-0 right-0'], [data-catalog-theme='streetwear-blanco'] [class*='fixed inset-y-0 right-0'],
+html[data-catalog-theme='streetwear-blanco'] [class*='fixed right-0 top-0'] , [data-catalog-theme='streetwear-blanco'] [class*='fixed right-0 top-0'] {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  border-left: 2px solid #111111 !important;
+  font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+  box-shadow: -12px 0 40px rgba(255,255,255, 0.55) !important;
+}
+
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .bg-white, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .bg-white,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 .bg-white, [data-catalog-theme='streetwear'] .fixed.right-0.top-0 .bg-white,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 [class*='bg-white'], [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 [class*='bg-white'],
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 [class*='bg-white'] , [data-catalog-theme='streetwear'] .fixed.right-0.top-0 [class*='bg-white'] {
+  background: #0a0a0a !important;
+  background-color: #0a0a0a !important;
+  color: #fafafa !important;
+}
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .bg-white, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .bg-white,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .bg-white, [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .bg-white,
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 [class*='bg-white'], [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 [class*='bg-white'],
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 [class*='bg-white'] , [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 [class*='bg-white'] {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #111111 !important;
+}
+
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 h2, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 h2,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 h3, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 h3,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 h2, [data-catalog-theme='streetwear'] .fixed.right-0.top-0 h2,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 h3, [data-catalog-theme='streetwear'] .fixed.right-0.top-0 h3,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .text-gray-900, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .text-gray-900,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 .text-gray-900, [data-catalog-theme='streetwear'] .fixed.right-0.top-0 .text-gray-900,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .font-semibold, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .font-semibold,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .font-bold, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .font-bold,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 .font-semibold, [data-catalog-theme='streetwear'] .fixed.right-0.top-0 .font-semibold,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 .font-bold , [data-catalog-theme='streetwear'] .fixed.right-0.top-0 .font-bold {
+  color: #fafafa !important;
+}
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 h2, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 h2,
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 h3, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 h3,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 h2, [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 h2,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 h3, [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 h3,
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .text-gray-900, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .text-gray-900,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .text-gray-900, [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .text-gray-900,
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .font-semibold, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .font-semibold,
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .font-bold, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .font-bold,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .font-semibold, [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .font-semibold,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .font-bold , [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .font-bold {
+  color: #111111 !important;
+}
+
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .text-gray-500, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .text-gray-500,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .text-gray-600, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .text-gray-600,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .text-gray-400, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .text-gray-400,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 .text-gray-500, [data-catalog-theme='streetwear'] .fixed.right-0.top-0 .text-gray-500,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 .text-gray-600, [data-catalog-theme='streetwear'] .fixed.right-0.top-0 .text-gray-600,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 .text-gray-400, [data-catalog-theme='streetwear'] .fixed.right-0.top-0 .text-gray-400,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .text-blue-600, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .text-blue-600,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 .text-blue-600 , [data-catalog-theme='streetwear'] .fixed.right-0.top-0 .text-blue-600 {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .text-gray-500, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .text-gray-500,
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .text-gray-600, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .text-gray-600,
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .text-gray-400, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .text-gray-400,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .text-gray-500, [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .text-gray-500,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .text-gray-600, [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .text-gray-600,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .text-gray-400, [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .text-gray-400,
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .text-blue-600, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .text-blue-600,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .text-blue-600 , [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .text-blue-600 {
+  color: rgba(0,0,0, 0.65) !important;
+}
+
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .border-b, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .border-b,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .border-t, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .border-t,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .border, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .border,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 [class*='border-gray'], [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 [class*='border-gray'],
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 .border-b, [data-catalog-theme='streetwear'] .fixed.right-0.top-0 .border-b,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 .border-t, [data-catalog-theme='streetwear'] .fixed.right-0.top-0 .border-t,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 .border, [data-catalog-theme='streetwear'] .fixed.right-0.top-0 .border,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 [class*='border-gray'] , [data-catalog-theme='streetwear'] .fixed.right-0.top-0 [class*='border-gray'] {
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .border-b, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .border-b,
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .border-t, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .border-t,
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .border, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .border,
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 [class*='border-gray'], [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 [class*='border-gray'],
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .border-b, [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .border-b,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .border-t, [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .border-t,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .border, [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .border,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 [class*='border-gray'] , [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 [class*='border-gray'] {
+  border-color: rgba(0,0,0, 0.25) !important;
+}
+
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .border-blue-500, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .border-blue-500,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 [class*='border-blue'], [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 [class*='border-blue'],
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 [class*='bg-blue'] , [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 [class*='bg-blue'] {
+  border-color: #fafafa !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .border-blue-500, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .border-blue-500,
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 [class*='border-blue'], [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 [class*='border-blue'],
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 [class*='bg-blue'] , [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 [class*='bg-blue'] {
+  border-color: #111111 !important;
+  background: rgba(0,0,0, 0.08) !important;
+}
+
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 button, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 button,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 button , [data-catalog-theme='streetwear'] .fixed.right-0.top-0 button {
+  color: #fafafa !important;
+}
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 button, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 button,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 button , [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 button {
+  color: #111111 !important;
+}
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 button:hover, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 button:hover,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 button:hover, [data-catalog-theme='streetwear'] .fixed.right-0.top-0 button:hover,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .hover\:bg-gray-100:hover, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .hover\:bg-gray-100:hover,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 .hover\:bg-gray-100:hover , [data-catalog-theme='streetwear'] .fixed.right-0.top-0 .hover\:bg-gray-100:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 button:hover, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 button:hover,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 button:hover, [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 button:hover,
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .hover\:bg-gray-100:hover, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .hover\:bg-gray-100:hover,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .hover\:bg-gray-100:hover , [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .hover\:bg-gray-100:hover {
+  background: rgba(0,0,0, 0.1) !important;
+}
+
+/* BotÃ³n principal en paneles (Agregar / Confirmar) */
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 button[style*='background'], [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 button[style*='background'],
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 button.w-full , [data-catalog-theme='streetwear'] .fixed.right-0.top-0 button.w-full {
+  border-radius: 2px !important;
+}
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 button[style*='background'], [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 button[style*='background'],
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 button.w-full , [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 button.w-full {
+  border-radius: 2px !important;
+}
+
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .rounded-xl, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .rounded-xl,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .rounded-lg, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 .rounded-lg,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 .rounded-xl, [data-catalog-theme='streetwear'] .fixed.right-0.top-0 .rounded-xl,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 .rounded-lg , [data-catalog-theme='streetwear'] .fixed.right-0.top-0 .rounded-lg {
+  border-radius: 2px !important;
+  background: #0a0a0a !important;
+}
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .rounded-xl, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .rounded-xl,
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .rounded-lg, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 .rounded-lg,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .rounded-xl, [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .rounded-xl,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .rounded-lg , [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 .rounded-lg {
+  border-radius: 2px !important;
+  background: #ffffff !important;
+}
+
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 img, [data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 img,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 img , [data-catalog-theme='streetwear'] .fixed.right-0.top-0 img {
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+}
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 img, [data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 img,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 img , [data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 img {
+  border: 1px solid rgba(0,0,0, 0.35) !important;
+}
+
+/* Icono carrito en nav */
+html[data-catalog-theme='streetwear'] nav.sticky svg, [data-catalog-theme='streetwear'] nav.sticky svg,
+html[data-catalog-theme='streetwear'] nav.sticky .text-gray-700, [data-catalog-theme='streetwear'] nav.sticky .text-gray-700,
+html[data-catalog-theme='streetwear'] nav.sticky .lucide , [data-catalog-theme='streetwear'] nav.sticky .lucide {
+  color: #fafafa !important;
+  stroke: #fafafa !important;
+}
+html[data-catalog-theme='streetwear-blanco'] nav.sticky svg, [data-catalog-theme='streetwear-blanco'] nav.sticky svg,
+html[data-catalog-theme='streetwear-blanco'] nav.sticky .text-gray-700, [data-catalog-theme='streetwear-blanco'] nav.sticky .text-gray-700,
+html[data-catalog-theme='streetwear-blanco'] nav.sticky .lucide , [data-catalog-theme='streetwear-blanco'] nav.sticky .lucide {
+  color: #111111 !important;
+  stroke: #111111 !important;
+}
+
+/* Modal detalle producto / auth (centrados) */
+html[data-catalog-theme='streetwear'] .fixed.inset-0.z-\[80\] ~ *, [data-catalog-theme='streetwear'] .fixed.inset-0.z-\[80\] ~ *,
+html[data-catalog-theme='streetwear'] .sm\:max-w-4xl.bg-white, [data-catalog-theme='streetwear'] .sm\:max-w-4xl.bg-white,
+html[data-catalog-theme='streetwear'] .max-w-md.rounded-2xl.bg-white, [data-catalog-theme='streetwear'] .max-w-md.rounded-2xl.bg-white,
+html[data-catalog-theme='streetwear'] [class*='max-h-[94vh]'][class*='bg-white'] , [data-catalog-theme='streetwear'] [class*='max-h-[94vh]'][class*='bg-white'] {
+  background: #0a0a0a !important;
+  color: #fafafa !important;
+  border: 2px solid #fafafa !important;
+  border-radius: 4px !important;
+}
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-0.z-\[80\] ~ *, [data-catalog-theme='streetwear-blanco'] .fixed.inset-0.z-\[80\] ~ *,
+html[data-catalog-theme='streetwear-blanco'] .sm\:max-w-4xl.bg-white, [data-catalog-theme='streetwear-blanco'] .sm\:max-w-4xl.bg-white,
+html[data-catalog-theme='streetwear-blanco'] .max-w-md.rounded-2xl.bg-white, [data-catalog-theme='streetwear-blanco'] .max-w-md.rounded-2xl.bg-white,
+html[data-catalog-theme='streetwear-blanco'] [class*='max-h-[94vh]'][class*='bg-white'] , [data-catalog-theme='streetwear-blanco'] [class*='max-h-[94vh]'][class*='bg-white'] {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border: 2px solid #111111 !important;
+  border-radius: 4px !important;
+}
+
+/* Right drawers (Tu pedido / Carrito) stay light and readable on ALL themes */
+html[data-catalog-theme]:not([data-catalog-theme='classic']) .fixed.inset-y-0.right-0,
+html[data-catalog-theme]:not([data-catalog-theme='classic']) .fixed.right-0.top-0,
+html[data-catalog-theme='lujo'] .fixed.inset-y-0.right-0,
+html[data-catalog-theme='deportivo'] .fixed.inset-y-0.right-0,
+html[data-catalog-theme='noche'] .fixed.inset-y-0.right-0,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0,
+html[data-catalog-theme='pop'] .fixed.inset-y-0.right-0 {
+  background: #ffffff !important;
+  color: #111111 !important;
+}
+
+[data-apli-theme-chrome='streetwear-header'] {
+  max-width: 56rem;
+  margin: 0.75rem auto 1.9rem;
+  padding: 1.6rem 1rem 0.55rem;
+  text-align: center;
+  position: relative;
+  overflow: visible;
+}
+[data-apli-theme-chrome='streetwear-header'] .sw-tape,
+[data-apli-theme-chrome='streetwear-header'] .sw-splat,
+[data-apli-theme-chrome='streetwear-header'] .sw-drip,
+[data-apli-theme-chrome='streetwear-header'] .sw-tag {
+  display: none !important;
+}
+[data-apli-theme-chrome='streetwear-header'] .sw-title {
+  font-family: Impact, 'Arial Black', 'Oswald', sans-serif !important;
+  font-weight: 900;
+  font-size: clamp(2.75rem, 10vw, 5.1rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  line-height: 0.9;
+  margin: 0;
+  display: inline-block;
+  transform: rotate(-2deg) skewX(-5deg);
+  text-shadow:
+    4px 4px 0 #000,
+    -2px -1px 0 rgba(255, 255, 255, 0.4),
+    7px 7px 0 rgba(255, 255, 255, 0.12);
+  -webkit-text-stroke: 1px rgba(0, 0, 0, 0.35);
+  position: relative;
+  z-index: 2;
+}
+[data-apli-theme-chrome='streetwear-header'] .sw-title::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 4%;
+  bottom: -4px;
+  height: 4px;
+  background: #fff;
+  transform: skewX(-18deg) rotate(-1deg);
+  box-shadow: 3px 3px 0 #000;
+  opacity: 0.85;
+}
+[data-apli-theme-chrome='streetwear-header'] .sw-crown {
+  display: block;
+  font-size: 1.8rem;
+  margin-bottom: 0.1rem;
+  color: #fff;
+  transform: rotate(-12deg);
+  filter: drop-shadow(2px 2px 0 #000);
+  position: relative;
+  z-index: 2;
+}
+[data-apli-theme-chrome='streetwear-header'] .sw-slogan {
+  margin: 0.7rem 0 0;
+  font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: #fff;
+  transform: rotate(1deg);
+  text-shadow: 2px 2px 0 #000;
+  position: relative;
+  z-index: 2;
+}
+/* Spray / drips graffiti */
+[data-apli-theme-chrome='streetwear-header'] .sw-splat {
+  position: absolute;
+  width: 88px;
+  height: 88px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  opacity: 0.95;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+  z-index: 1;
+}
+[data-apli-theme-chrome='streetwear-header'] .sw-splat.tl {
+  top: 8px;
+  left: 1%;
+  transform: rotate(-24deg) scale(1.15);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 90'%3E%3Cpath fill='%23fff' d='M40 6c9 1 16 9 14 17-1 5 4 8 9 6 6-2 13 4 12 11-1 5 4 10 9 8 4-1 8 4 6 8-3 8-13 10-20 7-4-2-8 2-7 6 2 8-5 16-14 16s-16-9-13-17c1-4-3-8-7-6-8 3-18-1-20-9-1-4 3-9 7-8 5 1 10-4 9-9-2-7 4-16 15-18z'/%3E%3Ccircle cx='14' cy='20' r='2.6' fill='%23fff'/%3E%3Ccircle cx='22' cy='12' r='1.5' fill='%23fff'/%3E%3Ccircle cx='70' cy='14' r='2' fill='%23fff'/%3E%3Ccircle cx='78' cy='40' r='2.8' fill='%23fff'/%3E%3Ccircle cx='12' cy='48' r='1.8' fill='%23fff'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' d='M24 70c5 8 16 12 26 10M52 74c7 4 15 3 22-2M18 58c-1 5 0 10 3 14'/%3E%3C/svg%3E");
+}
+[data-apli-theme-chrome='streetwear-header'] .sw-splat.tr {
+  top: 14px;
+  right: 0;
+  transform: rotate(28deg) scale(1.08);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 90'%3E%3Cpath fill='%23fff' d='M46 8c10 3 18 12 15 22-1 6 5 9 10 6 5-3 13 2 13 9 0 6-6 10-11 9-5-1-8 4-5 8 4 6-3 15-12 16-8 1-15-5-15-13 0-4-4-6-8-5-8 3-17-4-15-13 1-6 8-9 13-6 4 2 8-2 6-6-3-9 4-19 14-22z'/%3E%3Ccircle cx='12' cy='30' r='2.4' fill='%23fff'/%3E%3Ccircle cx='18' cy='16' r='1.6' fill='%23fff'/%3E%3Ccircle cx='66' cy='64' r='3' fill='%23fff'/%3E%3Ccircle cx='74' cy='52' r='1.7' fill='%23fff'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' d='M10 52c-3 10 2 20 12 25M6 42c1 4-1 8-3 12M30 78c6 3 14 2 20-2'/%3E%3C/svg%3E");
+}
+[data-apli-theme-chrome='streetwear-header'] .sw-drip {
+  position: absolute;
+  width: 18px;
+  height: 54px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.9;
+  background:
+    radial-gradient(circle at 50% 10%, #fff 0 55%, transparent 56%),
+    linear-gradient(#fff, #fff);
+  background-size: 14px 14px, 5px 100%;
+  background-position: center top, center 10px;
+  background-repeat: no-repeat;
+}
+[data-apli-theme-chrome='streetwear-header'] .sw-drip.dl {
+  left: 22%;
+  top: 58px;
+  transform: rotate(4deg);
+}
+[data-apli-theme-chrome='streetwear-header'] .sw-drip.dr {
+  right: 20%;
+  top: 62px;
+  height: 42px;
+  transform: rotate(-6deg) scaleX(-1);
+}
+[data-apli-theme-chrome='streetwear-header'] .sw-tag {
+  position: absolute;
+  pointer-events: none;
+  color: #000;
+  background: #fff;
+  font-family: Impact, 'Arial Black', sans-serif;
+  font-weight: 900;
+  line-height: 1;
+  opacity: 0.95;
+  z-index: 3;
+  padding: 3px 7px;
+  box-shadow: 3px 3px 0 #000;
+  letter-spacing: 0.04em;
+}
+[data-apli-theme-chrome='streetwear-header'] .sw-tag.bl {
+  left: 7%;
+  bottom: 4px;
+  font-size: 1.15rem;
+  transform: rotate(-16deg) skewX(-8deg);
+}
+[data-apli-theme-chrome='streetwear-header'] .sw-tag.br {
+  right: 7%;
+  bottom: 6px;
+  font-size: 1rem;
+  transform: rotate(14deg) skewX(6deg);
+  background: transparent;
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 3px 3px 0 rgba(255,255,255,0.25);
+}
+[data-apli-theme-chrome='streetwear-header'] .sw-tag.ml {
+  left: 2%;
+  top: 46%;
+  font-size: 0.85rem;
+  transform: rotate(-90deg);
+  background: #fff;
+  color: #000;
+}
+[data-apli-theme-chrome='streetwear-header'] .sw-tag.mr {
+  right: 1%;
+  top: 42%;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  transform: rotate(90deg);
+  background: transparent;
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: none;
+  padding: 2px 6px;
+}
+[data-apli-theme-chrome='streetwear-footer'] {
+  max-width: 56rem;
+  margin: 2rem auto 1.5rem;
+  padding: 1.5rem 1rem 2rem;
+  text-align: center;
+  border-top: 3px solid #fff;
+  color: #fff;
+  font-family: Impact, 'Oswald', sans-serif !important;
+  position: relative;
+}
+[data-apli-theme-chrome='streetwear-footer']::before {
+  content: none;
+  display: none;
+}
+[data-apli-theme-chrome='streetwear-footer'] .sw-brand {
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transform: skewX(-4deg);
+  display: inline-block;
+  text-shadow: 2px 2px 0 #000;
+}
+[data-apli-theme-chrome='streetwear-footer'] .sw-sub {
+  font-size: 0.72rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  opacity: 0.8;
+  margin-top: 0.35rem;
+  font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+}
+
+
+/* Product grids (viejo + nuevo) */
+html[data-catalog-theme='streetwear'] #catalog-products .grid, [data-catalog-theme='streetwear'] #catalog-products .grid,
+html[data-catalog-theme='streetwear'] section.py-12 .grid, [data-catalog-theme='streetwear'] section.py-12 .grid,
+html[data-catalog-theme='streetwear'] section.py-16 .grid, [data-catalog-theme='streetwear'] section.py-16 .grid,
+html[data-catalog-theme='streetwear'] .min-h-screen .grid.grid-cols-1 , [data-catalog-theme='streetwear'] .min-h-screen .grid.grid-cols-1 {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 1.15rem !important;
+  max-width: 56rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+html[data-catalog-theme='streetwear-blanco'] #catalog-products .grid, [data-catalog-theme='streetwear-blanco'] #catalog-products .grid,
+html[data-catalog-theme='streetwear-blanco'] section.py-12 .grid, [data-catalog-theme='streetwear-blanco'] section.py-12 .grid,
+html[data-catalog-theme='streetwear-blanco'] section.py-16 .grid, [data-catalog-theme='streetwear-blanco'] section.py-16 .grid,
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid.grid-cols-1 , [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid.grid-cols-1 {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 1.15rem !important;
+  max-width: 56rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 640px) {
+  html[data-catalog-theme='streetwear'] #catalog-products .grid, [data-catalog-theme='streetwear'] #catalog-products .grid,
+  html[data-catalog-theme='streetwear'] section.py-12 .grid, [data-catalog-theme='streetwear'] section.py-12 .grid,
+  html[data-catalog-theme='streetwear'] section.py-16 .grid, [data-catalog-theme='streetwear'] section.py-16 .grid,
+  html[data-catalog-theme='streetwear'] .min-h-screen .grid.grid-cols-1 , [data-catalog-theme='streetwear'] .min-h-screen .grid.grid-cols-1 {
+    grid-template-columns: 1fr !important;
+  }
+  html[data-catalog-theme='streetwear-blanco'] #catalog-products .grid, [data-catalog-theme='streetwear-blanco'] #catalog-products .grid,
+  html[data-catalog-theme='streetwear-blanco'] section.py-12 .grid, [data-catalog-theme='streetwear-blanco'] section.py-12 .grid,
+  html[data-catalog-theme='streetwear-blanco'] section.py-16 .grid, [data-catalog-theme='streetwear-blanco'] section.py-16 .grid,
+  html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid.grid-cols-1 , [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid.grid-cols-1 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+html[data-catalog-theme='streetwear'] #catalog-products .grid > div, [data-catalog-theme='streetwear'] #catalog-products .grid > div,
+html[data-catalog-theme='streetwear'] section.py-12 .grid > div, [data-catalog-theme='streetwear'] section.py-12 .grid > div,
+html[data-catalog-theme='streetwear'] section.py-16 .grid > div, [data-catalog-theme='streetwear'] section.py-16 .grid > div,
+html[data-catalog-theme='streetwear'] .min-h-screen .grid.grid-cols-1 > div , [data-catalog-theme='streetwear'] .min-h-screen .grid.grid-cols-1 > div {
+  background: #0a0a0a !important;
+  background-color: #0a0a0a !important;
+  border: 2px solid #fafafa !important;
+  border-radius: 3px !important;
+  box-shadow: 4px 4px 0 #fafafa !important;
+  overflow: visible !important;
+  padding: 0.65rem !important;
+  position: relative !important;
+  color: #fff !important;
+}
+html[data-catalog-theme='streetwear-blanco'] #catalog-products .grid > div, [data-catalog-theme='streetwear-blanco'] #catalog-products .grid > div,
+html[data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div, [data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div,
+html[data-catalog-theme='streetwear-blanco'] section.py-16 .grid > div, [data-catalog-theme='streetwear-blanco'] section.py-16 .grid > div,
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid.grid-cols-1 > div , [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid.grid-cols-1 > div {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border: 2px solid #111111 !important;
+  border-radius: 3px !important;
+  box-shadow: 4px 4px 0 #111111 !important;
+  overflow: visible !important;
+  padding: 0.65rem !important;
+  position: relative !important;
+  color: #111111 !important;
+}
+
+/* Quitar fondo blanco del cuerpo de la card */
+html[data-catalog-theme='streetwear'] .min-h-screen .grid > div .bg-white, [data-catalog-theme='streetwear'] .min-h-screen .grid > div .bg-white,
+html[data-catalog-theme='streetwear'] .min-h-screen .grid > div [class*='bg-white'], [data-catalog-theme='streetwear'] .min-h-screen .grid > div [class*='bg-white'],
+html[data-catalog-theme='streetwear'] .min-h-screen .grid > div .p-3, [data-catalog-theme='streetwear'] .min-h-screen .grid > div .p-3,
+html[data-catalog-theme='streetwear'] .min-h-screen .grid > div .p-4, [data-catalog-theme='streetwear'] .min-h-screen .grid > div .p-4,
+html[data-catalog-theme='streetwear'] section.py-12 .grid > div .p-3, [data-catalog-theme='streetwear'] section.py-12 .grid > div .p-3,
+html[data-catalog-theme='streetwear'] section.py-12 .grid > div .p-4 , [data-catalog-theme='streetwear'] section.py-12 .grid > div .p-4 {
+  background: #0a0a0a !important;
+  background-color: #0a0a0a !important;
+  color: #fff !important;
+}
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div .bg-white, [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div .bg-white,
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div [class*='bg-white'], [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div [class*='bg-white'],
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div .p-3, [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div .p-3,
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div .p-4, [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div .p-4,
+html[data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div .p-3, [data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div .p-3,
+html[data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div .p-4 , [data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div .p-4 {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #111111 !important;
+}
+
+html[data-catalog-theme='streetwear'] .min-h-screen .grid > div::after, [data-catalog-theme='streetwear'] .min-h-screen .grid > div::after,
+html[data-catalog-theme='streetwear'] section.py-12 .grid > div::after , [data-catalog-theme='streetwear'] section.py-12 .grid > div::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  z-index: 3;
+}
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div::after, [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div::after,
+html[data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div::after , [data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(0,0,0, 0.45);
+  pointer-events: none;
+  z-index: 3;
+}
+
+html[data-catalog-theme='streetwear'] .min-h-screen .grid > div::before, [data-catalog-theme='streetwear'] .min-h-screen .grid > div::before,
+html[data-catalog-theme='streetwear'] section.py-12 .grid > div::before , [data-catalog-theme='streetwear'] section.py-12 .grid > div::before {
+  content: attr(data-apli-card-num);
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  min-width: 2.1rem;
+  padding: 0.2rem 0.5rem;
+  font-family: Impact, 'Arial Black', 'Oswald', sans-serif;
+  font-weight: 900;
+  font-size: 0.9rem;
+  color: #000;
+  background: #fff;
+  clip-path: polygon(6% 0, 100% 8%, 92% 100%, 0 88%);
+  box-shadow: 3px 3px 0 #000;
+  transform: rotate(-4deg);
+}
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div::before, [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div::before,
+html[data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div::before , [data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div::before {
+  content: attr(data-apli-card-num);
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  min-width: 2.1rem;
+  padding: 0.2rem 0.5rem;
+  font-family: Impact, 'Arial Black', 'Oswald', sans-serif;
+  font-weight: 900;
+  font-size: 0.9rem;
+  color: #ffffff;
+  background: #111111;
+  clip-path: polygon(6% 0, 100% 8%, 92% 100%, 0 88%);
+  box-shadow: 3px 3px 0 #ffffff;
+  transform: rotate(-4deg);
+}
+
+html[data-catalog-theme='streetwear'] .min-h-screen .grid > div img, [data-catalog-theme='streetwear'] .min-h-screen .grid > div img,
+html[data-catalog-theme='streetwear'] section.py-12 .grid > div img , [data-catalog-theme='streetwear'] section.py-12 .grid > div img {
+  border-radius: 0 !important;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  width: 100%;
+}
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div img, [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div img,
+html[data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div img , [data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div img {
+  border-radius: 0 !important;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  width: 100%;
+}
+
+html[data-catalog-theme='streetwear'] .min-h-screen h2, [data-catalog-theme='streetwear'] .min-h-screen h2,
+html[data-catalog-theme='streetwear'] section.py-12 h2, [data-catalog-theme='streetwear'] section.py-12 h2,
+html[data-catalog-theme='streetwear'] .min-h-screen .text-2xl, [data-catalog-theme='streetwear'] .min-h-screen .text-2xl,
+html[data-catalog-theme='streetwear'] section.py-12 .text-2xl , [data-catalog-theme='streetwear'] section.py-12 .text-2xl {
+  font-family: Impact, 'Arial Black', 'Oswald', sans-serif !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.1em !important;
+  color: #fff !important;
+  text-align: center !important;
+  transform: skewX(-4deg) rotate(-0.5deg);
+  text-shadow: 3px 3px 0 #000, -1px 0 0 rgba(255,255,255,0.25);
+}
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen h2, [data-catalog-theme='streetwear-blanco'] .min-h-screen h2,
+html[data-catalog-theme='streetwear-blanco'] section.py-12 h2, [data-catalog-theme='streetwear-blanco'] section.py-12 h2,
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .text-2xl, [data-catalog-theme='streetwear-blanco'] .min-h-screen .text-2xl,
+html[data-catalog-theme='streetwear-blanco'] section.py-12 .text-2xl , [data-catalog-theme='streetwear-blanco'] section.py-12 .text-2xl {
+  font-family: Impact, 'Arial Black', 'Oswald', sans-serif !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.1em !important;
+  color: #111111 !important;
+  text-align: center !important;
+  transform: skewX(-4deg) rotate(-0.5deg);
+  text-shadow: 3px 3px 0 #ffffff, -1px 0 0 rgba(0,0,0,0.25);
+}
+
+html[data-catalog-theme='streetwear'] .min-h-screen .grid > div h3, [data-catalog-theme='streetwear'] .min-h-screen .grid > div h3,
+html[data-catalog-theme='streetwear'] .min-h-screen .grid > div .font-semibold, [data-catalog-theme='streetwear'] .min-h-screen .grid > div .font-semibold,
+html[data-catalog-theme='streetwear'] .min-h-screen .grid > div .font-bold, [data-catalog-theme='streetwear'] .min-h-screen .grid > div .font-bold,
+html[data-catalog-theme='streetwear'] section.py-12 .grid > div h3 , [data-catalog-theme='streetwear'] section.py-12 .grid > div h3 {
+  font-family: Impact, 'Oswald', sans-serif !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em;
+  color: #fff !important;
+  text-shadow: 2px 2px 0 #000;
+}
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div h3, [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div h3,
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div .font-semibold, [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div .font-semibold,
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div .font-bold, [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div .font-bold,
+html[data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div h3 , [data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div h3 {
+  font-family: Impact, 'Oswald', sans-serif !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em;
+  color: #111111 !important;
+  text-shadow: 2px 2px 0 #ffffff;
+}
+
+html[data-catalog-theme='streetwear'] .min-h-screen .grid > div p, [data-catalog-theme='streetwear'] .min-h-screen .grid > div p,
+html[data-catalog-theme='streetwear'] section.py-12 .grid > div p, [data-catalog-theme='streetwear'] section.py-12 .grid > div p,
+html[data-catalog-theme='streetwear'] .min-h-screen .grid > div .text-gray-500, [data-catalog-theme='streetwear'] .min-h-screen .grid > div .text-gray-500,
+html[data-catalog-theme='streetwear'] .min-h-screen .grid > div .text-gray-600, [data-catalog-theme='streetwear'] .min-h-screen .grid > div .text-gray-600,
+html[data-catalog-theme='streetwear'] .min-h-screen .grid > div .text-gray-400 , [data-catalog-theme='streetwear'] .min-h-screen .grid > div .text-gray-400 {
+  color: #d4d4d4 !important;
+}
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div p, [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div p,
+html[data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div p, [data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div p,
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div .text-gray-500, [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div .text-gray-500,
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div .text-gray-600, [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div .text-gray-600,
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div .text-gray-400 , [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div .text-gray-400 {
+  color: #525252 !important;
+}
+
+html[data-catalog-theme='streetwear'] [data-apli-tallas] , [data-catalog-theme='streetwear'] [data-apli-tallas] {
+  display: block;
+  margin-top: 0.4rem;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+}
+html[data-catalog-theme='streetwear-blanco'] [data-apli-tallas] , [data-catalog-theme='streetwear-blanco'] [data-apli-tallas] {
+  display: block;
+  margin-top: 0.4rem;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #111111;
+}
+html[data-catalog-theme='streetwear'] [data-apli-tallas] b , [data-catalog-theme='streetwear'] [data-apli-tallas] b {
+  display: inline-block;
+  margin-top: 0.2rem;
+  padding: 0.15rem 0.55rem 0.2rem;
+  background: #fff;
+  color: #000;
+  font-weight: 700;
+  transform: skewX(-8deg);
+}
+html[data-catalog-theme='streetwear-blanco'] [data-apli-tallas] b , [data-catalog-theme='streetwear-blanco'] [data-apli-tallas] b {
+  display: inline-block;
+  margin-top: 0.2rem;
+  padding: 0.15rem 0.55rem 0.2rem;
+  background: #111111;
+  color: #ffffff;
+  font-weight: 700;
+  transform: skewX(-8deg);
+}
+
+html[data-catalog-theme='streetwear'] .min-h-screen .grid > div button, [data-catalog-theme='streetwear'] .min-h-screen .grid > div button,
+html[data-catalog-theme='streetwear'] section.py-12 .grid > div button, [data-catalog-theme='streetwear'] section.py-12 .grid > div button,
+html[data-catalog-theme='streetwear'] #catalog-products .grid button , [data-catalog-theme='streetwear'] #catalog-products .grid button {
+  border-radius: 2px !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 0.875rem !important;
+  line-height: 1.25 !important;
+  background: #fff !important;
+  color: #111 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div button, [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div button,
+html[data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div button, [data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div button,
+html[data-catalog-theme='streetwear-blanco'] #catalog-products .grid button , [data-catalog-theme='streetwear-blanco'] #catalog-products .grid button {
+  border-radius: 2px !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 0.875rem !important;
+  line-height: 1.25 !important;
+  background: #111111 !important;
+  color: #111 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+
+[data-apli-catalog-sim='streetwear'],
+[data-apli-catalog-sim='streetwear'] .space-y-16,
+[data-apli-catalog-sim='streetwear'] .scroll-mt-16 {
+  background: #050505 !important;
+  color: #f5f5f5 !important;
+  font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+  border-radius: 12px;
+  padding: 12px 10px 20px;
+}
+[data-apli-catalog-sim='streetwear-blanco'],
+[data-apli-catalog-sim='streetwear-blanco'] .space-y-16,
+[data-apli-catalog-sim='streetwear-blanco'] .scroll-mt-16 {
+  background: #ffffff !important;
+  color: #171717 !important;
+  font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+  border-radius: 12px;
+  padding: 12px 10px 20px;
+}
+
+[data-apli-catalog-sim='streetwear'] h3,
+[data-apli-catalog-sim='streetwear'] .text-xl,
+[data-apli-catalog-sim='streetwear'] .text-2xl,
+[data-apli-catalog-sim='streetwear'] .font-bold.text-gray-900 {
+  color: #fff !important;
+  font-family: 'Oswald', Impact, sans-serif !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.12em !important;
+}
+[data-apli-catalog-sim='streetwear-blanco'] h3,
+[data-apli-catalog-sim='streetwear-blanco'] .text-xl,
+[data-apli-catalog-sim='streetwear-blanco'] .text-2xl,
+[data-apli-catalog-sim='streetwear-blanco'] .font-bold.text-gray-900 {
+  color: #111111 !important;
+  font-family: 'Oswald', Impact, sans-serif !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.12em !important;
+}
+
+[data-apli-catalog-sim='streetwear'] .grid.grid-cols-1,
+[data-apli-catalog-sim='streetwear'] .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 1.1rem !important;
+  max-width: 56rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+[data-apli-catalog-sim='streetwear-blanco'] .grid.grid-cols-1,
+[data-apli-catalog-sim='streetwear-blanco'] .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 1.1rem !important;
+  max-width: 56rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 640px) {
+  [data-apli-catalog-sim='streetwear'] .grid.grid-cols-1,
+  [data-apli-catalog-sim='streetwear'] .grid {
+    grid-template-columns: 1fr !important;
+  }
+  [data-apli-catalog-sim='streetwear-blanco'] .grid.grid-cols-1,
+  [data-apli-catalog-sim='streetwear-blanco'] .grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+[data-apli-catalog-sim='streetwear'] .grid > div {
+  background: #0a0a0a !important;
+  border: 2px solid #fafafa !important;
+  border-radius: 3px !important;
+  box-shadow: 4px 4px 0 #fafafa !important;
+  overflow: visible !important;
+  padding: 0.65rem !important;
+  position: relative !important;
+  color: #fff !important;
+}
+[data-apli-catalog-sim='streetwear-blanco'] .grid > div {
+  background: #ffffff !important;
+  border: 2px solid #111111 !important;
+  border-radius: 3px !important;
+  box-shadow: 4px 4px 0 #111111 !important;
+  overflow: visible !important;
+  padding: 0.65rem !important;
+  position: relative !important;
+  color: #111111 !important;
+}
+
+[data-apli-catalog-sim='streetwear'] .grid > div .bg-white,
+[data-apli-catalog-sim='streetwear'] .grid > div .p-3,
+[data-apli-catalog-sim='streetwear'] .grid > div .p-4,
+[data-apli-catalog-sim='streetwear'] .grid > div [class*='bg-white'] {
+  background: #0a0a0a !important;
+  color: #fff !important;
+}
+[data-apli-catalog-sim='streetwear-blanco'] .grid > div .bg-white,
+[data-apli-catalog-sim='streetwear-blanco'] .grid > div .p-3,
+[data-apli-catalog-sim='streetwear-blanco'] .grid > div .p-4,
+[data-apli-catalog-sim='streetwear-blanco'] .grid > div [class*='bg-white'] {
+  background: #ffffff !important;
+  color: #111111 !important;
+}
+
+[data-apli-catalog-sim='streetwear'] .grid > div::before {
+  content: attr(data-apli-card-num);
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 5;
+  min-width: 2rem;
+  padding: 0.15rem 0.45rem;
+  font-family: 'Oswald', Impact, sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #000;
+  background: #fff;
+  clip-path: polygon(8% 0, 100% 6%, 94% 100%, 0 90%);
+}
+[data-apli-catalog-sim='streetwear-blanco'] .grid > div::before {
+  content: attr(data-apli-card-num);
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 5;
+  min-width: 2rem;
+  padding: 0.15rem 0.45rem;
+  font-family: 'Oswald', Impact, sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #ffffff;
+  background: #111111;
+  clip-path: polygon(8% 0, 100% 6%, 94% 100%, 0 90%);
+}
+
+[data-apli-catalog-sim='streetwear'] .grid > div::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  z-index: 3;
+}
+[data-apli-catalog-sim='streetwear-blanco'] .grid > div::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(0,0,0, 0.45);
+  pointer-events: none;
+  z-index: 3;
+}
+
+[data-apli-catalog-sim='streetwear'] .grid > div img {
+  border-radius: 0 !important;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  width: 100%;
+}
+[data-apli-catalog-sim='streetwear-blanco'] .grid > div img {
+  border-radius: 0 !important;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  width: 100%;
+}
+
+[data-apli-catalog-sim='streetwear'] .grid > div button {
+  border-radius: 2px !important;
+  background: #fff !important;
+  color: #111 !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+  font-weight: 700 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  transform: none !important;
+}
+[data-apli-catalog-sim='streetwear-blanco'] .grid > div button {
+  border-radius: 2px !important;
+  background: #111111 !important;
+  color: #111 !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+  font-weight: 700 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  transform: none !important;
+}
+
+[data-apli-catalog-sim='noche'],
+[data-apli-catalog-sim='carbon'] {
+  background: #0b0f14 !important;
+  color: #e5e7eb !important;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+[data-apli-catalog-sim='boutique'] {
+  background: #fff7f8 !important;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+[data-apli-catalog-sim='retail'] {
+  background: #dbeafe !important;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+[data-apli-catalog-sim='minimal'],
+[data-apli-catalog-sim='editorial'],
+[data-apli-catalog-sim='classic'] {
+  background: #fafafa !important;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+
+/* ===== STREETWEAR BLANCO chrome (header/footer) ===== */
+html[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] .sw-title , [data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] .sw-title {
+  color: #111 !important;
+  text-shadow: 3px 3px 0 #fff, -1px -1px 0 rgba(0,0,0,0.15), 5px 5px 0 rgba(0,0,0,0.08);
+  -webkit-text-stroke: 1px rgba(255,255,255,0.35);
+}
+html[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] .sw-title::after , [data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] .sw-title::after {
+  background: #111;
+  box-shadow: 3px 3px 0 #fff;
+}
+html[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] .sw-crown, [data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] .sw-crown,
+html[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] .sw-slogan , [data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] .sw-slogan {
+  color: #111 !important;
+  text-shadow: 2px 2px 0 #fff;
+  filter: drop-shadow(1px 1px 0 #fff);
+}
+html[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-footer'] , [data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-footer'] {
+  border-top-color: #111;
+  color: #111;
+}
+html[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-footer'] .sw-brand , [data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-footer'] .sw-brand {
+  text-shadow: 2px 2px 0 #fff;
+}
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div button, [data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div button,
+html[data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div button, [data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div button,
+html[data-catalog-theme='streetwear-blanco'] #catalog-products .grid button , [data-catalog-theme='streetwear-blanco'] #catalog-products .grid button {
+  background: #111 !important;
+  color: #fff !important;
+}
+
+
+/* ===== STREETWEAR BLANCO â€” look urbano forzado ===== */
+html[data-catalog-theme='streetwear-blanco'] body,
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen,
+[data-catalog-theme='streetwear-blanco'].min-h-screen,
+[data-catalog-theme='streetwear-blanco'] {
+  background-color: #ffffff !important;
+  background-image:
+    radial-gradient(ellipse at 10% 0%, rgba(0,0,0,0.04), transparent 40%),
+    radial-gradient(ellipse at 90% 100%, rgba(0,0,0,0.03), transparent 38%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") !important;
+  background-size: auto, auto, 140px 140px !important;
+  color: #111 !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] nav.sticky,
+[data-catalog-theme='streetwear-blanco'] nav.sticky {
+  background: #fff !important;
+  color: #111 !important;
+  border-bottom: 3px solid #111 !important;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.12) !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] nav.sticky span,
+html[data-catalog-theme='streetwear-blanco'] nav.sticky .font-bold,
+[data-catalog-theme='streetwear-blanco'] nav.sticky span,
+[data-catalog-theme='streetwear-blanco'] nav.sticky .font-bold {
+  color: #111 !important;
+  font-family: 'Oswald', Impact, sans-serif !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] nav.sticky button,
+[data-catalog-theme='streetwear-blanco'] nav.sticky button,
+html[data-catalog-theme='streetwear-blanco'] #apli-pub-filter-bar button,
+[data-catalog-theme='streetwear-blanco'] #apli-pub-filter-bar button {
+  color: #111 !important;
+  border: 2px solid #111 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-family: 'Oswald', sans-serif !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  transform: skewX(-6deg);
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.2) !important;
+  opacity: 1 !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] #apli-pub-filter-bar,
+[data-catalog-theme='streetwear-blanco'] #apli-pub-filter-bar {
+  border-top: 2px solid #111 !important;
+  background: #fff !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] #apli-pub-filter-bar button:first-child,
+[data-catalog-theme='streetwear-blanco'] #apli-pub-filter-bar button:first-child {
+  background: #111 !important;
+  color: #fff !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] nav.sticky input,
+html[data-catalog-theme='streetwear-blanco'] input[type='text'],
+[data-catalog-theme='streetwear-blanco'] nav.sticky input,
+[data-catalog-theme='streetwear-blanco'] input[type='text'] {
+  border: 2px solid #111 !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  color: #111 !important;
+  font-family: 'Oswald', system-ui, sans-serif !important;
+  box-shadow: 3px 3px 0 #111 !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] section.bg-cover h1,
+[data-catalog-theme='streetwear-blanco'] section.bg-cover h1 {
+  background: #111 !important;
+  color: #fff !important;
+  border: 2px solid #111 !important;
+  box-shadow: 5px 5px 0 #fff, 8px 8px 0 #111 !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'],
+[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #111 !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] .sw-title,
+[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] .sw-title {
+  color: #111 !important;
+  text-shadow: 4px 4px 0 #fff, 6px 6px 0 rgba(0,0,0,0.15) !important;
+  -webkit-text-stroke: 0 !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] .sw-title::after,
+[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] .sw-title::after {
+  background: #111 !important;
+  box-shadow: 3px 3px 0 #fff !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] .sw-crown,
+html[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] .sw-slogan,
+[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] .sw-crown,
+[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'] .sw-slogan {
+  color: #111 !important;
+  text-shadow: 2px 2px 0 #fff !important;
+  filter: none !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen h2,
+html[data-catalog-theme='streetwear-blanco'] section.py-12 h2,
+[data-catalog-theme='streetwear-blanco'] h2 {
+  font-family: Impact, 'Arial Black', 'Oswald', sans-serif !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.1em !important;
+  color: #111 !important;
+  transform: skewX(-4deg);
+  text-shadow: 2px 2px 0 #fff, 3px 3px 0 rgba(0,0,0,0.12) !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div,
+html[data-catalog-theme='streetwear-blanco'] section.py-12 .grid > div,
+[data-catalog-theme='streetwear-blanco'] .grid > div {
+  background: #fff !important;
+  border: 2px solid #111 !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 #111 !important;
+  color: #111 !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div::before,
+[data-catalog-theme='streetwear-blanco'] .grid > div::before {
+  content: attr(data-apli-card-num);
+  background: #111 !important;
+  color: #fff !important;
+  box-shadow: 3px 3px 0 #fff !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div::after,
+[data-catalog-theme='streetwear-blanco'] .grid > div::after {
+  border: 1px solid rgba(0,0,0,0.35) !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid > div button,
+[data-catalog-theme='streetwear-blanco'] .grid > div button {
+  background: #111 !important;
+  color: #fff !important;
+  border-radius: 2px !important;
+  font-family: system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  transform: none !important;
+}
+
+html[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-footer'],
+[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-footer'] {
+  border-top: 3px solid #111 !important;
+  color: #111 !important;
+}
+
+
+/* ===== STREETWEAR FULLSCREEN (arregla html con max-width 56rem por selectores rotos) ===== */
+html[data-catalog-theme='streetwear'],
+html[data-catalog-theme='streetwear-blanco'] {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+  grid-template-columns: none !important;
+}
+html[data-catalog-theme='streetwear'] body,
+html[data-catalog-theme='streetwear'] #root,
+html[data-catalog-theme='streetwear'] #root > div,
+html[data-catalog-theme='streetwear'] .min-h-screen {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  background-color: #050505 !important;
+}
+html[data-catalog-theme='streetwear-blanco'] body,
+html[data-catalog-theme='streetwear-blanco'] #root,
+html[data-catalog-theme='streetwear-blanco'] #root > div,
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen,
+[data-catalog-theme='streetwear-blanco'].min-h-screen,
+[data-catalog-theme='streetwear-blanco'] {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  background-color: #ffffff !important;
+}
+html[data-catalog-theme='streetwear'] .max-w-7xl,
+html[data-catalog-theme='streetwear-blanco'] .max-w-7xl,
+[data-catalog-theme='streetwear'] .max-w-7xl,
+[data-catalog-theme='streetwear-blanco'] .max-w-7xl {
+  max-width: 100% !important;
+  width: 100% !important;
+  padding-left: 1.25rem !important;
+  padding-right: 1.25rem !important;
+}
+html[data-catalog-theme='streetwear'] [data-apli-theme-chrome='streetwear-header'],
+html[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-header'],
+html[data-catalog-theme='streetwear'] [data-apli-theme-chrome='streetwear-footer'],
+html[data-catalog-theme='streetwear-blanco'] [data-apli-theme-chrome='streetwear-footer'] {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+html[data-catalog-theme='streetwear'] #catalog-products .grid,
+html[data-catalog-theme='streetwear'] section.py-12 .grid,
+html[data-catalog-theme='streetwear'] section.py-16 .grid,
+html[data-catalog-theme='streetwear'] .min-h-screen .grid.grid-cols-1,
+html[data-catalog-theme='streetwear-blanco'] #catalog-products .grid,
+html[data-catalog-theme='streetwear-blanco'] section.py-12 .grid,
+html[data-catalog-theme='streetwear-blanco'] section.py-16 .grid,
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen .grid.grid-cols-1,
+[data-catalog-theme='streetwear'] .grid,
+[data-catalog-theme='streetwear-blanco'] .grid {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
+}
+@media (min-width: 1100px) {
+  html[data-catalog-theme='streetwear'] #catalog-products .grid,
+  html[data-catalog-theme='streetwear'] section.py-12 .grid,
+  html[data-catalog-theme='streetwear-blanco'] #catalog-products .grid,
+  html[data-catalog-theme='streetwear-blanco'] section.py-12 .grid,
+  [data-catalog-theme='streetwear'] .grid,
+  [data-catalog-theme='streetwear-blanco'] .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+@media (min-width: 1400px) {
+  html[data-catalog-theme='streetwear'] #catalog-products .grid,
+  html[data-catalog-theme='streetwear'] section.py-12 .grid,
+  html[data-catalog-theme='streetwear-blanco'] #catalog-products .grid,
+  html[data-catalog-theme='streetwear-blanco'] section.py-12 .grid,
+  [data-catalog-theme='streetwear'] .grid,
+  [data-catalog-theme='streetwear-blanco'] .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+}
+
+
+/* ===== ANTI-CLIP: html/body nunca skew ni max-width ===== */
+html[data-catalog-theme='streetwear'],
+html[data-catalog-theme='streetwear-blanco'] {
+  max-width: none !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  clip-path: none !important;
+  display: block !important;
+  grid-template-columns: none !important;
+}
+html[data-catalog-theme='streetwear'] body,
+html[data-catalog-theme='streetwear-blanco'] body,
+html[data-catalog-theme='streetwear'] #root,
+html[data-catalog-theme='streetwear-blanco'] #root,
+html[data-catalog-theme='streetwear'] #root > div,
+html[data-catalog-theme='streetwear-blanco'] #root > div,
+html[data-catalog-theme='streetwear'] .min-h-screen,
+html[data-catalog-theme='streetwear-blanco'] .min-h-screen {
+  max-width: none !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  margin: 0 !important;
+  transform: none !important;
+  overflow-x: clip !important;
+  clip-path: none !important;
+}
+html[data-catalog-theme='streetwear'] nav.sticky,
+html[data-catalog-theme='streetwear-blanco'] nav.sticky {
+  overflow: visible !important;
+  width: 100% !important;
+  max-width: none !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  box-sizing: border-box !important;
+}
+html[data-catalog-theme='streetwear'] nav.sticky .max-w-7xl,
+html[data-catalog-theme='streetwear-blanco'] nav.sticky .max-w-7xl,
+html[data-catalog-theme='streetwear'] #catalog-products .max-w-7xl,
+html[data-catalog-theme='streetwear-blanco'] #catalog-products .max-w-7xl {
+  max-width: 100% !important;
+  width: 100% !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+html[data-catalog-theme='streetwear'] #apli-pub-filter-bar,
+html[data-catalog-theme='streetwear-blanco'] #apli-pub-filter-bar {
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  padding-left: 4px !important;
+  padding-right: 4px !important;
+}
+html[data-catalog-theme='streetwear'] #apli-pub-filter-bar button,
+html[data-catalog-theme='streetwear-blanco'] #apli-pub-filter-bar button,
+html[data-catalog-theme='streetwear'] nav.sticky button,
+html[data-catalog-theme='streetwear-blanco'] nav.sticky button {
+  transform: none !important; /* skew cortaba el logo/filtros */
+}
+html[data-catalog-theme='streetwear'] section.bg-cover,
+html[data-catalog-theme='streetwear'] section.h-64,
+html[data-catalog-theme='streetwear'] section.h-80,
+html[data-catalog-theme='streetwear-blanco'] section.bg-cover,
+html[data-catalog-theme='streetwear-blanco'] section.h-64,
+html[data-catalog-theme='streetwear-blanco'] section.h-80 {
+  width: 100% !important;
+  max-width: none !important;
+  overflow: hidden !important; /* recorte natural de la imagen, a todo el ancho */
+  background-size: cover !important;
+  background-position: center !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+html[data-catalog-theme='streetwear'] section.bg-cover h1,
+html[data-catalog-theme='streetwear-blanco'] section.bg-cover h1 {
+  max-width: min(92vw, 40rem) !important;
+}
+/* ========== Industrial (blanco / rojo / negro) ========== */
+html[data-catalog-theme='industrial'],
+[data-catalog-theme='industrial'] {
+  --cat-accent: #e30613;
+  --ind-red: #e30613;
+  --ind-ink: #111111;
+  --ind-paper: #f2f2f2;
+}
+
+html[data-catalog-theme='industrial'] body,
+[data-catalog-theme='industrial'] body,
+html[data-catalog-theme='industrial'] .min-h-screen,
+[data-catalog-theme='industrial'] .min-h-screen,
+html[data-catalog-theme='industrial'] section.py-12,
+[data-catalog-theme='industrial'] section.py-12,
+html[data-catalog-theme='industrial'] section.py-16,
+[data-catalog-theme='industrial'] section.py-16,
+html[data-catalog-theme='industrial'] #catalog-products,
+[data-catalog-theme='industrial'] #catalog-products {
+  background: #f2f2f2 !important;
+  background-color: #f2f2f2 !important;
+  color: #111111 !important;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+/* El chrome industrial reemplaza el hero genÃ©rico */
+html[data-catalog-theme='industrial'] section.bg-cover,
+html[data-catalog-theme='industrial'] section.h-64,
+html[data-catalog-theme='industrial'] section.h-80,
+[data-catalog-theme='industrial'] section.bg-cover,
+[data-catalog-theme='industrial'] section.h-64,
+[data-catalog-theme='industrial'] section.h-80 {
+  display: none !important;
+}
+
+html[data-catalog-theme='industrial'] nav.sticky,
+[data-catalog-theme='industrial'] nav.sticky {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  color: #111111 !important;
+}
+
+html[data-catalog-theme='industrial'] nav.sticky span,
+html[data-catalog-theme='industrial'] nav.sticky .text-gray-900,
+html[data-catalog-theme='industrial'] nav.sticky .font-bold,
+[data-catalog-theme='industrial'] nav.sticky span,
+[data-catalog-theme='industrial'] nav.sticky .text-gray-900,
+[data-catalog-theme='industrial'] nav.sticky .font-bold {
+  color: #111111 !important;
+}
+
+html[data-catalog-theme='industrial'] nav.sticky button,
+[data-catalog-theme='industrial'] nav.sticky button {
+  transform: none !important;
+  border-radius: 2px !important;
+}
+
+html[data-catalog-theme='industrial'] nav.sticky button.bg-gray-900,
+html[data-catalog-theme='industrial'] nav.sticky button[class*='bg-gray-900'],
+[data-catalog-theme='industrial'] nav.sticky button.bg-gray-900,
+[data-catalog-theme='industrial'] nav.sticky button[class*='bg-gray-900'] {
+  background: #111111 !important;
+  color: #ffffff !important;
+}
+
+html[data-catalog-theme='industrial'] section input[type='text'],
+html[data-catalog-theme='industrial'] .min-h-screen input[type='text'],
+[data-catalog-theme='industrial'] section input[type='text'],
+[data-catalog-theme='industrial'] .min-h-screen input[type='text'] {
+  background: #ffffff !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 2px !important;
+  color: #111111 !important;
+}
+
+/* Header chrome */
+[data-apli-theme-chrome='industrial-header'] {
+  margin: 0 0 1.25rem;
+  width: 100%;
+}
+
+[data-apli-theme-chrome='industrial-header'] .ind-top {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  gap: 0;
+}
+
+[data-apli-theme-chrome='industrial-header'] .ind-brand-chip {
+  flex: 0 0 32%;
+  max-width: 220px;
+  background: #111111;
+  color: #ffffff;
+  padding: 1rem 1.1rem 1.15rem;
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+[data-apli-theme-chrome='industrial-header'] .ind-brand-mark {
+  font-family: "Oswald", "Arial Narrow", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+[data-apli-theme-chrome='industrial-header'] .ind-brand-name {
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+}
+
+[data-apli-theme-chrome='industrial-header'] .ind-title-block {
+  flex: 1;
+  background: #e30613;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border-bottom-right-radius: 1.35rem;
+  min-height: 4.5rem;
+}
+
+[data-apli-theme-chrome='industrial-header'] .ind-title {
+  margin: 0;
+  font-family: "Oswald", "Arial Narrow", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.35rem, 3.6vw, 2.35rem);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: #ffffff !important;
+  text-transform: none !important;
+  transform: none !important;
+  text-shadow: none !important;
+  text-align: left !important;
+}
+
+[data-apli-theme-chrome='industrial-header'] .ind-ribbon {
+  background: #111111;
+  color: #ffffff;
+  text-align: center;
+  font: 600 0.78rem/1.35 system-ui, sans-serif;
+  letter-spacing: 0.03em;
+  padding: 0.55rem 0.75rem;
+}
+
+/* Footer chrome â€” oculto (sin marca en barra roja) */
+[data-apli-theme-chrome='industrial-footer'] {
+  display: none !important;
+}
+
+[data-apli-theme-chrome='industrial-footer'] .ind-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+[data-apli-theme-chrome='industrial-footer'] .ind-globe {
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  position: relative;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
+}
+
+[data-apli-theme-chrome='industrial-footer'] .ind-globe::before,
+[data-apli-theme-chrome='industrial-footer'] .ind-globe::after {
+  content: '';
+  position: absolute;
+  inset: 15% 42%;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+}
+
+[data-apli-theme-chrome='industrial-footer'] .ind-globe::after {
+  inset: 42% 12%;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+}
+
+[data-apli-theme-chrome='industrial-footer'] .ind-footer-brand {
+  font: 700 0.95rem/1.2 system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+/* Product cards */
+html[data-catalog-theme='industrial'] .min-h-screen .grid > div,
+html[data-catalog-theme='industrial'] section.py-12 .grid > div,
+html[data-catalog-theme='industrial'] #catalog-products .grid > div,
+[data-catalog-theme='industrial'] .min-h-screen .grid > div,
+[data-catalog-theme='industrial'] section.py-12 .grid > div,
+[data-catalog-theme='industrial'] #catalog-products .grid > div {
+  position: relative !important;
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 0 !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.08) !important;
+  overflow: hidden !important;
+  color: #111111 !important;
+}
+
+html[data-catalog-theme='industrial'] .min-h-screen .grid > div .bg-white,
+html[data-catalog-theme='industrial'] .min-h-screen .grid > div [class*='bg-white'],
+html[data-catalog-theme='industrial'] .min-h-screen .grid > div .p-3,
+html[data-catalog-theme='industrial'] .min-h-screen .grid > div .p-4,
+html[data-catalog-theme='industrial'] section.py-12 .grid > div .p-3,
+html[data-catalog-theme='industrial'] section.py-12 .grid > div .p-4,
+[data-catalog-theme='industrial'] .min-h-screen .grid > div .p-3,
+[data-catalog-theme='industrial'] .min-h-screen .grid > div .p-4 {
+  background: #ffffff !important;
+  color: #111111 !important;
+}
+
+/* Chevron "ArtÃ­culo NN" */
+html[data-catalog-theme='industrial'] .min-h-screen .grid > div[data-apli-card-num]::before,
+html[data-catalog-theme='industrial'] section.py-12 .grid > div[data-apli-card-num]::before,
+html[data-catalog-theme='industrial'] #catalog-products .grid > div[data-apli-card-num]::before,
+[data-catalog-theme='industrial'] .min-h-screen .grid > div[data-apli-card-num]::before,
+[data-catalog-theme='industrial'] section.py-12 .grid > div[data-apli-card-num]::before,
+[data-catalog-theme='industrial'] #catalog-products .grid > div[data-apli-card-num]::before {
+  content: "ArtÃ­culo " attr(data-apli-card-num);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 18%;
+  z-index: 6;
+  background: #111111;
+  color: #ffffff;
+  font-family: "Oswald", "Arial Narrow", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  padding: 0.55rem 0.9rem;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
+  box-shadow: none;
+  transform: none;
+  min-width: 0;
+}
+
+/* TriÃ¡ngulo rojo esquina */
+html[data-catalog-theme='industrial'] .min-h-screen .grid > div[data-apli-card-num]::after,
+html[data-catalog-theme='industrial'] section.py-12 .grid > div[data-apli-card-num]::after,
+html[data-catalog-theme='industrial'] #catalog-products .grid > div[data-apli-card-num]::after,
+[data-catalog-theme='industrial'] .min-h-screen .grid > div[data-apli-card-num]::after,
+[data-catalog-theme='industrial'] section.py-12 .grid > div[data-apli-card-num]::after,
+[data-catalog-theme='industrial'] #catalog-products .grid > div[data-apli-card-num]::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0 22px 22px;
+  border-color: transparent transparent #e30613 transparent;
+  z-index: 6;
+  pointer-events: none;
+  inset: auto;
+}
+
+html[data-catalog-theme='industrial'] .min-h-screen .grid > div img,
+html[data-catalog-theme='industrial'] section.py-12 .grid > div img,
+html[data-catalog-theme='industrial'] #catalog-products .grid > div img,
+[data-catalog-theme='industrial'] .min-h-screen .grid > div img,
+[data-catalog-theme='industrial'] section.py-12 .grid > div img,
+[data-catalog-theme='industrial'] #catalog-products .grid > div img {
+  border-radius: 0 !important;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  width: 100%;
+  background: #ffffff;
+  padding-top: 2.4rem;
+}
+
+html[data-catalog-theme='industrial'] .min-h-screen .grid > div h3,
+html[data-catalog-theme='industrial'] .min-h-screen .grid > div .font-semibold,
+html[data-catalog-theme='industrial'] .min-h-screen .grid > div .font-bold,
+html[data-catalog-theme='industrial'] section.py-12 .grid > div h3,
+[data-catalog-theme='industrial'] .min-h-screen .grid > div h3 {
+  color: #111111 !important;
+  font-family: system-ui, sans-serif !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  transform: none !important;
+  text-shadow: none !important;
+}
+
+html[data-catalog-theme='industrial'] .min-h-screen .grid > div button,
+html[data-catalog-theme='industrial'] section.py-12 .grid > div button,
+html[data-catalog-theme='industrial'] #catalog-products .grid > div button,
+[data-catalog-theme='industrial'] .min-h-screen .grid > div button {
+  background: #e30613 !important;
+  color: #ffffff !important;
+  border-radius: 2px !important;
+  text-transform: none !important;
+  font-family: system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  transform: none !important;
+}
+
+html[data-catalog-theme='industrial'] .min-h-screen h2,
+html[data-catalog-theme='industrial'] section.py-12 h2,
+html[data-catalog-theme='industrial'] .min-h-screen .text-2xl,
+html[data-catalog-theme='industrial'] section.py-12 .text-2xl,
+[data-catalog-theme='industrial'] .min-h-screen h2,
+[data-catalog-theme='industrial'] section.py-12 h2 {
+  font-family: "Oswald", "Arial Narrow", system-ui, sans-serif !important;
+  color: #111111 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  transform: none !important;
+  text-shadow: none !important;
+  text-align: left !important;
+}
+
+html[data-catalog-theme='industrial'] #apli-pub-filter-bar button,
+[data-catalog-theme='industrial'] #apli-pub-filter-bar button {
+  transform: none !important;
+  border-radius: 2px !important;
+}
+
+html[data-catalog-theme='industrial'] #catalog-products .max-w-7xl,
+[data-catalog-theme='industrial'] #catalog-products .max-w-7xl,
+html[data-catalog-theme='industrial'] nav.sticky .max-w-7xl,
+[data-catalog-theme='industrial'] nav.sticky .max-w-7xl {
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 640px) {
+  [data-apli-theme-chrome='industrial-header'] .ind-brand-chip {
+    flex-basis: 38%;
+    max-width: none;
+    padding: 0.85rem 0.75rem;
+  }
+  [data-apli-theme-chrome='industrial-header'] .ind-title {
+    font-size: 1.15rem;
+  }
+  [data-apli-theme-chrome='industrial-header'] .ind-ribbon {
+    font-size: 0.68rem;
+  }
+}
+
+/* ========== Deportivo ========== */
+html[data-catalog-theme='deportivo'] body,
+html[data-catalog-theme='deportivo'] .min-h-screen,
+html[data-catalog-theme='deportivo'] #catalog-products,
+[data-catalog-theme='deportivo'] .min-h-screen {
+  background: #0a0a0a !important;
+  color: #f5f5f5 !important;
+}
+html[data-catalog-theme='deportivo'] section.bg-cover,
+html[data-catalog-theme='deportivo'] section.h-64,
+html[data-catalog-theme='deportivo'] section.h-80 {
+  display: none !important;
+}
+[data-apli-theme-chrome='deportivo-header'] {
+  margin: 0 0 1.25rem;
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  border: 2px solid #c8ff00;
+}
+[data-apli-theme-chrome='deportivo-header'] .dep-stripes {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    #c8ff00 0 10px,
+    #0a0a0a 10px 22px
+  );
+  opacity: 0.22;
+}
+[data-apli-theme-chrome='deportivo-header'] .dep-copy {
+  position: relative;
+  padding: 1.25rem 1.1rem;
+  text-align: center;
+}
+[data-apli-theme-chrome='deportivo-header'] .dep-kicker {
+  display: inline-block;
+  background: #c8ff00;
+  color: #0a0a0a;
+  font: 800 0.7rem/1 Oswald, sans-serif;
+  letter-spacing: 0.14em;
+  padding: 0.35rem 0.65rem;
+}
+[data-apli-theme-chrome='deportivo-header'] .dep-title {
+  margin: 0.55rem 0 0.2rem;
+  font: 800 clamp(2rem, 6vw, 3.2rem)/1 Oswald, sans-serif;
+  letter-spacing: 0.08em;
+  color: #fff !important;
+  text-transform: uppercase !important;
+  transform: none !important;
+  text-shadow: none !important;
+}
+[data-apli-theme-chrome='deportivo-header'] .dep-brand {
+  margin: 0;
+  font: 700 0.85rem/1.2 system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #c8ff00;
+}
+html[data-catalog-theme='deportivo'] .min-h-screen .grid > div,
+html[data-catalog-theme='deportivo'] #catalog-products .grid > div {
+  position: relative !important;
+  background: #111 !important;
+  border: 2px solid #c8ff00 !important;
+  border-radius: 0 !important;
+  box-shadow: 6px 6px 0 #c8ff00 !important;
+  color: #f5f5f5 !important;
+  overflow: hidden !important;
+}
+html[data-catalog-theme='deportivo'] .min-h-screen .grid > div[data-apli-card-num]::before,
+html[data-catalog-theme='deportivo'] #catalog-products .grid > div[data-apli-card-num]::before {
+  content: attr(data-apli-card-num);
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 6;
+  min-width: 2.4rem;
+  text-align: center;
+  padding: 0.35rem 0.45rem;
+  background: #c8ff00;
+  color: #0a0a0a;
+  font: 900 1rem/1 Oswald, sans-serif;
+  transform: none;
+  box-shadow: none;
+  clip-path: none;
+}
+html[data-catalog-theme='deportivo'] .min-h-screen .grid > div button,
+html[data-catalog-theme='deportivo'] #catalog-products .grid > div button {
+  background: transparent !important;
+  color: #f5f5f5 !important;
+  -webkit-text-fill-color: #f5f5f5 !important;
+  text-transform: none !important;
+}
+html[data-catalog-theme='deportivo'] .min-h-screen .grid > div button.inline-flex,
+html[data-catalog-theme='deportivo'] #catalog-products .grid > div button.inline-flex,
+html[data-catalog-theme='deportivo'] .min-h-screen .grid > div .flex.items-center.justify-between button {
+  background: #c8ff00 !important;
+  color: #0a0a0a !important;
+  -webkit-text-fill-color: #0a0a0a !important;
+  text-transform: uppercase !important;
+  font-weight: 800 !important;
+}
+
+/* ========== Lujo ========== */
+html[data-catalog-theme='lujo'] body,
+html[data-catalog-theme='lujo'] .min-h-screen,
+html[data-catalog-theme='lujo'] #catalog-products,
+[data-catalog-theme='lujo'] .min-h-screen {
+  background: #0b0b0b !important;
+  color: #f3e9d7 !important;
+}
+html[data-catalog-theme='lujo'] section.bg-cover,
+html[data-catalog-theme='lujo'] section.h-64,
+html[data-catalog-theme='lujo'] section.h-80 {
+  display: none !important;
+}
+[data-apli-theme-chrome='lujo-header'] {
+  margin: 0 0 1.5rem;
+  text-align: center;
+  padding: 1.5rem 1rem;
+}
+[data-apli-theme-chrome='lujo-header'] .lux-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c5a572, transparent);
+  margin: 0.75rem auto;
+  max-width: 16rem;
+}
+[data-apli-theme-chrome='lujo-header'] .lux-brand {
+  margin: 0;
+  font: 600 0.72rem/1.2 system-ui, sans-serif;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #c5a572;
+}
+[data-apli-theme-chrome='lujo-header'] .lux-title {
+  margin: 0.4rem 0;
+  font: 400 clamp(2rem, 5vw, 3rem)/1.1 Georgia, serif;
+  color: #f3e9d7 !important;
+  letter-spacing: 0.08em;
+  text-transform: none !important;
+  transform: none !important;
+  text-shadow: none !important;
+}
+[data-apli-theme-chrome='lujo-header'] .lux-sub {
+  margin: 0;
+  font: 400 0.8rem/1.4 system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a89880;
+}
+html[data-catalog-theme='lujo'] .min-h-screen .grid > div,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div {
+  position: relative !important;
+  background: #141210 !important;
+  border: 1px solid #c5a572 !important;
+  border-radius: 0 !important;
+  box-shadow: 0 12px 40px rgba(197,165,114,.15) !important;
+  color: #f3e9d7 !important;
+  overflow: hidden !important;
+}
+html[data-catalog-theme='lujo'] .min-h-screen .grid > div[data-apli-card-num]::before,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div[data-apli-card-num]::before {
+  content: attr(data-apli-card-num);
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 6;
+  font: 400 0.75rem/1 Georgia, serif;
+  letter-spacing: 0.12em;
+  color: #c5a572;
+  background: transparent;
+  border: 1px solid #c5a572;
+  padding: 0.3rem 0.45rem;
+  transform: none;
+  clip-path: none;
+  box-shadow: none;
+  min-width: 0;
+}
+html[data-catalog-theme='lujo'] .min-h-screen .grid > div button,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div button {
+  background: transparent !important;
+  color: #f8f1e3 !important;
+  -webkit-text-fill-color: #f8f1e3 !important;
+  border-radius: 0 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[data-catalog-theme='lujo'] .min-h-screen .grid > div button.inline-flex,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div button.inline-flex,
+html[data-catalog-theme='lujo'] .min-h-screen .grid > div .flex.items-center.justify-between button,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div .flex.items-center.justify-between button {
+  background: #c5a572 !important;
+  color: #0b0b0b !important;
+  -webkit-text-fill-color: #0b0b0b !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  padding: 0.5rem 1rem !important;
+}
+
+/* ========== Pop ========== */
+html[data-catalog-theme='pop'] body,
+html[data-catalog-theme='pop'] .min-h-screen,
+html[data-catalog-theme='pop'] #catalog-products,
+[data-catalog-theme='pop'] .min-h-screen {
+  background: #fffdf5 !important;
+  color: #111 !important;
+}
+html[data-catalog-theme='pop'] section.bg-cover,
+html[data-catalog-theme='pop'] section.h-64,
+html[data-catalog-theme='pop'] section.h-80 {
+  display: none !important;
+}
+[data-apli-theme-chrome='pop-header'] {
+  margin: 0 0 1.25rem;
+  text-align: center;
+  padding: 1.1rem 1rem 1.3rem;
+  background: #ffe566;
+  border: 3px solid #111;
+  box-shadow: 8px 8px 0 #ff2e63;
+  position: relative;
+}
+[data-apli-theme-chrome='pop-header'] .pop-burst {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 1.4rem;
+  color: #ff2e63;
+}
+[data-apli-theme-chrome='pop-header'] .pop-title {
+  margin: 0;
+  font: 900 clamp(1.8rem, 5vw, 2.8rem)/1 Oswald, Impact, sans-serif;
+  letter-spacing: 0.04em;
+  color: #111 !important;
+  text-transform: uppercase !important;
+  transform: rotate(-1deg) !important;
+  text-shadow: 3px 3px 0 #00c2ff !important;
+}
+[data-apli-theme-chrome='pop-header'] .pop-sub {
+  margin: 0.45rem 0 0;
+  font: 800 0.78rem/1.2 system-ui, sans-serif;
+  letter-spacing: 0.16em;
+  color: #111;
+}
+html[data-catalog-theme='pop'] .min-h-screen .grid > div,
+html[data-catalog-theme='pop'] #catalog-products .grid > div {
+  position: relative !important;
+  background: #fff !important;
+  border: 3px solid #111 !important;
+  border-radius: 4px !important;
+  box-shadow: 6px 6px 0 #111 !important;
+  color: #111 !important;
+  overflow: hidden !important;
+}
+html[data-catalog-theme='pop'] .min-h-screen .grid > div[data-apli-card-num]::before,
+html[data-catalog-theme='pop'] #catalog-products .grid > div[data-apli-card-num]::before {
+  content: attr(data-apli-card-num);
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 6;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ff2e63;
+  color: #fff;
+  border: 3px solid #111;
+  font: 900 0.85rem/2.2rem Oswald, sans-serif;
+  text-align: center;
+  transform: rotate(-8deg);
+  clip-path: none;
+  box-shadow: 3px 3px 0 #111;
+  min-width: 2.4rem;
+  padding: 0;
+}
+html[data-catalog-theme='pop'] .min-h-screen .grid > div button {
+  background: #00c2ff !important;
+  color: #111 !important;
+  border: 2px solid #111 !important;
+  border-radius: 4px !important;
+  font-weight: 900 !important;
+  text-transform: uppercase !important;
+}
+
+/* ========== Tinta ========== */
+html[data-catalog-theme='tinta'] body,
+html[data-catalog-theme='tinta'] .min-h-screen,
+html[data-catalog-theme='tinta'] #catalog-products,
+[data-catalog-theme='tinta'] .min-h-screen {
+  background: #eceae4 !important;
+  color: #171717 !important;
+}
+html[data-catalog-theme='tinta'] section.bg-cover,
+html[data-catalog-theme='tinta'] section.h-64,
+html[data-catalog-theme='tinta'] section.h-80 {
+  display: none !important;
+}
+[data-apli-theme-chrome='tinta-header'] {
+  margin: 0 0 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 2px solid #171717;
+  padding-bottom: 1rem;
+}
+[data-apli-theme-chrome='tinta-header'] .tin-seal {
+  flex: 0 0 auto;
+  width: 3.2rem;
+  height: 3.2rem;
+  border: 2px solid #b91c1c;
+  color: #b91c1c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 1.35rem/1 Georgia, serif;
+  transform: rotate(-8deg);
+}
+[data-apli-theme-chrome='tinta-header'] .tin-brand {
+  margin: 0;
+  font: 600 0.7rem/1.2 system-ui, sans-serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #57534e;
+}
+[data-apli-theme-chrome='tinta-header'] .tin-title {
+  margin: 0.2rem 0;
+  font: 500 clamp(1.8rem, 4vw, 2.6rem)/1.05 Georgia, serif;
+  color: #171717 !important;
+  text-transform: none !important;
+  transform: none !important;
+  text-shadow: none !important;
+  letter-spacing: 0.02em;
+}
+[data-apli-theme-chrome='tinta-header'] .tin-sub {
+  margin: 0;
+  font: 400 0.78rem/1.3 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  color: #57534e;
+}
+html[data-catalog-theme='tinta'] .min-h-screen .grid > div,
+html[data-catalog-theme='tinta'] #catalog-products .grid > div {
+  position: relative !important;
+  background: #f7f6f2 !important;
+  border: 1px solid #171717 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #171717 !important;
+  overflow: hidden !important;
+}
+html[data-catalog-theme='tinta'] .min-h-screen .grid > div[data-apli-card-num]::before,
+html[data-catalog-theme='tinta'] #catalog-products .grid > div[data-apli-card-num]::before {
+  content: attr(data-apli-card-num);
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 6;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1.5px solid #b91c1c;
+  color: #b91c1c;
+  background: transparent;
+  font: 600 0.75rem/2 Georgia, serif;
+  text-align: center;
+  transform: rotate(-6deg);
+  clip-path: none;
+  box-shadow: none;
+  min-width: 0;
+  padding: 0;
+}
+html[data-catalog-theme='tinta'] .min-h-screen .grid > div button {
+  background: #171717 !important;
+  color: #f7f6f2 !important;
+  border-radius: 0 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+}
+/* ========== Nav / filtros: contraste en temas con barra oscura ========== */
+html[data-catalog-theme='pop'] nav.sticky,
+html[data-catalog-theme='deportivo'] nav.sticky,
+html[data-catalog-theme='lujo'] nav.sticky,
+[data-catalog-theme='pop'] nav.sticky,
+[data-catalog-theme='deportivo'] nav.sticky,
+[data-catalog-theme='lujo'] nav.sticky {
+  background: #111111 !important;
+  color: #ffffff !important;
+}
+html[data-catalog-theme='pop'] nav.sticky,
+[data-catalog-theme='pop'] nav.sticky {
+  background: #111111 !important;
+}
+html[data-catalog-theme='deportivo'] nav.sticky,
+[data-catalog-theme='deportivo'] nav.sticky {
+  background: #000000 !important;
+}
+html[data-catalog-theme='lujo'] nav.sticky,
+[data-catalog-theme='lujo'] nav.sticky {
+  background: #050505 !important;
+}
+
+html[data-catalog-theme='pop'] nav.sticky span,
+html[data-catalog-theme='pop'] nav.sticky .font-bold,
+html[data-catalog-theme='deportivo'] nav.sticky span,
+html[data-catalog-theme='deportivo'] nav.sticky .font-bold,
+html[data-catalog-theme='lujo'] nav.sticky span,
+html[data-catalog-theme='lujo'] nav.sticky .font-bold,
+[data-catalog-theme='pop'] nav.sticky span,
+[data-catalog-theme='deportivo'] nav.sticky span,
+[data-catalog-theme='lujo'] nav.sticky span {
+  color: #ffffff !important;
+}
+
+html[data-catalog-theme='pop'] #apli-pub-filter-bar button,
+html[data-catalog-theme='deportivo'] #apli-pub-filter-bar button,
+html[data-catalog-theme='lujo'] #apli-pub-filter-bar button,
+html[data-catalog-theme='pop'] nav.sticky button,
+html[data-catalog-theme='deportivo'] nav.sticky button,
+html[data-catalog-theme='lujo'] nav.sticky button,
+[data-catalog-theme='pop'] #apli-pub-filter-bar button,
+[data-catalog-theme='deportivo'] #apli-pub-filter-bar button,
+[data-catalog-theme='lujo'] #apli-pub-filter-bar button {
+  color: #ffffff !important;
+  border: 2px solid rgba(255,255,255,.9) !important;
+  background: transparent !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+html[data-catalog-theme='pop'] #apli-pub-filter-bar button:first-child,
+html[data-catalog-theme='deportivo'] #apli-pub-filter-bar button:first-child,
+html[data-catalog-theme='lujo'] #apli-pub-filter-bar button:first-child,
+[data-catalog-theme='pop'] #apli-pub-filter-bar button:first-child,
+[data-catalog-theme='deportivo'] #apli-pub-filter-bar button:first-child,
+[data-catalog-theme='lujo'] #apli-pub-filter-bar button:first-child {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border-color: #ffffff !important;
+}
+
+html[data-catalog-theme='deportivo'] #apli-pub-filter-bar button:first-child,
+[data-catalog-theme='deportivo'] #apli-pub-filter-bar button:first-child {
+  background: #c8ff00 !important;
+  color: #0a0a0a !important;
+  border-color: #c8ff00 !important;
+}
+
+html[data-catalog-theme='lujo'] #apli-pub-filter-bar button:first-child,
+[data-catalog-theme='lujo'] #apli-pub-filter-bar button:first-child {
+  background: #c5a572 !important;
+  color: #0b0b0b !important;
+  border-color: #c5a572 !important;
+}
+
+html[data-catalog-theme='pop'] #apli-pub-filter-bar button:first-child,
+[data-catalog-theme='pop'] #apli-pub-filter-bar button:first-child {
+  background: #ffe566 !important;
+  color: #111111 !important;
+  border-color: #111111 !important;
+}
+
+/* Brand name on dark nav must stay white (beats Tailwind text-gray-900) */
+html[data-catalog-theme='pop'] nav.sticky .text-gray-900,
+html[data-catalog-theme='deportivo'] nav.sticky .text-gray-900,
+html[data-catalog-theme='lujo'] nav.sticky .text-gray-900,
+html[data-catalog-theme='streetwear'] nav.sticky .text-gray-900,
+html[data-catalog-theme='pop'] nav.sticky span.font-bold,
+html[data-catalog-theme='deportivo'] nav.sticky span.font-bold,
+html[data-catalog-theme='lujo'] nav.sticky span.font-bold,
+html[data-catalog-theme='streetwear'] nav.sticky span.font-bold,
+[data-catalog-theme='pop'] nav.sticky .text-gray-900,
+[data-catalog-theme='deportivo'] nav.sticky .text-gray-900,
+[data-catalog-theme='lujo'] nav.sticky .text-gray-900,
+[data-catalog-theme='streetwear'] nav.sticky .text-gray-900,
+[data-catalog-theme='pop'] nav.sticky span.font-bold,
+[data-catalog-theme='deportivo'] nav.sticky span.font-bold,
+[data-catalog-theme='lujo'] nav.sticky span.font-bold,
+[data-catalog-theme='streetwear'] nav.sticky span.font-bold {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+html[data-catalog-theme='pop'] nav.sticky svg,
+html[data-catalog-theme='deportivo'] nav.sticky svg,
+html[data-catalog-theme='lujo'] nav.sticky svg,
+[data-catalog-theme='pop'] nav.sticky svg,
+[data-catalog-theme='deportivo'] nav.sticky svg,
+[data-catalog-theme='lujo'] nav.sticky svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+[data-apli-theme-chrome='pop-header'] .pop-burst {
+  font-family: system-ui, sans-serif !important;
+  font-size: 1.25rem !important;
+  font-weight: 900 !important;
+  color: #ff2e63 !important;
+}
+
+/* React facet chips on dark nav (text-gray-800 was invisible) */
+html[data-catalog-theme='deportivo'] nav.sticky button,
+html[data-catalog-theme='pop'] nav.sticky button,
+html[data-catalog-theme='lujo'] nav.sticky button,
+html[data-catalog-theme='streetwear'] nav.sticky button,
+html[data-catalog-theme='noche'] nav.sticky button,
+html[data-catalog-theme='editorial'] nav.sticky button,
+[data-catalog-theme='deportivo'] nav.sticky button,
+[data-catalog-theme='pop'] nav.sticky button,
+[data-catalog-theme='lujo'] nav.sticky button,
+[data-catalog-theme='streetwear'] nav.sticky button,
+[data-catalog-theme='noche'] nav.sticky button,
+[data-catalog-theme='editorial'] nav.sticky button {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: rgba(255,255,255,.85) !important;
+  background: transparent !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+html[data-catalog-theme='deportivo'] nav.sticky button .text-gray-800,
+html[data-catalog-theme='deportivo'] nav.sticky .text-gray-800,
+html[data-catalog-theme='deportivo'] nav.sticky .text-gray-700,
+html[data-catalog-theme='deportivo'] nav.sticky .text-gray-900,
+html[data-catalog-theme='pop'] nav.sticky .text-gray-800,
+html[data-catalog-theme='pop'] nav.sticky .text-gray-700,
+html[data-catalog-theme='lujo'] nav.sticky .text-gray-800,
+html[data-catalog-theme='lujo'] nav.sticky .text-gray-700,
+html[data-catalog-theme='streetwear'] nav.sticky .text-gray-800,
+html[data-catalog-theme='streetwear'] nav.sticky .text-gray-700,
+[data-catalog-theme='deportivo'] nav.sticky .text-gray-800,
+[data-catalog-theme='deportivo'] nav.sticky .text-gray-700,
+[data-catalog-theme='pop'] nav.sticky .text-gray-800,
+[data-catalog-theme='lujo'] nav.sticky .text-gray-800,
+[data-catalog-theme='streetwear'] nav.sticky .text-gray-800 {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-catalog-theme='deportivo'] nav.sticky button.bg-gray-900,
+html[data-catalog-theme='deportivo'] nav.sticky .bg-gray-900,
+[data-catalog-theme='deportivo'] nav.sticky button.bg-gray-900,
+[data-catalog-theme='deportivo'] nav.sticky .bg-gray-900 {
+  background: #c8ff00 !important;
+  color: #0a0a0a !important;
+  -webkit-text-fill-color: #0a0a0a !important;
+  border-color: #c8ff00 !important;
+}
+html[data-catalog-theme='pop'] nav.sticky button.bg-gray-900,
+html[data-catalog-theme='pop'] nav.sticky .bg-gray-900,
+[data-catalog-theme='pop'] nav.sticky button.bg-gray-900 {
+  background: #ffe566 !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border-color: #111111 !important;
+}
+html[data-catalog-theme='lujo'] nav.sticky button.bg-gray-900,
+[data-catalog-theme='lujo'] nav.sticky button.bg-gray-900 {
+  background: #c5a572 !important;
+  color: #0b0b0b !important;
+  -webkit-text-fill-color: #0b0b0b !important;
+  border-color: #c5a572 !important;
+}
+html[data-catalog-theme='streetwear'] nav.sticky button.bg-gray-900,
+[data-catalog-theme='streetwear'] nav.sticky button.bg-gray-900 {
+  background: #ffffff !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #ffffff !important;
+}
+html[data-catalog-theme='deportivo'] nav.sticky .border-gray-100,
+html[data-catalog-theme='pop'] nav.sticky .border-gray-100,
+html[data-catalog-theme='lujo'] nav.sticky .border-gray-100,
+html[data-catalog-theme='streetwear'] nav.sticky .border-gray-100,
+[data-catalog-theme='deportivo'] nav.sticky .border-gray-100,
+[data-catalog-theme='pop'] nav.sticky .border-gray-100,
+[data-catalog-theme='lujo'] nav.sticky .border-gray-100,
+[data-catalog-theme='streetwear'] nav.sticky .border-gray-100 {
+  border-color: rgba(255,255,255,.2) !important;
+}
+
+/* Brand banner image must stay visible on design themes */
+html[data-catalog-theme='industrial'] section.bg-cover,
+html[data-catalog-theme='industrial'] section.h-64,
+html[data-catalog-theme='industrial'] section.h-80,
+html[data-catalog-theme='deportivo'] section.bg-cover,
+html[data-catalog-theme='deportivo'] section.h-64,
+html[data-catalog-theme='deportivo'] section.h-80,
+html[data-catalog-theme='lujo'] section.bg-cover,
+html[data-catalog-theme='lujo'] section.h-64,
+html[data-catalog-theme='lujo'] section.h-80,
+html[data-catalog-theme='pop'] section.bg-cover,
+html[data-catalog-theme='pop'] section.h-64,
+html[data-catalog-theme='pop'] section.h-80,
+html[data-catalog-theme='tinta'] section.bg-cover,
+html[data-catalog-theme='tinta'] section.h-64,
+html[data-catalog-theme='tinta'] section.h-80,
+[data-catalog-theme='industrial'] section.bg-cover,
+[data-catalog-theme='deportivo'] section.bg-cover,
+[data-catalog-theme='lujo'] section.bg-cover,
+[data-catalog-theme='pop'] section.bg-cover,
+[data-catalog-theme='tinta'] section.bg-cover,
+section[data-apli-brand-banner='1'] {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  min-height: 16rem !important;
+  background-size: cover !important;
+  background-position: center !important;
+}
+html[data-catalog-theme='streetwear'] section[data-apli-brand-banner='1'],
+html[data-catalog-theme='streetwear-blanco'] section[data-apli-brand-banner='1'],
+html[data-catalog-theme='noche'] section[data-apli-brand-banner='1'],
+html[data-catalog-theme='editorial'] section[data-apli-brand-banner='1'],
+html[data-catalog-theme='minimal'] section[data-apli-brand-banner='1'],
+[data-catalog-theme='streetwear'] section[data-apli-brand-banner='1'],
+[data-catalog-theme='streetwear-blanco'] section[data-apli-brand-banner='1'] {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  min-height: 16rem !important;
+}
+section[data-apli-brand-banner='1'] video[data-apli-banner-video],
+section.bg-cover video[data-apli-banner-video],
+section.h-64 video[data-apli-banner-video],
+section.h-80 video[data-apli-banner-video] {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Cart / modals: keep readable on dark design themes (no white-on-gold) */
+html[data-catalog-theme='lujo'] .fixed.inset-y-0.right-0,
+html[data-catalog-theme='lujo'] .fixed.right-0.top-0,
+html[data-catalog-theme='deportivo'] .fixed.inset-y-0.right-0,
+html[data-catalog-theme='deportivo'] .fixed.right-0.top-0,
+html[data-catalog-theme='noche'] .fixed.inset-y-0.right-0,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0,
+html[data-catalog-theme='pop'] .fixed.inset-y-0.right-0,
+[data-apli-cart-drawer='1'] {
+  background: #ffffff !important;
+  color: #111111 !important;
+}
+html[data-catalog-theme='lujo'] .fixed.inset-y-0.right-0 h2,
+html[data-catalog-theme='lujo'] .fixed.inset-y-0.right-0 h3,
+html[data-catalog-theme='lujo'] .fixed.inset-y-0.right-0 .text-gray-900,
+html[data-catalog-theme='lujo'] .fixed.inset-y-0.right-0 .font-semibold,
+html[data-catalog-theme='lujo'] .fixed.inset-y-0.right-0 .font-bold,
+html[data-catalog-theme='lujo'] .fixed.right-0.top-0 h2,
+html[data-catalog-theme='lujo'] .fixed.right-0.top-0 .text-gray-900,
+html[data-catalog-theme='deportivo'] .fixed.inset-y-0.right-0 h2,
+html[data-catalog-theme='deportivo'] .fixed.inset-y-0.right-0 .text-gray-900,
+html[data-catalog-theme='deportivo'] .fixed.inset-y-0.right-0 .font-bold,
+[data-apli-cart-drawer='1'] h2,
+[data-apli-cart-drawer='1'] .text-gray-900,
+[data-apli-cart-drawer='1'] .font-semibold,
+[data-apli-cart-drawer='1'] .font-bold {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+}
+html[data-catalog-theme='lujo'] .fixed.inset-y-0.right-0 .text-gray-500,
+html[data-catalog-theme='lujo'] .fixed.inset-y-0.right-0 .text-gray-600,
+html[data-catalog-theme='lujo'] .fixed.inset-y-0.right-0 .text-gray-700,
+html[data-catalog-theme='lujo'] .fixed.inset-y-0.right-0 .text-gray-400,
+[data-apli-cart-drawer='1'] .text-gray-500,
+[data-apli-cart-drawer='1'] .text-gray-600,
+[data-apli-cart-drawer='1'] .text-gray-700 {
+  color: #4b5563 !important;
+  -webkit-text-fill-color: #4b5563 !important;
+}
+html[data-catalog-theme='lujo'] .fixed.inset-y-0.right-0 .text-red-600,
+html[data-catalog-theme='lujo'] .fixed.right-0.top-0 .text-red-600,
+[data-apli-cart-drawer='1'] .text-red-600 {
+  color: #dc2626 !important;
+  -webkit-text-fill-color: #dc2626 !important;
+}
+/* Gold/lime accent CTAs need dark label text */
+html[data-catalog-theme='lujo'] .fixed button.text-white,
+html[data-catalog-theme='lujo'] .fixed button[class*='text-white'],
+html[data-catalog-theme='lujo'] button[style*='background'][class*='text-white'],
+html[data-catalog-theme='lujo'] .fixed.inset-0 button[style*='background'],
+html[data-catalog-theme='deportivo'] .fixed button.text-white,
+html[data-catalog-theme='deportivo'] .fixed button[class*='text-white'],
+html[data-catalog-theme='deportivo'] button[style*='background'][class*='text-white'],
+[data-apli-cart-drawer='1'] button.text-white,
+[data-apli-cart-drawer='1'] button[class*='text-white'],
+[data-apli-variant-modal] button.text-white {
+  color: #0b0b0b !important;
+  -webkit-text-fill-color: #0b0b0b !important;
+}
+html[data-catalog-theme='lujo'] .fixed.inset-y-0.right-0 button[style*='background'],
+html[data-catalog-theme='deportivo'] .fixed.inset-y-0.right-0 button[style*='background'],
+[data-apli-cart-drawer='1'] button[style*='background'] {
+  font-weight: 800 !important;
+}
+/* Lujo chrome subtitle: brighter */
+[data-apli-theme-chrome='lujo-header'] .lux-sub {
+  color: #e8d9b8 !important;
+  opacity: 1 !important;
+}
+[data-apli-theme-chrome='lujo-header'] .lux-brand {
+  color: #d4b483 !important;
+}
+
+/* FORCE readable product text on dark themes */
+html[data-catalog-theme='lujo'] .catalog-product-card,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div,
+html[data-catalog-theme='lujo'] .min-h-screen .grid > div {
+  color: #f8f1e3 !important;
+}
+html[data-catalog-theme='lujo'] #catalog-products .grid > div h3,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div h3 button,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div .font-semibold,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div .text-lg,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div p,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div span,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div .text-gray-900,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div .text-gray-800,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div .text-gray-700,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div .text-gray-600,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div .text-gray-500,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div .text-gray-400,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div .text-xs,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div .text-sm,
+html[data-catalog-theme='deportivo'] #catalog-products .grid > div h3,
+html[data-catalog-theme='deportivo'] #catalog-products .grid > div h3 button,
+html[data-catalog-theme='deportivo'] #catalog-products .grid > div p,
+html[data-catalog-theme='deportivo'] #catalog-products .grid > div .text-gray-900,
+html[data-catalog-theme='deportivo'] #catalog-products .grid > div .text-gray-500,
+html[data-catalog-theme='deportivo'] #catalog-products .grid > div .text-gray-400,
+html[data-catalog-theme='noche'] #catalog-products .grid > div h3,
+html[data-catalog-theme='noche'] #catalog-products .grid > div p,
+html[data-catalog-theme='streetwear'] #catalog-products .grid > div h3,
+html[data-catalog-theme='streetwear'] #catalog-products .grid > div p {
+  color: #f8f1e3 !important;
+  -webkit-text-fill-color: #f8f1e3 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+html[data-catalog-theme='lujo'] #catalog-products .grid > div .text-xl,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div .font-bold.text-xl,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div span.text-xl {
+  color: #c5a572 !important;
+  -webkit-text-fill-color: #c5a572 !important;
+}
+html[data-catalog-theme='lujo'] #catalog-products h2,
+html[data-catalog-theme='lujo'] #catalog-products .text-2xl,
+html[data-catalog-theme='deportivo'] #catalog-products h2,
+html[data-catalog-theme='streetwear'] #catalog-products h2 {
+  color: #f8f1e3 !important;
+  -webkit-text-fill-color: #f8f1e3 !important;
+  opacity: 1 !important;
+}
+html[data-catalog-theme='lujo'] input[type='text'],
+html[data-catalog-theme='lujo'] input[type='search'],
+html[data-catalog-theme='deportivo'] input[type='text'],
+html[data-catalog-theme='streetwear'] input[type='text'] {
+  color: #f8f1e3 !important;
+  -webkit-text-fill-color: #f8f1e3 !important;
+  background: #1a1612 !important;
+  border-color: #c5a572 !important;
+}
+html[data-catalog-theme='lujo'] input::placeholder,
+html[data-catalog-theme='deportivo'] input::placeholder,
+html[data-catalog-theme='streetwear'] input::placeholder {
+  color: #cbb892 !important;
+  opacity: 1 !important;
+}
+html[data-catalog-theme='lujo'] #catalog-products .grid > div button.inline-flex,
+html[data-catalog-theme='lujo'] #catalog-products .grid > div .flex.items-center.justify-between > button {
+  color: #0b0b0b !important;
+  -webkit-text-fill-color: #0b0b0b !important;
+  background: #c5a572 !important;
+}
+
+/* Tu pedido / Carrito: título legible, sin sombra ni doble letra streetwear */
+html[data-catalog-theme] .fixed.inset-y-0.right-0 h2,
+html[data-catalog-theme] .fixed.inset-y-0.right-0 h2.text-xl,
+html[data-catalog-theme] .fixed.inset-y-0.right-0 h2.font-bold,
+html[data-catalog-theme] .fixed.inset-y-0.right-0 .text-gray-900,
+html[data-catalog-theme] .fixed.right-0.top-0 h2,
+html[data-catalog-theme] .fixed.right-0.top-0 .text-gray-900,
+html[data-catalog-theme='lujo'] .fixed.inset-y-0.right-0 h2,
+html[data-catalog-theme='lujo'] .fixed.inset-y-0.right-0 .text-gray-900,
+html[data-catalog-theme='lujo'] .fixed.inset-y-0.right-0 .font-bold,
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0 h2,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 h2,
+html[data-catalog-theme='streetwear'] .min-h-screen .fixed.inset-y-0.right-0 h2,
+html[data-catalog-theme='streetwear-blanco'] .fixed.inset-y-0.right-0 h2,
+html[data-catalog-theme='streetwear-blanco'] .fixed.right-0.top-0 h2,
+[data-apli-cart-drawer='1'] h2,
+[data-apli-cart-drawer='1'] .text-gray-900,
+[data-apli-cart-drawer='1'] .font-bold {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+  transform: none !important;
+  filter: none !important;
+  letter-spacing: normal !important;
+}
+html[data-catalog-theme] .fixed.inset-y-0.right-0 .text-gray-700,
+html[data-catalog-theme] .fixed.inset-y-0.right-0 .text-gray-400,
+html[data-catalog-theme] .fixed.inset-y-0.right-0 svg {
+  color: #374151 !important;
+  stroke: #374151 !important;
+  opacity: 1 !important;
+}
+
+/* Editorial (and any dark-nav theme): filter labels MUST be white on black nav */
+html[data-catalog-theme='editorial'] nav.sticky,
+[data-catalog-theme='editorial'] nav.sticky {
+  background: #0c0a09 !important;
+  color: #fafaf9 !important;
+}
+html[data-catalog-theme='editorial'] nav.sticky button,
+html[data-catalog-theme='editorial'] #apli-pub-filter-bar button,
+[data-catalog-theme='editorial'] nav.sticky button,
+[data-catalog-theme='editorial'] #apli-pub-filter-bar button {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: rgba(255,255,255,.85) !important;
+  background: transparent !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+html[data-catalog-theme='editorial'] nav.sticky .text-gray-900,
+html[data-catalog-theme='editorial'] nav.sticky .text-gray-800,
+html[data-catalog-theme='editorial'] nav.sticky .text-gray-700,
+html[data-catalog-theme='editorial'] nav.sticky .font-bold,
+html[data-catalog-theme='editorial'] nav.sticky .font-semibold,
+html[data-catalog-theme='editorial'] nav.sticky span,
+html[data-catalog-theme='editorial'] nav.sticky svg,
+[data-catalog-theme='editorial'] nav.sticky .text-gray-800,
+[data-catalog-theme='editorial'] nav.sticky .text-gray-900 {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  stroke: #ffffff !important;
+  opacity: 1 !important;
+}
+html[data-catalog-theme='editorial'] nav.sticky button.bg-gray-900,
+html[data-catalog-theme='editorial'] nav.sticky button[class*='bg-gray-900'],
+html[data-catalog-theme='editorial'] #apli-pub-filter-bar button:first-child,
+[data-catalog-theme='editorial'] nav.sticky button.bg-gray-900 {
+  background: #ffffff !important;
+  color: #0c0a09 !important;
+  -webkit-text-fill-color: #0c0a09 !important;
+  border-color: #ffffff !important;
+}
+/* Universal safety: if nav is dark-token themes, force white chip text */
+html[data-catalog-theme='editorial'] nav.sticky button.text-gray-800,
+html[data-catalog-theme='editorial'] nav.sticky button.text-gray-700,
+html[data-catalog-theme='noche'] nav.sticky button.text-gray-800,
+html[data-catalog-theme='noche'] nav.sticky button.text-gray-700 {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* ========== Per-theme AUTHENTIC filter chips ========== */
+nav.sticky [data-apli-facet-row] button,
+#apli-pub-filter-bar button,
+.apli-filter-chip {
+  flex: 0 0 auto !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Streetwear: stamp / graffiti */
+html[data-catalog-theme='streetwear'] #apli-pub-filter-bar button,
+html[data-catalog-theme='streetwear'] nav.sticky [data-apli-facet-row] button,
+html[data-catalog-theme='streetwear'] .apli-filter-chip {
+  font: 900 11px/1 Impact, 'Arial Black', Oswald, sans-serif !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  border: 3px solid #fff !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  box-shadow: 3px 3px 0 #fff !important;
+  padding: 8px 12px !important;
+  transform: skewX(-6deg) !important;
+}
+html[data-catalog-theme='streetwear'] #apli-pub-filter-bar button:first-child,
+html[data-catalog-theme='streetwear'] nav.sticky [data-apli-facet-row] button:first-child,
+html[data-catalog-theme='streetwear'] .apli-filter-chip.is-active {
+  background: #fff !important;
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  box-shadow: 3px 3px 0 #888 !important;
+}
+
+/* Deportivo: jersey / lime */
+html[data-catalog-theme='deportivo'] #apli-pub-filter-bar button,
+html[data-catalog-theme='deportivo'] nav.sticky [data-apli-facet-row] button {
+  font: 800 11px/1 Oswald, 'Arial Narrow', sans-serif !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  border: 2px solid #c8ff00 !important;
+  border-radius: 2px !important;
+  background: transparent !important;
+  color: #c8ff00 !important;
+  -webkit-text-fill-color: #c8ff00 !important;
+  box-shadow: none !important;
+  padding: 7px 11px !important;
+  transform: none !important;
+}
+html[data-catalog-theme='deportivo'] #apli-pub-filter-bar button:first-child,
+html[data-catalog-theme='deportivo'] nav.sticky [data-apli-facet-row] button:first-child {
+  background: #c8ff00 !important;
+  color: #0a0a0a !important;
+  -webkit-text-fill-color: #0a0a0a !important;
+}
+
+/* Lujo: editorial gold serif */
+html[data-catalog-theme='lujo'] #apli-pub-filter-bar button,
+html[data-catalog-theme='lujo'] nav.sticky [data-apli-facet-row] button {
+  font: 500 10px/1.2 Georgia, 'Times New Roman', serif !important;
+  letter-spacing: 0.22em !important;
+  text-transform: uppercase !important;
+  border: 1px solid #c5a572 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #e8d9b8 !important;
+  -webkit-text-fill-color: #e8d9b8 !important;
+  box-shadow: none !important;
+  padding: 8px 14px !important;
+  transform: none !important;
+}
+html[data-catalog-theme='lujo'] #apli-pub-filter-bar button:first-child,
+html[data-catalog-theme='lujo'] nav.sticky [data-apli-facet-row] button:first-child {
+  background: #c5a572 !important;
+  color: #0b0b0b !important;
+  -webkit-text-fill-color: #0b0b0b !important;
+  border-color: #c5a572 !important;
+}
+
+/* Pop: comic chunky */
+html[data-catalog-theme='pop'] #apli-pub-filter-bar button,
+html[data-catalog-theme='pop'] nav.sticky [data-apli-facet-row] button {
+  font: 900 11px/1 'Comic Sans MS', 'Arial Black', system-ui, sans-serif !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  border: 3px solid #111 !important;
+  border-radius: 4px !important;
+  background: #fffdf5 !important;
+  color: #111 !important;
+  -webkit-text-fill-color: #111 !important;
+  box-shadow: 4px 4px 0 #ff2e63 !important;
+  padding: 7px 11px !important;
+  transform: rotate(-1deg) !important;
+}
+html[data-catalog-theme='pop'] #apli-pub-filter-bar button:first-child,
+html[data-catalog-theme='pop'] nav.sticky [data-apli-facet-row] button:first-child {
+  background: #ffe566 !important;
+  transform: rotate(1deg) !important;
+  box-shadow: 4px 4px 0 #111 !important;
+}
+
+/* Tinta: seal / paper */
+html[data-catalog-theme='tinta'] #apli-pub-filter-bar button,
+html[data-catalog-theme='tinta'] nav.sticky [data-apli-facet-row] button {
+  font: 600 11px/1 Georgia, serif !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  border: 1px solid #171717 !important;
+  border-radius: 0 !important;
+  background: #f7f6f2 !important;
+  color: #171717 !important;
+  -webkit-text-fill-color: #171717 !important;
+  box-shadow: none !important;
+  padding: 7px 12px !important;
+  transform: none !important;
+}
+html[data-catalog-theme='tinta'] #apli-pub-filter-bar button:first-child,
+html[data-catalog-theme='tinta'] nav.sticky [data-apli-facet-row] button:first-child {
+  background: #b91c1c !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border-color: #b91c1c !important;
+}
+
+/* Industrial: technical */
+html[data-catalog-theme='industrial'] #apli-pub-filter-bar button,
+html[data-catalog-theme='industrial'] nav.sticky [data-apli-facet-row] button {
+  font: 700 10px/1 system-ui, 'Segoe UI', sans-serif !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  border: 1px solid #111 !important;
+  border-radius: 2px !important;
+  background: #fff !important;
+  color: #111 !important;
+  -webkit-text-fill-color: #111 !important;
+  box-shadow: none !important;
+  padding: 7px 10px !important;
+  transform: none !important;
+}
+html[data-catalog-theme='industrial'] #apli-pub-filter-bar button:first-child,
+html[data-catalog-theme='industrial'] nav.sticky [data-apli-facet-row] button:first-child {
+  background: #111 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+/* Editorial: magazine hairline on black nav */
+html[data-catalog-theme='editorial'] #apli-pub-filter-bar button,
+html[data-catalog-theme='editorial'] nav.sticky [data-apli-facet-row] button {
+  font: 400 10px/1.3 Georgia, 'Times New Roman', serif !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase !important;
+  border: 1px solid rgba(250,250,249,.55) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #fafaf9 !important;
+  -webkit-text-fill-color: #fafaf9 !important;
+  box-shadow: none !important;
+  padding: 8px 13px !important;
+  transform: none !important;
+}
+html[data-catalog-theme='editorial'] #apli-pub-filter-bar button:first-child,
+html[data-catalog-theme='editorial'] nav.sticky [data-apli-facet-row] button:first-child {
+  background: #fafaf9 !important;
+  color: #0c0a09 !important;
+  -webkit-text-fill-color: #0c0a09 !important;
+  border-color: #fafaf9 !important;
+}
+
+/* Noche: soft rose */
+html[data-catalog-theme='noche'] #apli-pub-filter-bar button,
+html[data-catalog-theme='noche'] nav.sticky [data-apli-facet-row] button {
+  font: 600 11px/1 system-ui, sans-serif !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  border: 1px solid #fb7185 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: #fecdd3 !important;
+  -webkit-text-fill-color: #fecdd3 !important;
+  box-shadow: none !important;
+  padding: 7px 14px !important;
+  transform: none !important;
+}
+html[data-catalog-theme='noche'] #apli-pub-filter-bar button:first-child,
+html[data-catalog-theme='noche'] nav.sticky [data-apli-facet-row] button:first-child {
+  background: #fb7185 !important;
+  color: #0b0f14 !important;
+  -webkit-text-fill-color: #0b0f14 !important;
+}
+
+/* Minimal */
+html[data-catalog-theme='minimal'] #apli-pub-filter-bar button,
+html[data-catalog-theme='minimal'] nav.sticky [data-apli-facet-row] button {
+  font: 500 11px/1 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  border: 1px solid #d4d4d4 !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  color: #171717 !important;
+  -webkit-text-fill-color: #171717 !important;
+  box-shadow: none !important;
+  padding: 8px 14px !important;
+}
+html[data-catalog-theme='minimal'] #apli-pub-filter-bar button:first-child,
+html[data-catalog-theme='minimal'] nav.sticky [data-apli-facet-row] button:first-child {
+  background: #171717 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border-color: #171717 !important;
+}
+
+/* Streetwear blanco */
+html[data-catalog-theme='streetwear-blanco'] #apli-pub-filter-bar button,
+html[data-catalog-theme='streetwear-blanco'] nav.sticky [data-apli-facet-row] button {
+  font: 900 11px/1 Impact, 'Arial Black', sans-serif !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  border: 3px solid #111 !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  color: #111 !important;
+  -webkit-text-fill-color: #111 !important;
+  box-shadow: 3px 3px 0 #111 !important;
+  padding: 8px 12px !important;
+  transform: skewX(-6deg) !important;
+}
+html[data-catalog-theme='streetwear-blanco'] #apli-pub-filter-bar button:first-child,
+html[data-catalog-theme='streetwear-blanco'] nav.sticky [data-apli-facet-row] button:first-child {
+  background: #111 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+/* ========== Streetwear: fondo negro puro, letras blancas ========== */
+/* Negro = color de página. La imagen del banner NO se tapa. */
+html[data-catalog-theme='streetwear'] {
+  --cat-page-bg: #000000 !important;
+  --cat-page-fg: #ffffff !important;
+  --cat-muted: #d4d4d4 !important;
+  --cat-card-bg: #000000 !important;
+  --cat-card-border: 2px solid #ffffff !important;
+  --cat-card-shadow: 4px 4px 0 rgba(255,255,255,0.35) !important;
+  --cat-nav-bg: #000000 !important;
+  --cat-nav-fg: #ffffff !important;
+  --cat-chip-bg: #000000 !important;
+  --cat-chip-fg: #ffffff !important;
+  --cat-accent: #ffffff !important;
+}
+
+html[data-catalog-theme='streetwear'],
+html[data-catalog-theme='streetwear'] body,
+html[data-catalog-theme='streetwear'] .min-h-screen,
+[data-catalog-theme='streetwear'],
+[data-catalog-theme='streetwear'] body,
+[data-catalog-theme='streetwear'] .min-h-screen {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+/* Quita solo la textura del body/página, no la imagen del banner */
+html[data-catalog-theme='streetwear'] body,
+html[data-catalog-theme='streetwear'] .min-h-screen,
+[data-catalog-theme='streetwear'] body,
+[data-catalog-theme='streetwear'] .min-h-screen {
+  background-image: none !important;
+}
+
+html[data-catalog-theme='streetwear'] section.py-12,
+html[data-catalog-theme='streetwear'] section.py-16,
+html[data-catalog-theme='streetwear'] #catalog-products,
+[data-catalog-theme='streetwear'] section.py-12,
+[data-catalog-theme='streetwear'] section.py-16,
+[data-catalog-theme='streetwear'] #catalog-products {
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+/* Banner: no forzar background-image (respeta url inline) ni cubrirla de negro */
+html[data-catalog-theme='streetwear'] section.bg-cover,
+html[data-catalog-theme='streetwear'] section.h-64.bg-cover,
+html[data-catalog-theme='streetwear'] section.h-80.bg-cover,
+html[data-catalog-theme='streetwear'] section[data-apli-brand-banner='1'],
+html[data-catalog-theme='streetwear'] .bg-cover.bg-center,
+[data-catalog-theme='streetwear'] section.bg-cover,
+[data-catalog-theme='streetwear'] section[data-apli-brand-banner='1'],
+[data-catalog-theme='streetwear'] .bg-cover.bg-center {
+  background-color: transparent !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+html[data-catalog-theme='streetwear'] section.bg-cover > .absolute.inset-0,
+html[data-catalog-theme='streetwear'] section.h-64 > .absolute.inset-0,
+html[data-catalog-theme='streetwear'] section.h-80 > .absolute.inset-0,
+html[data-catalog-theme='streetwear'] .bg-cover > .bg-black\/40,
+[data-catalog-theme='streetwear'] section.bg-cover > .absolute.inset-0 {
+  background: transparent !important;
+  background-color: transparent !important;
+  opacity: 0 !important;
+}
+
+html[data-catalog-theme='streetwear'] nav.sticky,
+[data-catalog-theme='streetwear'] nav.sticky {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-bottom: 3px solid #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-catalog-theme='streetwear'] nav.sticky span,
+html[data-catalog-theme='streetwear'] nav.sticky .text-gray-900,
+html[data-catalog-theme='streetwear'] nav.sticky .font-bold,
+html[data-catalog-theme='streetwear'] nav.sticky button,
+[data-catalog-theme='streetwear'] nav.sticky span,
+[data-catalog-theme='streetwear'] nav.sticky button {
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+  box-shadow: 2px 2px 0 rgba(255,255,255,0.2) !important;
+}
+
+html[data-catalog-theme='streetwear'] nav.sticky button.bg-gray-900,
+html[data-catalog-theme='streetwear'] nav.sticky button[class*='bg-gray-900'],
+html[data-catalog-theme='streetwear'] #apli-pub-filter-bar button:first-child,
+html[data-catalog-theme='streetwear'] nav.sticky [data-apli-facet-row] button:first-child,
+[data-catalog-theme='streetwear'] nav.sticky button.bg-gray-900,
+[data-catalog-theme='streetwear'] nav.sticky button[class*='bg-gray-900'] {
+  background: #ffffff !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #ffffff !important;
+}
+
+html[data-catalog-theme='streetwear'] section.bg-cover h1,
+html[data-catalog-theme='streetwear'] section.h-64 h1,
+html[data-catalog-theme='streetwear'] section.h-80 h1,
+html[data-catalog-theme='streetwear'] section.bg-cover .relative.z-10 > h1,
+[data-catalog-theme='streetwear'] section.bg-cover h1 {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 5px 5px 0 rgba(255,255,255,0.35) !important;
+}
+
+html[data-catalog-theme='streetwear'] section input[type='text'],
+html[data-catalog-theme='streetwear'] .min-h-screen input[type='text'],
+html[data-catalog-theme='streetwear'] nav.sticky input[type='text'],
+[data-catalog-theme='streetwear'] section input[type='text'],
+[data-catalog-theme='streetwear'] .min-h-screen input[type='text'] {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 3px solid #ffffff !important;
+  box-shadow: 4px 4px 0 rgba(255,255,255,0.35) !important;
+}
+
+html[data-catalog-theme='streetwear'] #apli-pub-filter-bar button,
+html[data-catalog-theme='streetwear'] nav.sticky [data-apli-facet-row] button {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: #ffffff !important;
+  background: transparent !important;
+  box-shadow: 2px 2px 0 rgba(255,255,255,0.2) !important;
+}
+
+html[data-catalog-theme='streetwear'] [data-apli-theme-chrome='streetwear-header'] .sw-title,
+html[data-catalog-theme='streetwear'] [data-apli-theme-chrome='streetwear-header'] .sw-crown,
+html[data-catalog-theme='streetwear'] [data-apli-theme-chrome='streetwear-header'] .sw-slogan {
+  color: #ffffff !important;
+  text-shadow: 3px 3px 0 #000000, -1px -1px 0 rgba(255,255,255,0.2) !important;
+  -webkit-text-stroke: 0 !important;
+  filter: none !important;
+}
+
+html[data-catalog-theme='streetwear'] [data-apli-theme-chrome='streetwear-header'] .sw-title::after {
+  background: #ffffff !important;
+  box-shadow: 3px 3px 0 #000000 !important;
+  opacity: 0.85 !important;
+}
+
+html[data-catalog-theme='streetwear'] [data-apli-theme-chrome='streetwear-footer'] {
+  border-top-color: #ffffff !important;
+  color: #ffffff !important;
+}
+
+html[data-catalog-theme='streetwear'] [data-apli-theme-chrome='streetwear-footer'] .sw-brand,
+html[data-catalog-theme='streetwear'] [data-apli-theme-chrome='streetwear-footer'] .sw-sub {
+  color: #ffffff !important;
+}
+
+html[data-catalog-theme='streetwear'] .text-white,
+html[data-catalog-theme='streetwear'] .text-gray-900,
+html[data-catalog-theme='streetwear'] h1,
+html[data-catalog-theme='streetwear'] h2,
+html[data-catalog-theme='streetwear'] h3 {
+  color: #ffffff !important;
+}
+
+html[data-catalog-theme='streetwear'] .border-white,
+html[data-catalog-theme='streetwear'] [class*='border-white'] {
+  border-color: #ffffff !important;
+}
+
+html[data-catalog-theme='streetwear'] aside[aria-label='Menú del catálogo'],
+html[data-catalog-theme='streetwear'] #apli-pub-menu-drawer,
+html[data-catalog-theme='streetwear'] aside[role='dialog'],
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0,
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0 {
+  background: #000000 !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+html[data-catalog-theme='streetwear'] #apli-pub-menu-drawer span,
+html[data-catalog-theme='streetwear'] #apli-pub-menu-drawer p,
+html[data-catalog-theme='streetwear'] #apli-pub-menu-drawer button,
+html[data-catalog-theme='streetwear'] #apli-pub-menu-drawer div {
+  color: #ffffff !important;
+}
+
+/* Carrito: panel blanco legible (anula negro streetwear en filas/botones) */
+html[data-catalog-theme] [data-apli-cart-drawer='1'],
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'],
+html[data-catalog-theme='streetwear-blanco'] [data-apli-cart-drawer='1'],
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0[data-apli-cart-drawer='1'],
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0[data-apli-cart-drawer='1'] {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  border-left: 1px solid #e5e7eb !important;
+  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.18) !important;
+}
+
+html[data-catalog-theme] [data-apli-cart-drawer='1'] *,
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] * {
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+  filter: none !important;
+}
+
+html[data-catalog-theme] [data-apli-cart-drawer='1'] h2,
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] h2,
+html[data-catalog-theme='streetwear'] .min-h-screen [data-apli-cart-drawer='1'] h2 {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  transform: none !important;
+  letter-spacing: 0.02em !important;
+  font-family: Impact, 'Arial Black', 'Oswald', sans-serif !important;
+  text-transform: uppercase !important;
+}
+
+/* Filas de producto: fondo claro, texto oscuro */
+html[data-catalog-theme] [data-apli-cart-drawer='1'] .bg-white,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] [class*='bg-white'],
+html[data-catalog-theme] [data-apli-cart-drawer='1'] .rounded-xl,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] .rounded-lg,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] .rounded-2xl,
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] .bg-white,
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] [class*='bg-white'],
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] .rounded-xl,
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] .rounded-lg,
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] .rounded-2xl {
+  background: #f9fafb !important;
+  background-color: #f9fafb !important;
+  color: #111111 !important;
+  border: 1px solid #e5e7eb !important;
+}
+
+html[data-catalog-theme] [data-apli-cart-drawer='1'] p,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] span,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] div,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] h3,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] .font-bold,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] .font-semibold,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] .text-gray-900,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] .text-gray-800,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] .text-gray-700,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] .text-gray-600,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] .text-gray-500,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] .text-gray-400,
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] p,
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] span,
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] div,
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] .font-bold,
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] .text-gray-900 {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+html[data-catalog-theme] [data-apli-cart-drawer='1'] img,
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] img {
+  border: 1px solid #d1d5db !important;
+  background: #ffffff !important;
+}
+
+/* Controles cantidad y botones: legibles */
+html[data-catalog-theme] [data-apli-cart-drawer='1'] button,
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] button {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border-color: #d1d5db !important;
+  opacity: 1 !important;
+}
+
+html[data-catalog-theme] [data-apli-cart-drawer='1'] button.w-full,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] button[style*='background'],
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] button.w-full,
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] button[style*='background'] {
+  background: #111111 !important;
+  background-color: #111111 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 2px solid #111111 !important;
+  opacity: 1 !important;
+}
+
+html[data-catalog-theme] [data-apli-cart-drawer='1'] button.w-full.text-white,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] button[class*='text-white'],
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] button[class*='text-white'] {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-catalog-theme] [data-apli-cart-drawer='1'] .border-t,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] .border-b,
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] .border-t,
+html[data-catalog-theme='streetwear'] [data-apli-cart-drawer='1'] .border-b {
+  border-color: #e5e7eb !important;
+  background: #ffffff !important;
+}
+
+/* También el menú lateral no debe teñir el carrito */
+html[data-catalog-theme='streetwear'] .fixed.inset-y-0.right-0[data-apli-cart-drawer='1'],
+html[data-catalog-theme='streetwear'] .fixed.right-0.top-0[data-apli-cart-drawer='1'] {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #111111 !important;
+}
+
+/* Vitrina: tienda blanca, título negro, precio rojo */
+html[data-catalog-theme='vitrina'],
+[data-catalog-theme='vitrina'],
+html[data-catalog-theme='vitrina'] body,
+html[data-catalog-theme='vitrina'] #root,
+html[data-catalog-theme='vitrina'] .min-h-screen,
+html[data-catalog-theme='vitrina'] #catalog-products,
+html[data-catalog-theme='vitrina'] section.py-12,
+html[data-catalog-theme='vitrina'] section.py-16 {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+html[data-catalog-theme='vitrina'] nav.sticky,
+[data-catalog-theme='vitrina'] nav.sticky {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-bottom: 1px solid #ececec !important;
+  box-shadow: none !important;
+}
+html[data-catalog-theme='vitrina'] nav.sticky a,
+html[data-catalog-theme='vitrina'] nav.sticky button,
+html[data-catalog-theme='vitrina'] nav.sticky span {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html[data-catalog-theme='vitrina'] section.h-64,
+html[data-catalog-theme='vitrina'] section.h-80,
+html[data-catalog-theme='vitrina'] [data-apli-brand-banner='1'] {
+  display: none !important;
+}
+[data-apli-theme-chrome='vitrina-header'] {
+  margin: 0 0 18px;
+  color: #000;
+}
+[data-apli-theme-chrome='vitrina-header'] .vit-lead {
+  margin: 4px 0 18px;
+  max-width: 720px;
+  color: #767677;
+  font: 400 14px/1.45 system-ui, sans-serif;
+}
+html[data-catalog-theme='vitrina'] h2.text-center {
+  text-align: left !important;
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  font-family: system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  margin-bottom: 16px !important;
+}
+html[data-catalog-theme='vitrina'] .grid.grid-cols-1,
+html[data-catalog-theme='vitrina'] .grid.sm\:grid-cols-2 {
+  gap: 28px 16px !important;
+}
+html[data-catalog-theme='vitrina'] .grid > .bg-white,
+html[data-catalog-theme='vitrina'] .grid > .rounded-lg {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  color: #000 !important;
+  overflow: visible !important;
+}
+html[data-catalog-theme='vitrina'] .grid > .bg-white .relative,
+html[data-catalog-theme='vitrina'] .grid > .rounded-lg .relative {
+  background: #f3f3f3 !important;
+  overflow: hidden !important;
+}
+html[data-catalog-theme='vitrina'] .grid > .bg-white .relative::after,
+html[data-catalog-theme='vitrina'] .grid > .rounded-lg .relative::after {
+  content: "♡";
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 2;
+  color: #111;
+  font-size: 20px;
+  line-height: 1;
+  pointer-events: none;
+}
+html[data-catalog-theme='vitrina'] .grid img {
+  width: 100% !important;
+  height: 320px !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  background: #f3f3f3 !important;
+  border-radius: 0 !important;
+}
+html[data-catalog-theme='vitrina'] .grid .p-4 {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  padding: 10px 0 0 !important;
+  background: transparent !important;
+}
+html[data-catalog-theme='vitrina'] .grid .p-4 > .flex {
+  order: -1 !important;
+  flex-wrap: wrap !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html[data-catalog-theme='vitrina'] .grid h3,
+html[data-catalog-theme='vitrina'] .grid .font-semibold {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  font-family: system-ui, sans-serif !important;
+  font-weight: 400 !important;
+  font-size: 14px !important;
+  line-height: 1.35 !important;
+  text-transform: none !important;
+  margin: 2px 0 0 !important;
+}
+html[data-catalog-theme='vitrina'] .grid .text-xl,
+html[data-catalog-theme='vitrina'] .grid span.font-bold {
+  color: #e32b2b !important;
+  -webkit-text-fill-color: #e32b2b !important;
+  font-family: system-ui, sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+html[data-catalog-theme='vitrina'] .grid .text-gray-500,
+html[data-catalog-theme='vitrina'] .grid .text-sm,
+html[data-catalog-theme='vitrina'] .grid .text-xs {
+  color: #767677 !important;
+  -webkit-text-fill-color: #767677 !important;
+}
+html[data-catalog-theme='vitrina'] .grid button.inline-flex {
+  display: inline-flex !important;
+  order: 2 !important;
+  align-self: flex-start !important;
+  width: fit-content !important;
+  margin-top: 8px !important;
+  padding: 6px 12px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border: 1px solid #111111 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+}
+html[data-catalog-theme='vitrina'] .grid button.inline-flex svg {
+  display: none !important;
+}
+
+/* Carrito: el texto de un botón nunca puede ser del mismo color que el fondo */
+html[data-catalog-theme] [data-apli-cart-drawer='1'] button.w-full,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] a.w-full,
+[data-apli-cart-drawer='1'] button.w-full,
+[data-apli-cart-drawer='1'] a.w-full {
+  background: #111111 !important;
+  background-color: #111111 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-catalog-theme] [data-apli-cart-drawer='1'] button.w-full *,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] a.w-full *,
+[data-apli-cart-drawer='1'] button.w-full *,
+[data-apli-cart-drawer='1'] a.w-full * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+}
+html[data-catalog-theme] [data-apli-cart-drawer='1'] button.w-full img,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] a.w-full img,
+[data-apli-cart-drawer='1'] button.w-full img,
+[data-apli-cart-drawer='1'] a.w-full img {
+  -webkit-text-fill-color: initial !important;
+  filter: none !important;
+}
+html[data-catalog-theme] [data-apli-cart-drawer='1'] button.w-full svg,
+html[data-catalog-theme] [data-apli-cart-drawer='1'] a.w-full svg,
+[data-apli-cart-drawer='1'] button.w-full svg,
+[data-apli-cart-drawer='1'] a.w-full svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}

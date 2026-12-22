@@ -335,7 +335,7 @@ export class UserModel {
       values.push(slotId);
 
       if (filters.companyId) {
-        conditions.push(`(company_id = $${paramIndex++} OR company_id IS NULL)`);
+        conditions.push(`company_id = $${paramIndex++}`);
         values.push(filters.companyId);
       }
 

@@ -243,7 +243,7 @@ class UserModel {
       conditions.push(`slot_id = $${paramIndex++}`);
       values.push(slotId);
       if (filters.companyId) {
-        conditions.push(`(company_id = $${paramIndex++} OR company_id IS NULL)`);
+        conditions.push(`company_id = $${paramIndex++}`);
         values.push(filters.companyId);
       }
       const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";

@@ -5,9 +5,21 @@ import { Request, Response } from 'express';
 import { query } from '../config/database.js';
 import { logger } from '../utils/logger.js';
 import { parseSupportedChannel } from '../utils/channels.js';
+import { isChannelConnected } from '../utils/channelConnection.js';
 
 const statsCache = new Map<string, { data: any; expiresAt: number }>();
 const STATS_CACHE_TTL_MS = 60_000;
+
+/** Invalida el caché de estadísticas para un tenant/slot/canal. */
+export function invalidateStatsCache(companyId: string, slotId: string, channel?: string): void {
+  if (channel) {
+    statsCache.delete(`${companyId}:${slotId}:${channel}`);
+  } else {
+    for (const k of statsCache.keys()) {
+      if (k.startsWith(`${companyId}:${slotId}:`)) statsCache.delete(k);
+    }
+  }
+}
 
 /**
  * Obtiene estadísticas del CRM para UNA red (channel) del slot/empresa actuales.
@@ -29,6 +41,25 @@ export const getStats = async (req: Request, res: Response): Promise<void> => {
 
     const cacheKey = `${companyId}:${slotId}:${channel}`;
     const now = Date.now();
+
+    const connected = await isChannelConnected(channel, companyId, slotId);
+    if (!connected) {
+      statsCache.delete(cacheKey);
+      res.json({
+        channel,
+        connected: false,
+        totalUsers: 0,
+        activeChats: 0,
+        botResolutionRate: 0,
+        newLeadsToday: 0,
+        totalDebtors: 0,
+        totalAlerts: 0,
+        interactivityData: [],
+        leadData: [],
+      });
+      return;
+    }
+
     const cached = statsCache.get(cacheKey);
     if (cached && cached.expiresAt > now) {
       res.set('X-Cache', 'HIT');
@@ -164,6 +195,7 @@ export const getStats = async (req: Request, res: Response): Promise<void> => {
 
     const responseData = {
       channel,
+      connected: true,
       totalUsers,
       activeChats,
       botResolutionRate,

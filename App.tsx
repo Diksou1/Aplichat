@@ -40,6 +40,28 @@ import { API_BASE_URL } from './constants/api';
 const BOT_PROFILE_PLACEHOLDER_AVATAR =
   'https://ui-avatars.com/api/?name=%E2%80%94&background=1f2937&color=6b7280&size=128';
 
+const EMPTY_CHANNEL_STATS: CRMStats = {
+  totalUsers: 0,
+  activeChats: 0,
+  botResolutionRate: 0,
+  newLeadsToday: 0,
+  totalDebtors: 0,
+  totalAlerts: 0,
+  interactivityData: [],
+  leadData: [],
+};
+
+const CHANNEL_DISPLAY_NAMES: Record<string, string> = {
+  whatsapp: 'WhatsApp',
+  instagram: 'Instagram',
+  messenger: 'Messenger',
+  telegram: 'Telegram',
+  tiktok: 'TikTok',
+  sms: 'SMS',
+  email: 'Gmail',
+  leeme: 'Lee.me',
+};
+
 type IntegrationChannelKey =
   | 'whatsapp'
   | 'messenger'
@@ -246,6 +268,9 @@ const App: React.FC = () => {
   }, []);
   const [allUsers, setAllUsers] = useState<Record<string, BotUser[]>>({});
   const [allStats, setAllStats] = useState<Record<string, CRMStats>>({});
+  const [channelConnectionMap, setChannelConnectionMap] = useState<
+    Partial<Record<IntegrationChannelKey, boolean>>
+  >({});
   const [primaryLoaded, setPrimaryLoaded] = useState(false);
   const [showSplash, setShowSplash] = useState(() => {
     // Si ya tenemos sesión guardada, mostramos splash mientras cargan los datos
@@ -383,6 +408,8 @@ const App: React.FC = () => {
     setLoadedChannels(new Set());
     setAllUsers({});
     setAllStats({});
+    setChannelConnectionMap({});
+    setBotProfile(null);
     setShowSplash(false);
     setShowSettingsModal(false);
   };
@@ -581,9 +608,18 @@ const App: React.FC = () => {
     | 'telegram'
     | 'email';
 
+  const activeChannelConnected: boolean | null =
+    Object.prototype.hasOwnProperty.call(channelConnectionMap, activeIntegrationKey)
+      ? Boolean(channelConnectionMap[activeIntegrationKey])
+      : null;
+  const isActiveChannelConnected = activeChannelConnected === true;
+
   const sidebarAvatarSrc = React.useMemo(
-    () => sidebarAvatarUrlForChannel(profileChannel, botProfile),
-    [profileChannel, botProfile]
+    () =>
+      isActiveChannelConnected
+        ? sidebarAvatarUrlForChannel(profileChannel, botProfile)
+        : BOT_PROFILE_PLACEHOLDER_AVATAR,
+    [isActiveChannelConnected, profileChannel, botProfile]
   );
 
   useEffect(() => {
@@ -688,27 +724,19 @@ const App: React.FC = () => {
     }
   }, []);
 
-  // El backend ya devuelve conversaciones filtradas por `channel`.
-  // Si un usuario no trae `channel`, no lo mostramos para evitar mezclas.
-  const users = allUsers[activeIntegrationKey] || [];
-  const stats = allStats[activeIntegrationKey] || {
-    totalUsers: 0,
-    activeChats: 0,
-    botResolutionRate: 0,
-    newLeadsToday: 0,
-    totalDebtors: 0,
-    totalAlerts: 0,
-    interactivityData: [],
-    leadData: [],
-  };
+  // El backend ya devuelve conversaciones filtradas por `channel` y bloquea si no hay cuenta conectada.
+  // Además, mientras la conexión de la red no esté confirmada (`true`), no mostramos nada.
+  const users = isActiveChannelConnected ? allUsers[activeIntegrationKey] || [] : [];
+  const stats = isActiveChannelConnected ? allStats[activeIntegrationKey] || EMPTY_CHANNEL_STATS : EMPTY_CHANNEL_STATS;
   const scopedUsers = users;
   const scopedStats = stats;
 
   /** Perfil alineado a la integración elegida (URL/Ajustes), no al chat si difieren. */
   const fetchBotProfile = React.useCallback(async (isManualRefresh = false, overrideKey?: IntegrationChannelKey) => {
     if (!auth?.token) return;
+    const targetKey = overrideKey || botProfileIntegrationKey;
     try {
-      const channel = appIntegrationKeyToProfileChannel(overrideKey || botProfileIntegrationKey);
+      const channel = appIntegrationKeyToProfileChannel(targetKey);
       if (!isManualRefresh) setBotProfile(null);
 
       // Solo agregar cache-buster en refresh manual para no bloquear HTTP cache
@@ -734,6 +762,13 @@ const App: React.FC = () => {
           setBotProfile(null);
           return;
         }
+        if (typeof data.connected === 'boolean') {
+          setChannelConnectionMap((prev) => ({ ...prev, [targetKey]: data.connected }));
+          if (!data.connected) {
+            setAllUsers((prev) => ({ ...prev, [targetKey]: [] }));
+            setAllStats((prev) => ({ ...prev, [targetKey]: EMPTY_CHANNEL_STATS }));
+          }
+        }
         const avatarUrl = data.avatar ? (isManualRefresh ? `${data.avatar}?refresh=true&t=${Date.now()}` : data.avatar) : null;
         setBotProfile({
           name: data.name,
@@ -745,9 +780,15 @@ const App: React.FC = () => {
           vertical: data.vertical,
           description: data.description,
           channel: apiChannel,
+          connected: typeof data.connected === 'boolean' ? data.connected : undefined,
         });
       } else {
         setBotProfile(null);
+        if (res.status === 404) {
+          setChannelConnectionMap((prev) => ({ ...prev, [targetKey]: false }));
+          setAllUsers((prev) => ({ ...prev, [targetKey]: [] }));
+          setAllStats((prev) => ({ ...prev, [targetKey]: EMPTY_CHANNEL_STATS }));
+        }
       }
     } catch (err) {
       console.error('Error fetching bot profile:', err);
@@ -784,6 +825,20 @@ const App: React.FC = () => {
 
       if (usersRes.ok) {
         const data = await usersRes.json();
+        if (data.connected === false) {
+          setChannelConnectionMap((prev) => ({ ...prev, [channel]: false }));
+          setAllUsers((prev) => ({ ...prev, [channel]: [] }));
+          setAllStats((prev) => ({ ...prev, [channel]: EMPTY_CHANNEL_STATS }));
+          setLoadedChannels((prev) => new Set(prev).add(channel));
+          if (channel === activeIntegrationKeyRef.current) {
+            setPrimaryLoaded(true);
+            if (!initialDataLoadedRef.current) initialDataLoadedRef.current = true;
+          }
+          return;
+        }
+        if (data.connected === true) {
+          setChannelConnectionMap((prev) => ({ ...prev, [channel]: true }));
+        }
         const incomingUsers = (data.conversations || [])
           .map((u: any) => ({
             ...u,
@@ -871,7 +926,10 @@ const App: React.FC = () => {
 
       if (statsRes.ok) {
         const data = await statsRes.json();
-        setAllStats(prev => ({ ...prev, [channel]: data }));
+        setAllStats(prev => ({
+          ...prev,
+          [channel]: data.connected === false ? EMPTY_CHANNEL_STATS : data,
+        }));
       }
 
       setLoadedChannels(prev => new Set(prev).add(channel));
@@ -1014,13 +1072,14 @@ const App: React.FC = () => {
   }, [activeIntegrationKey, auth?.token, fetchData, fetchBotProfile]);
 
   React.useEffect(() => {
-    const onProfileRefreshRequest = () => void fetchBotProfile();
+    const onProfileRefreshRequest = () => void fetchBotProfile(true);
     window.addEventListener('bot_profile_refresh_request', onProfileRefreshRequest);
     return () => window.removeEventListener('bot_profile_refresh_request', onProfileRefreshRequest);
   }, [fetchBotProfile]);
 
   const handleUpdateUser = async (updatedUser: BotUser) => {
     const channel = (updatedUser.channel as IntegrationChannelKey) || activeIntegrationKey;
+    if (channelConnectionMap[channel] !== true) return;
     
     setAllUsers(prev => {
       const currentChannelUsers = prev[channel] || [];
@@ -1118,6 +1177,58 @@ const App: React.FC = () => {
         return '#00A884';
     }
   })();
+
+  // Al volver desde Ajustes hacia una vista de datos, re-verificar conexión del canal activo
+  const prevTabRef = useRef(activeTab);
+  useEffect(() => {
+    if (prevTabRef.current === 'settings' && activeTab !== 'settings' && auth?.token) {
+      const profileKey = resolveIntegrationKeyForBotProfile(activeIntegrationKey);
+      void fetchBotProfile(true, profileKey);
+      void fetchData(activeIntegrationKey);
+    }
+    prevTabRef.current = activeTab;
+  }, [activeTab, activeIntegrationKey, auth?.token, fetchBotProfile, fetchData]);
+
+  const openIntegrationsForActiveChannel = useCallback(() => {
+    window.dispatchEvent(
+      new CustomEvent('open_integrations_settings', {
+        detail: { selectedKey: activeIntegrationKey },
+      })
+    );
+  }, [activeIntegrationKey]);
+
+  const activeChannelName = CHANNEL_DISPLAY_NAMES[activeIntegrationKey] || activeIntegrationKey;
+
+  const renderDisconnectedChannelGate = () => (
+    <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-[#f0f2f5] text-[#111b21] border-b-[6px] border-[#25d366]">
+      <img
+        src="/apli_chat.png?v=1789604000001"
+        alt="Apli Chat Logo"
+        className="w-36 h-36 object-contain mb-6 drop-shadow-sm"
+      />
+      <h2
+        className="text-[28px] font-bold tracking-tight mb-2"
+        style={{ color: activeIntegrationKey === 'whatsapp' ? '#111b21' : activeIntegrationColor }}
+      >
+        {activeChannelName}
+      </h2>
+      <p className="text-[#54656f] text-sm max-w-sm leading-relaxed mb-6">
+        {activeChannelConnected === null
+          ? `Verificando conexión de ${activeChannelName}...`
+          : `Sin cuenta conectada. Inicia sesión en ${activeChannelName} para ver usuarios, chats y métricas.`}
+      </p>
+      {activeChannelConnected === false && (
+        <button
+          type="button"
+          onClick={openIntegrationsForActiveChannel}
+          className="px-7 py-3 rounded-full font-bold text-sm text-white uppercase tracking-wide shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-transform"
+          style={{ backgroundColor: activeIntegrationColor }}
+        >
+          Conectar {activeChannelName}
+        </button>
+      )}
+    </div>
+  );
 
   const SidebarItem = ({
     icon: Icon,
@@ -1298,11 +1409,15 @@ const App: React.FC = () => {
                    />
                 </div>
                 {/* Status Dot */}
-                <div className="absolute bottom-0 right-0 w-3 h-3 bg-[#00ff00] border-[2px] border-[#1a1a1a] rounded-full"></div>
+                <div
+                  className={`absolute bottom-0 right-0 w-3 h-3 border-[2px] border-[#1a1a1a] rounded-full ${
+                    isActiveChannelConnected ? 'bg-[#00ff00]' : 'bg-neutral-500'
+                  }`}
+                ></div>
              </div>
              <div className="flex flex-col items-center w-full px-1 overflow-hidden pointer-events-none">
                 <span className="text-[10px] font-bold text-white/60 truncate w-full text-center leading-tight uppercase tracking-tight">
-                   {botProfile?.name || 'Perfil'}
+                   {isActiveChannelConnected ? (botProfile?.name || 'Perfil') : 'Sin conectar'}
                 </span>
              </div>
           </div>
@@ -1321,34 +1436,27 @@ const App: React.FC = () => {
             activeIntegrationKey={activeIntegrationKey}
             onIntegrationChange={setActiveIntegrationKey}
             activeSlotId={activeSlotId}
+            isChannelConnected={activeChannelConnected}
           />
         )}
-        {activeTab === 'crm' && <KanbanCRM key={activeIntegrationKey} users={scopedUsers} onUpdateUser={handleUpdateUser} onSetActiveTab={setActiveTab} />}
-        {activeTab === 'stats' && (
-          <div className="flex-1 p-4 md:p-10 overflow-y-auto bg-[#131313] custom-scrollbar">
-            <Dashboard
-              key={activeIntegrationKey}
-              stats={scopedStats}
-              channelLabel={
-                activeIntegrationKey === 'tiktok'
-                  ? 'TikTok'
-                  : activeIntegrationKey === 'email'
-                    ? 'Gmail'
-                    : activeIntegrationKey === 'whatsapp'
-                      ? 'WhatsApp'
-                      : activeIntegrationKey === 'instagram'
-                        ? 'Instagram'
-                        : activeIntegrationKey === 'messenger'
-                          ? 'Messenger'
-                          : activeIntegrationKey === 'telegram'
-                            ? 'Telegram'
-                            : activeIntegrationKey === 'sms'
-                              ? 'SMS'
-                              : activeIntegrationKey
-              }
-            />
-          </div>
-        )}
+        {activeTab === 'crm' &&
+          (isActiveChannelConnected ? (
+            <KanbanCRM key={activeIntegrationKey} users={scopedUsers} onUpdateUser={handleUpdateUser} onSetActiveTab={setActiveTab} />
+          ) : (
+            renderDisconnectedChannelGate()
+          ))}
+        {activeTab === 'stats' &&
+          (isActiveChannelConnected ? (
+            <div className="flex-1 p-4 md:p-10 overflow-y-auto bg-[#131313] custom-scrollbar">
+              <Dashboard
+                key={activeIntegrationKey}
+                stats={scopedStats}
+                channelLabel={activeChannelName}
+              />
+            </div>
+          ) : (
+            renderDisconnectedChannelGate()
+          ))}
         {activeTab === 'catalog' && (
           <div className="flex-1 overflow-hidden">
             <Catalog
@@ -1404,30 +1512,33 @@ const App: React.FC = () => {
             />
           </div>
         )}
-        {activeTab === 'campaign' && (
-          <div className={`flex-1 overflow-hidden ${activeIntegrationKey === 'email' ? 'bg-[#f3f3f3]' : 'bg-black'}`}>
-            {activeIntegrationKey === 'email' ? (
-              <GmailRemindersPanel
-                users={scopedUsers}
-                token={auth?.token || ''}
-                slotId={activeSlotId}
-              />
-            ) : (
-              <CampaignCreator
-                users={scopedUsers}
-                activeChannel={activeIntegrationKey}
-                onAddBroadcast={(broadcast) => {
-                  const ch = (broadcast.channel as IntegrationChannelKey) || activeIntegrationKey;
-                  setAllUsers(prev => ({
-                    ...prev,
-                    [ch]: [broadcast, ...(prev[ch] || [])]
-                  }));
-                  navigateTab('chats');
-                }}
-              />
-            )}
-          </div>
-        )}
+        {activeTab === 'campaign' &&
+          (isActiveChannelConnected ? (
+            <div className={`flex-1 overflow-hidden ${activeIntegrationKey === 'email' ? 'bg-[#f3f3f3]' : 'bg-black'}`}>
+              {activeIntegrationKey === 'email' ? (
+                <GmailRemindersPanel
+                  users={scopedUsers}
+                  token={auth?.token || ''}
+                  slotId={activeSlotId}
+                />
+              ) : (
+                <CampaignCreator
+                  users={scopedUsers}
+                  activeChannel={activeIntegrationKey}
+                  onAddBroadcast={(broadcast) => {
+                    const ch = (broadcast.channel as IntegrationChannelKey) || activeIntegrationKey;
+                    setAllUsers(prev => ({
+                      ...prev,
+                      [ch]: [broadcast, ...(prev[ch] || [])]
+                    }));
+                    navigateTab('chats');
+                  }}
+                />
+              )}
+            </div>
+          ) : (
+            renderDisconnectedChannelGate()
+          ))}
       </main>
 
       {/* WhatsApp Profile Modal Overlay */}

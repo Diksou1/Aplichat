@@ -3,6 +3,7 @@ import { SettingsModel } from '../models/Settings.js';
 import { logger } from '../utils/logger.js';
 import { loadMetaCredentialsFromDb, getMetaAppId, getMetaAppSecret, saveMetaCredentialsToDb, } from '../config/metaCredentials.js';
 import { invalidateBotProfileCache } from './botController.js';
+import { invalidateIntegStatusCache } from './integrationsController.js';
 import { ensureMetaMessagingWebhooks, ensureInstagramPageSubscribed, syncInstagramInbox, getMetaPageAccessToken, fetchInstagramContactProfile, validateInstagramAccessToken, invalidateInstagramMetaCaches, ensureInstagramTokenValid, refreshInstagramTokenIfDue, parseMetaTokenExpiryFromError, reconcileInstagramExpiryMetadata, } from '../services/instagramMessagingService.js';
 import { UserModel } from '../models/User.js';
 import { query } from '../config/database.js';
@@ -168,6 +169,7 @@ export const saveManualConnection = async (req, res) => {
             await SettingsModel.set(SETTINGS.igBusinessId, instagramBusinessAccountId, 'Instagram business account id', companyId, slotId);
         await SettingsModel.set(SETTINGS.updatedAt, new Date().toISOString(), 'Instagram connection updated', companyId, slotId);
         invalidateBotProfileCache('instagram', slotId, companyId);
+        invalidateIntegStatusCache(companyId, slotId);
         res.json({ success: true });
     }
     catch (e) {
@@ -188,6 +190,7 @@ export const disconnect = async (req, res) => {
         await SettingsModel.set(SETTINGS.updatedAt, '', undefined, companyId, slotId);
         // Conservar instagram_page_avatar y @username para mostrar foto tras desconectar
         invalidateBotProfileCache('instagram', slotId, companyId);
+        invalidateIntegStatusCache(companyId, slotId);
         invalidateInstagramMetaCaches(companyId, slotId);
         logger.info('Instagram desconectado correctamente');
         res.json({ success: true, connected: false });
@@ -306,6 +309,7 @@ async function persistInstagramAccessToken(accessToken, companyId, slotId, expir
     }
     await SettingsModel.set(SETTINGS.updatedAt, new Date().toISOString(), 'Instagram connection updated', companyId, slotId);
     invalidateBotProfileCache('instagram', slotId, companyId);
+    invalidateIntegStatusCache(companyId, slotId);
     invalidateInstagramMetaCaches(companyId, slotId);
     void ensureMetaMessagingWebhooks();
     void ensureInstagramPageSubscribed(companyId, slotId);

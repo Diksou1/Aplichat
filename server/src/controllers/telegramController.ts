@@ -6,6 +6,7 @@ import { logger } from '../utils/logger.js';
 import { query } from '../config/database.js';
 import { invalidateBotProfileCache } from './botController.js';
 import { invalidateConversationsCache } from './conversationsController.js';
+import { invalidateIntegStatusCache } from './integrationsController.js';
 
 type TgGetMe = { ok: boolean; result?: { id: number; is_bot: boolean; first_name?: string; username?: string }; description?: string };
 type TgSetWebhook = { ok: boolean; description?: string; result?: boolean };
@@ -131,6 +132,7 @@ export const connectTelegram = async (req: Request, res: Response): Promise<void
       SettingsModel.set('telegram_bot_id', String(me.result.id), undefined, companyId, slotId),
     ]);
     invalidateBotProfileCache('telegram', slotId, companyId);
+    invalidateIntegStatusCache(companyId, slotId);
     res.json({ ok: true, data: { connected: true, botUsername: me.result.username || null, webhookUrl: finalWebhook } });
   } catch (e: any) {
     logger.error('Error connect Telegram', e.message);
@@ -153,6 +155,7 @@ export const disconnectTelegram = async (req: Request, res: Response): Promise<v
       SettingsModel.set('telegram_bot_id', '', undefined, companyId, slotId),
     ]);
     invalidateBotProfileCache('telegram', slotId, companyId);
+    invalidateIntegStatusCache(companyId, slotId);
     res.json({ ok: true });
   } catch (e: any) {
     logger.error('Error disconnect Telegram', e.message);

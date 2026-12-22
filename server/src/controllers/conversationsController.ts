@@ -7,6 +7,7 @@ import { getGmailMessageMetadata, syncGmailInbox } from '../services/gmailServic
 import { query } from '../config/database.js';
 import { parseSupportedChannel } from '../utils/channels.js';
 import { LabelModel } from '../models/Label.js';
+import { isChannelConnected } from '../utils/channelConnection.js';
 
 // Cache para /conversations — evita N+1 queries por usuario en cada tick de polling
 const convsCache = new Map<string, { data: any; expiresAt: number }>();
@@ -103,6 +104,15 @@ export const getConversations = async (req: Request, res: Response): Promise<voi
     const hasFilter = Boolean(status || kanban_status || search);
     const cacheKey = `${companyId}:${slotId}:${resolvedChannel}`;
     const now = Date.now();
+
+    // Obligar a que no se devuelvan usuarios ni chats si la cuenta no está conectada en esta red.
+    const connected = await isChannelConnected(resolvedChannel, companyId, slotId);
+    if (!connected) {
+      convsCache.delete(cacheKey);
+      res.set('X-Cache', 'BYPASS-DISCONNECTED');
+      res.json({ conversations: [], connected: false });
+      return;
+    }
 
     // Instagram: sync solo vía job en background o POST /instagram/sync-inbox (evita rate limit Meta).
     if (resolvedChannel === 'instagram' && companyId && companyId !== 'default') {
@@ -219,7 +229,7 @@ export const getConversations = async (req: Request, res: Response): Promise<voi
       })
     );
 
-    const responseData = { conversations };
+    const responseData = { conversations, connected: true };
 
     // Guardar en caché solo si no hay filtros de búsqueda
     if (!hasFilter) {
@@ -248,6 +258,13 @@ export const getConversationMessages = async (req: Request, res: Response): Prom
       return;
     }
 
+    const companyId = (req as any).user?.company_id || 'default';
+    const connected = await isChannelConnected(channel, companyId, slotId);
+    if (!connected) {
+      res.json({ messages: [], connected: false });
+      return;
+    }
+
     const isUUID = (str: string) => {
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
       return uuidRegex.test(str);
@@ -257,15 +274,13 @@ export const getConversationMessages = async (req: Request, res: Response): Prom
     if (isUUID(userId)) {
       user = await UserModel.findById(userId);
     } else {
-      user = await UserModel.findByPhone(userId, channel, slotId);
+      user = await UserModel.findByPhone(userId, channel, slotId, companyId);
     }
 
-    if (!user) {
+    if (!user || String(user.company_id || '') !== String(companyId)) {
       res.status(404).json({ error: 'Usuario no encontrado' });
       return;
     }
-
-    const companyId = (req as any).user?.company_id || 'default';
 
     const cacheKey = `${user.id}:${slotId}:${channel}`;
     const now = Date.now();
@@ -344,8 +359,11 @@ export const clearConversationMessages = async (req: Request, res: Response): Pr
       return uuidRegex.test(str);
     };
 
-    let user = isUUID(userId) ? await UserModel.findById(userId) : await UserModel.findByPhone(userId, channel);
-    if (!user) {
+    const companyId = (req as any).user?.company_id || 'default';
+    let user = isUUID(userId)
+      ? await UserModel.findById(userId)
+      : await UserModel.findByPhone(userId, channel, slotId, companyId);
+    if (!user || String(user.company_id || '') !== String(companyId)) {
       res.status(404).json({ error: 'Usuario no encontrado' });
       return;
     }

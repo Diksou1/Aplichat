@@ -12,6 +12,7 @@ import {
   saveMetaCredentialsToDb,
 } from '../config/metaCredentials.js';
 import { invalidateBotProfileCache } from './botController.js';
+import { invalidateIntegStatusCache } from './integrationsController.js';
 import {
   ensureMetaMessagingWebhooks,
   ensureInstagramPageSubscribed,
@@ -233,6 +234,7 @@ export const saveManualConnection = async (req: Request, res: Response): Promise
     if (instagramBusinessAccountId) await SettingsModel.set(SETTINGS.igBusinessId, instagramBusinessAccountId, 'Instagram business account id', companyId, slotId);
     await SettingsModel.set(SETTINGS.updatedAt, new Date().toISOString(), 'Instagram connection updated', companyId, slotId);
     invalidateBotProfileCache('instagram', slotId, companyId);
+    invalidateIntegStatusCache(companyId, slotId);
 
     res.json({ success: true });
   } catch (e: any) {
@@ -256,6 +258,7 @@ export const disconnect = async (req: Request, res: Response): Promise<void> => 
     // Conservar instagram_page_avatar y @username para mostrar foto tras desconectar
     
     invalidateBotProfileCache('instagram', slotId, companyId);
+    invalidateIntegStatusCache(companyId, slotId);
     invalidateInstagramMetaCaches(companyId, slotId);
     logger.info('Instagram desconectado correctamente');
     res.json({ success: true, connected: false });
@@ -430,6 +433,7 @@ async function persistInstagramAccessToken(
 
   await SettingsModel.set(SETTINGS.updatedAt, new Date().toISOString(), 'Instagram connection updated', companyId, slotId);
   invalidateBotProfileCache('instagram', slotId, companyId);
+  invalidateIntegStatusCache(companyId, slotId);
   invalidateInstagramMetaCaches(companyId, slotId);
 
   void ensureMetaMessagingWebhooks();

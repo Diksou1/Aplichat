@@ -141,7 +141,7 @@ async function enrichInstagramContactsNeedingProfile(
   const result = await query(
     `SELECT id, phone, name, avatar_url FROM users
      WHERE channel = 'instagram' AND slot_id = $1
-       AND (company_id = $2 OR company_id IS NULL)
+       AND company_id = $2
        AND (
          avatar_url IS NULL OR avatar_url = ''
          OR name IS NULL OR name = '' OR name = phone OR name ~ '^[0-9]{8,}$'

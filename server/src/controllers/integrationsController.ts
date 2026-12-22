@@ -7,6 +7,7 @@ import { logger } from '../utils/logger.js';
 import { validateWhatsAppRuntimeConfig } from '../services/whatsappConfigService.js';
 import { invalidateBotProfileCache } from './botController.js';
 import { invalidateConversationsCache } from './conversationsController.js';
+import { invalidateStatsCache } from './statsController.js';
 import { twilioService } from '../services/twilioService.js';
 import { query } from '../config/database.js';
 import { validateInstagramAccessToken, parseMetaTokenExpiryFromError } from '../services/instagramMessagingService.js';
@@ -19,6 +20,8 @@ const INTEG_STATUS_TTL_MS = 5 * 60 * 1000; // 5 minutos
 /** Invalida el cache de status para una empresa/slot (llamar al conectar/desconectar). */
 export function invalidateIntegStatusCache(companyId: string, slotId: string = 'slot-1'): void {
   integStatusCache.delete(`${companyId}:${slotId}`);
+  invalidateConversationsCache(companyId, slotId);
+  invalidateStatsCache(companyId, slotId);
 }
 
 const WA_GRAPH = 'https://graph.facebook.com/v21.0';
@@ -140,7 +143,11 @@ export const getIntegrationsStatus = async (req: Request, res: Response): Promis
 
     const channels = await ChannelModel.findAll(companyId, slotId);
     const whatsappChannel = channels.find(c => c.type === 'whatsapp');
-    const whatsappConnected = whatsappChannel?.status === 'active' && !!whatsappChannel.external_id && !!whatsappChannel.access_token;
+    const whatsappConnected =
+      whatsappChannel?.status === 'active' &&
+      !!whatsappChannel.external_id &&
+      whatsappChannel.external_id !== 'pending_id' &&
+      !!whatsappChannel.access_token;
 
     const responseData = {
       channels: {

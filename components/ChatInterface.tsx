@@ -132,6 +132,8 @@ interface ChatInterfaceProps {
   activeIntegrationKey?: string;
   onIntegrationChange?: (key: string) => void;
   activeSlotId?: string;
+  /** true = cuenta conectada, false = sin cuenta conectada, null = verificando. */
+  isChannelConnected?: boolean | null;
 }
 
 function getCrmAuthHeaders(slotId?: string): HeadersInit {
@@ -822,6 +824,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
   activeIntegrationKey,
   onIntegrationChange,
   activeSlotId,
+  isChannelConnected,
 }) => {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [paymentMethodReady, setPaymentMethodReady] = useState<boolean | null>(null);
@@ -906,6 +909,11 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
     vertical?: string,
     description?: string
   } | null>(null);
+  const [localChannelConnected, setLocalChannelConnected] = useState<boolean | null>(null);
+
+  const effectiveChannelConnected: boolean | null =
+    isChannelConnected !== undefined ? isChannelConnected : localChannelConnected;
+  const isConnected = effectiveChannelConnected === true;
 
   // Estados para menús y controles de UI que faltaban o estaban corruptos
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -1148,14 +1156,21 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
   // Cargar perfil del bot según la red activa (Instagram ≠ Messenger ≠ WhatsApp)
   useEffect(() => {
+    let cancelled = false;
+    setLocalChannelConnected(null);
+    setBotProfile(null);
     const fetchBotProfile = async () => {
       try {
         const res = await fetch(`${API_BASE_URL}/bot/profile?channel=${encodeURIComponent(channelKey)}`, {
           headers: getCrmAuthHeaders(activeSlotId),
         });
+        if (cancelled) return;
         if (res.ok) {
           const data = await res.json();
           if (String(data.channel || channelKey) !== channelKey) return;
+          if (typeof data.connected === 'boolean') {
+            setLocalChannelConnected(data.connected);
+          }
           setBotProfile({
             name: data.name,
             avatar: data.avatar,
@@ -1166,13 +1181,37 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
             vertical: data.vertical,
             description: data.description,
           });
+        } else if (res.status === 404) {
+          setLocalChannelConnected(false);
         }
       } catch (err) {
         console.error('Error fetching bot profile:', err);
       }
     };
     fetchBotProfile();
+    return () => {
+      cancelled = true;
+    };
   }, [channelKey, activeSlotId]);
+
+  // Si la cuenta no está conectada, cerrar cualquier chat o panel abierto inmediatamente.
+  useEffect(() => {
+    if (isConnected) return;
+    setSelectedUserId(null);
+    setShowNewChat(false);
+    setShowHeaderMenu(false);
+    setShowDetails(false);
+    setShowBusinessPanel(false);
+    setShowProfileSettings(false);
+    setShowOrdersPanel(false);
+    setShowEventsPanel(false);
+    setShowQuickRepliesPanel(false);
+    setShowGmailTemplatesPanel(false);
+    setShowGmailComposePanel(false);
+    setShowPopupCreator(false);
+    setShowCalendarScheduler(false);
+    setSearchQuery('');
+  }, [isConnected]);
 
   // Estado del flujo del bot por red (Pausar Flujo = todos los chats de esta red)
   useEffect(() => {
@@ -1198,7 +1237,10 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
   const userMessagesRef = useRef<Map<string, ChatMessage[]>>(new Map());
   const [activeMessages, setActiveMessages] = useState<ChatMessage[]>([]);
-  const selectedUser = users.find(u => String(u.id) === String(selectedUserId));
+  const visibleUsers = isConnected ? users : [];
+  const selectedUser = isConnected
+    ? visibleUsers.find(u => String(u.id) === String(selectedUserId))
+    : undefined;
 
   // Referencias estables para callbacks y procesamiento asíncrono
   const usersRef = useRef(users);
@@ -1308,13 +1350,13 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
     }
   };
 
-  const filteredUsersForNewChat = users.filter(user => {
+  const filteredUsersForNewChat = visibleUsers.filter(user => {
     const matchesSearch = user.name.toLowerCase().includes(newChatSearchQuery.toLowerCase()) || 
                           user.phone.includes(newChatSearchQuery);
     return matchesSearch && !user.isBroadcast;
   }).sort((a, b) => a.name.localeCompare(b.name));
 
-  const filteredUsers = users.filter(user => {
+  const filteredUsers = visibleUsers.filter(user => {
     const q = (searchQuery || '').toLowerCase();
     const matchesSearch =
       !q ||
@@ -2202,6 +2244,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
             </button>
             <span className="text-[12px] text-[#8696a0] font-medium shrink-0 ml-0.5">Api</span>
           </div>
+          {isConnected && (
           <div className="flex gap-4 text-[#111b21] relative">
             <Plus 
               className="w-5 h-5 cursor-pointer hover:text-[#25d366] transition-colors" 
@@ -2408,8 +2451,11 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
               )}
             </div>
           </div>
+          )}
         </div>
 
+        {isConnected ? (
+        <>
         <div className="p-2 space-y-2">
           <div
             className="bg-[#ffffff] rounded-xl flex items-center px-4 py-2.5 focus-within:bg-[#f5f6f6] transition-colors border border-transparent focus-within:border-[#25d366]/30 relative"
@@ -2622,6 +2668,39 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
             );
           })}
         </div>
+        </>
+        ) : (
+        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center md:justify-start">
+          <div className="md:hidden flex flex-col items-center">
+            <img
+              src="/apli_chat.png?v=1789604000001"
+              alt="Apli Chat Logo"
+              className="w-28 h-28 object-contain mb-5 drop-shadow-sm"
+            />
+            <p className="text-[#54656f] text-sm max-w-[260px] leading-relaxed mb-5">
+              {effectiveChannelConnected === null
+                ? `Verificando conexión de ${networkLabel}...`
+                : `Sin cuenta conectada. Inicia sesión en ${networkLabel} para ver usuarios y chats.`}
+            </p>
+            {effectiveChannelConnected === false && (
+              <button
+                type="button"
+                className="px-6 py-2.5 rounded-full font-bold text-xs text-white uppercase tracking-wide shadow-md hover:scale-[1.02] active:scale-[0.98] transition-transform"
+                style={{ backgroundColor: activeNetwork.brandColor }}
+                onClick={() => {
+                  window.dispatchEvent(
+                    new CustomEvent('open_integrations_settings', {
+                      detail: { selectedKey: channelKey },
+                    })
+                  );
+                }}
+              >
+                Conectar {networkLabel}
+              </button>
+            )}
+          </div>
+        </div>
+        )}
       </div>
 
       {/* COLUMNA 2: Ventana de Chat - Full width on mobile if selected */}
@@ -4271,28 +4350,34 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
                   <ChevronDown className="w-3.5 h-3.5" style={{ color: networkTitleColor }} />
                 </h2>
                 <h3 className="text-[#41525d] text-[20px] font-normal mb-4">
-                  {botProfile?.name || 'Iconos'}
+                  {isConnected ? (botProfile?.name || networkLabel) : networkLabel}
                 </h3>
                 <p className="text-[#54656f] text-sm max-w-sm leading-relaxed">
-                  {botProfile?.status ||
-                    'Interviene conversaciones, gestiona usuarios y automatiza con IA en tiempo real.'}
+                  {!isConnected
+                    ? effectiveChannelConnected === null
+                      ? `Verificando conexión de ${networkLabel}...`
+                      : `Sin cuenta conectada. Inicia sesión en ${networkLabel} para ver tus usuarios y chats.`
+                    : botProfile?.status ||
+                      'Interviene conversaciones, gestiona usuarios y automatiza con IA en tiempo real.'}
                 </p>
-                {channelKey === 'tiktok' && (
+                {effectiveChannelConnected === false && (
                   <button
                     type="button"
                     className="mt-8 px-8 py-3 rounded-full font-bold text-sm text-white uppercase tracking-wide shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-transform"
-                    style={{ backgroundColor: '#FE2C55' }}
+                    style={{ backgroundColor: activeNetwork.brandColor }}
                     onClick={() => {
                       try {
-                        window.localStorage.setItem('integrationSelectedKey', 'tiktok');
+                        window.localStorage.setItem('integrationSelectedKey', channelKey);
                         window.localStorage.setItem('settings_tab', 'integrations');
                       } catch { /* ignore */ }
-                      window.location.href =
-                        window.location.pathname +
-                        '?integrationSelectedKey=tiktok&settings_tab=integrations';
+                      window.dispatchEvent(
+                        new CustomEvent('open_integrations_settings', {
+                          detail: { selectedKey: channelKey },
+                        })
+                      );
                     }}
                   >
-                    Conectar TikTok
+                    Conectar {networkLabel}
                   </button>
                 )}
               </div>

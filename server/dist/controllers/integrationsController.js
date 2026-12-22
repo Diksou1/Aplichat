@@ -6,6 +6,7 @@ import { logger } from "../utils/logger.js";
 import { validateWhatsAppRuntimeConfig } from "../services/whatsappConfigService.js";
 import { invalidateBotProfileCache } from "./botController.js";
 import { invalidateConversationsCache } from "./conversationsController.js";
+import { invalidateStatsCache } from "./statsController.js";
 import { twilioService } from "../services/twilioService.js";
 import { query } from "../config/database.js";
 import { validateInstagramAccessToken, parseMetaTokenExpiryFromError } from "../services/instagramMessagingService.js";
@@ -14,6 +15,8 @@ const integStatusCache = /* @__PURE__ */ new Map();
 const INTEG_STATUS_TTL_MS = 5 * 60 * 1e3;
 function invalidateIntegStatusCache(companyId, slotId = "slot-1") {
   integStatusCache.delete(`${companyId}:${slotId}`);
+  invalidateConversationsCache(companyId, slotId);
+  invalidateStatsCache(companyId, slotId);
 }
 const WA_GRAPH = "https://graph.facebook.com/v21.0";
 async function resolveWhatsAppRegisterPin(companyId, slotId, requestedPin) {
@@ -109,7 +112,7 @@ const getIntegrationsStatus = async (req, res) => {
     const twilioConnected = Boolean(twilioSid?.trim() && twilioToken?.trim() && twilioPhone?.trim());
     const channels = await ChannelModel.findAll(companyId, slotId);
     const whatsappChannel = channels.find((c) => c.type === "whatsapp");
-    const whatsappConnected = whatsappChannel?.status === "active" && !!whatsappChannel.external_id && !!whatsappChannel.access_token;
+    const whatsappConnected = whatsappChannel?.status === "active" && !!whatsappChannel.external_id && whatsappChannel.external_id !== "pending_id" && !!whatsappChannel.access_token;
     const responseData = {
       channels: {
         instagram: {

@@ -525,9 +525,8 @@ router.get('/me', authMiddleware, async (req: any, res) => {
                    AND (m.timestamp AT TIME ZONE 'America/Lima') <  date_trunc('month', (now() AT TIME ZONE 'America/Lima')) + interval '1 month'
                )::int AS messages_sent_month
              FROM messages m
-             WHERE m.company_id = $1
-                OR (m.company_id IS NULL AND m.slot_id = $2)`,
-            [user.company_id, slotId]
+             WHERE m.company_id = $1`,
+            [user.company_id]
           );
           const storageBytes = Number(usageRes.rows[0]?.storage_bytes || 0);
           const messagesSent = Number(usageRes.rows[0]?.messages_sent_month || 0);

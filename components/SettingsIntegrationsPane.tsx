@@ -1244,21 +1244,41 @@ export function SettingsIntegrationsPane() {
                 <div className="w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center mb-4 shadow-lg shadow-green-500/20">
                   <Check className="w-8 h-8 text-green-500" />
                 </div>
-                <h4 className="text-white font-bold text-lg">WhatsApp Conectado</h4>
-                <p className="text-sm text-[#8696a0] mt-1 max-w-xs">
-                  Tu cuenta está vinculada correctamente y el bot está listo para responder.
+                <h4 className="text-white font-bold text-lg">WhatsApp conectado</h4>
+                <p className="text-sm text-[#8696a0] mt-1 max-w-sm">
+                  Tu cuenta está vinculada y lista. Solo se permite <span className="text-white font-semibold">1 cuenta incluida</span> por ahora.
                 </p>
-                
-                <div className="mt-6 w-full grid grid-cols-2 gap-4">
+
+                <div className="mt-6 w-full grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                    <div className="text-[10px] text-[#8696a0] uppercase font-bold tracking-wider">Modo</div>
-                    <div className="text-white text-sm font-semibold">1-Click (Meta)</div>
+                    <div className="text-[10px] text-[#8696a0] uppercase font-bold tracking-wider">Estado</div>
+                    <div className="text-green-400 text-sm font-semibold">Activo</div>
+                  </div>
+                  <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
+                    <div className="text-[10px] text-[#8696a0] uppercase font-bold tracking-wider">Plan</div>
+                    <div className="text-white text-sm font-semibold">1 cuenta incluida</div>
                   </div>
                   <div className="p-3 rounded-2xl bg-white/5 border border-white/10 text-left overflow-hidden">
                     <div className="text-[10px] text-[#8696a0] uppercase font-bold tracking-wider">Número ID</div>
                     <div className="text-white text-sm font-semibold truncate">{whatsappPhoneNumberId || 'Vinculado'}</div>
                   </div>
                 </div>
+
+                <div className="mt-4 w-full p-4 rounded-2xl bg-[#0f1418] border border-white/10 text-left">
+                  <p className="text-[11px] uppercase tracking-wider text-[#8696a0] font-bold">Añadir más cuentas</p>
+                  <p className="text-sm text-[#d1d7db] mt-1 leading-relaxed">
+                    Para agregar otra cuenta de WhatsApp se habilita por <span className="text-[#25D366] font-semibold">consumo</span> (costo real de Meta por uso).
+                    Consulta el detalle en <span className="text-white font-semibold">Estatus de ecosistema</span>.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => { try { window.dispatchEvent(new CustomEvent('open_ecosystem_status')); } catch {} }}
+                    className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-bold transition-colors"
+                  >
+                    Ver consumo / agregar por uso
+                  </button>
+                </div>
+              </div>
 
                 <div className="mt-8 flex flex-col sm:flex-row gap-3 w-full justify-center">
                   <button
@@ -1278,7 +1298,6 @@ export function SettingsIntegrationsPane() {
                     {savingWhatsapp ? 'Desconectando...' : 'Desvincular Cuenta de Meta'}
                   </button>
                 </div>
-              </div>
             </div>
           );
         }
@@ -1417,17 +1436,41 @@ export function SettingsIntegrationsPane() {
               Conectar {item?.name ?? selectedKey}
             </h2>
             <p className="text-[#8696a0] text-sm max-w-2xl leading-relaxed">
-              {showEasyMode && connectionMode === 'easy' 
+              {showEasyMode && connectionMode === 'easy'
                 ? 'Flujo simplificado para usuarios finales. Conecta tu canal en menos de 1 minuto.'
                 : 'Configuración avanzada para desarrolladores y control total de la integración.'}
             </p>
           </div>
-          <div className="w-20 h-20 rounded-3xl shrink-0 flex items-center justify-center border border-white/5 bg-white/5 shadow-2xl overflow-hidden">
-             <IntegrationChannelIcon
-               label={item?.name ?? 'Channel'}
-               file={item?.iconFile ?? 'instagram.png'}
-               fallbackEmoji="🔌"
-             />
+          <div className="flex items-center gap-3 shrink-0">
+            {selectedKey === 'whatsapp' && !isConnected && connectionMode === 'easy' && (
+              <div className="rounded-2xl border border-[#25D366]/25 bg-[#0f1a12] p-3 sm:p-4 min-w-[200px] max-w-[250px] shadow-lg">
+                <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#25D366]/80 mb-2">Inicio rápido</div>
+                <button
+                  type="button"
+                  onClick={handleFacebookLogin}
+                  className="w-full text-left px-3 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5c] text-black font-extrabold text-sm transition-all active:scale-[0.98] shadow-md shadow-[#25D366]/10"
+                >
+                  Click a mi cuenta
+                </button>
+                <button
+                  type="button"
+                  onClick={handleFacebookLogin}
+                  className="w-full mt-2 text-left px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-[12px] transition-colors"
+                >
+                  Entrar ahora / añadir más
+                </button>
+                <p className="mt-2 text-[10px] text-[#8696a0] leading-relaxed">
+                  1 cuenta incluida. Cuentas extra por consumo (Meta).
+                </p>
+              </div>
+            )}
+            <div className="w-20 h-20 rounded-3xl shrink-0 flex items-center justify-center border border-white/5 bg-white/5 shadow-2xl overflow-hidden">
+              <IntegrationChannelIcon
+                label={item?.name ?? 'Channel'}
+                file={item?.iconFile ?? 'instagram.png'}
+                fallbackEmoji="🔌"
+              />
+            </div>
           </div>
         </div>
 
@@ -1498,7 +1541,12 @@ export function SettingsIntegrationsPane() {
         }),
       });
       const parsed = await readJsonSafe(r);
-      if (!r.ok) throw new Error(parsed.data?.error || 'Error al procesar el registro automático.');
+      if (!r.ok) {
+        const err: any = new Error(parsed.data?.error || 'Error al procesar el registro automático.');
+        err.status = r.status;
+        err.code = parsed.data?.code;
+        throw err;
+      }
       waSignupPendingRef.current = { code: null, phoneNumberId: null, wabaId: null };
       await refreshIntegrationsAndProfile();
       setWhatsappActionFeedback({
@@ -1506,7 +1554,16 @@ export function SettingsIntegrationsPane() {
         message: '¡Conexión exitosa! WhatsApp quedó vinculado en tu CRM.',
       });
     } catch (e: any) {
-      window.alert(e.message);
+      if (e?.status === 402 || e?.code === 'EXTRA_ACCOUNT_REQUIRES_PAY_PER_USE') {
+        setWhatsappActionFeedback({
+          ok: false,
+          message:
+            'Solo se incluye 1 cuenta de WhatsApp. Para añadir otra por consumo real (Meta), actívalo en "Estatus de Ecosistema".',
+        });
+        window.dispatchEvent(new CustomEvent('open_ecosystem_status'));
+      } else {
+        window.alert(e.message);
+      }
     } finally {
       setSavingWhatsapp(false);
     }

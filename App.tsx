@@ -23,7 +23,7 @@ import PopupsPush from './components/PopupsPush';
 import { Login } from './components/Login';
 import { Pricing } from './components/Pricing';
 import CompanySetup from './components/CompanySetup';
-import { UsageStats } from './components/UsageStats';
+import { EcosystemStatus } from './components/EcosystemStatus';
 import { PlexusBackground } from './components/PlexusBackground';
 import PublicCatalogPage from './components/PublicCatalogPage';
 import PublicMesasLivePage from './components/PublicMesasLivePage';
@@ -394,6 +394,12 @@ const App: React.FC = () => {
   useEffect(() => {
     if (showUsageModal && auth?.token) void syncAuth();
   }, [showUsageModal, auth?.token, syncAuth]);
+
+  useEffect(() => {
+    const openEcosystem = () => setShowUsageModal(true);
+    window.addEventListener('open_ecosystem_status', openEcosystem);
+    return () => window.removeEventListener('open_ecosystem_status', openEcosystem);
+  }, []);
 
   const handleLogin = (authData: any) => {
     setAuth(authData);
@@ -1571,48 +1577,17 @@ const App: React.FC = () => {
       )}
 
 
-      {/* Usage / Almacenamiento Modal Overlay */}
+      {/* Estatus de Ecosistema — vista completa a pantalla completa */}
       {showUsageModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center px-4 animate-in fade-in duration-300">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowUsageModal(false)}></div>
-          <div className={`${theme === 'dark' ? 'bg-[#0a0a0a] border-white/10' : 'bg-white border-gray-200'} w-full max-w-lg border shadow-2xl relative z-10 overflow-hidden shadow-[0_0_60px_-15px_rgba(0,0,0,1)] rounded-3xl`}>
-            <div className={`p-8 border-b flex justify-between items-center ${theme === 'dark' ? 'bg-black border-white/5' : 'bg-white border-gray-100'}`}>
-              <div>
-                <h2 className={`text-2xl font-black tracking-tighter uppercase ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Estatus de Ecosistema</h2>
-                <p className={`text-[10px] font-bold tracking-[3px] mt-1 uppercase ${theme === 'dark' ? 'text-neutral-600' : 'text-gray-400'}`}>Sincronización Maestra Activa</p>
-              </div>
-              <button 
-                onClick={() => setShowUsageModal(false)}
-                className={`w-12 h-12 flex items-center justify-center transition-all active:scale-95 border rounded-2xl ${theme === 'dark' ? 'bg-white/5 border-white/10 text-white hover:bg-neutral-800' : 'bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100'}`}
-              >
-                 <X className="w-6 h-6" />
-              </button>
-            </div>
-            
-            <div className="p-8 max-h-[70vh] overflow-y-auto no-scrollbar">
-              <UsageStats 
-                theme={theme}
-                planType={auth?.company?.plan_type || 'Básico'}
-                iaPlan={auth?.company?.ia_plan || 'Standard'}
-                storageUsed={auth?.company?.storage_used_mb || 0}
-                storageLimit={auth?.company?.storage_limit_mb || 1024}
-                messagesSent={auth?.company?.messages_sent || 0}
-                messageLimit={auth?.company?.message_limit || 1000}
-                userCount={auth?.company?.user_count || 1}
-                userLimit={auth?.company?.user_limit || 2}
-                onUpgrade={() => {
-                  setShowUsageModal(false);
-                  const updatedAuth = { ...auth, company: { ...auth.company, has_paid: false } };
-                  setAuth(updatedAuth);
-                }}
-              />
-            </div>
-            
-            <div className={`p-6 border-t text-center ${theme === 'dark' ? 'bg-black border-white/5' : 'bg-gray-50 border-gray-100'}`}>
-               <p className={`text-[10px] font-black uppercase tracking-widest ${theme === 'dark' ? 'text-neutral-600' : 'text-gray-400'}`}>Iconos Ecosystem Distributed Cloud</p>
-            </div>
-          </div>
-        </div>
+        <EcosystemStatus
+          theme={theme}
+          onClose={() => setShowUsageModal(false)}
+          onUpgrade={() => {
+            setShowUsageModal(false);
+            const updatedAuth = { ...auth, company: { ...auth.company, has_paid: false } };
+            setAuth(updatedAuth);
+          }}
+        />
       )}
     </div>
   );

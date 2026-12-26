@@ -11,6 +11,29 @@ import { twilioService } from "../services/twilioService.js";
 import { query } from "../config/database.js";
 import { validateInstagramAccessToken, parseMetaTokenExpiryFromError } from "../services/instagramMessagingService.js";
 import { getFreshTikTokConnection } from "../services/tiktokService.js";
+import { checkWhatsAppAccountCapacity } from "../utils/ecosystemLimits.js";
+async function assertWhatsAppCapacityAllowed(req, res) {
+  const companyId = req.user?.company_id;
+  const slotId = req.slotId || "slot-1";
+  const existing = await ChannelModel.findOneByType(companyId, "whatsapp", slotId).catch(() => null);
+  const alreadyConnected = Boolean(existing &&
+    existing.status === "active" &&
+    existing.external_id &&
+    existing.external_id !== "pending_id" &&
+    existing.access_token);
+  const cap = await checkWhatsAppAccountCapacity(companyId, slotId, alreadyConnected);
+  if (!cap.allowed) {
+    res.status(402).json({
+      success: false,
+      code: cap.code,
+      error: cap.error,
+      isExtraAccount: cap.isExtra,
+      requiresPayPerUse: true
+    });
+    return false;
+  }
+  return true;
+}
 const integStatusCache = /* @__PURE__ */ new Map();
 const INTEG_STATUS_TTL_MS = 5 * 60 * 1e3;
 function invalidateIntegStatusCache(companyId, slotId = "slot-1") {
@@ -213,6 +236,7 @@ const saveWhatsAppConfig = async (req, res) => {
       res.status(401).json({ success: false, error: "Empresa no identificada" });
       return;
     }
+    if (!(await assertWhatsAppCapacityAllowed(req, res))) return;
     const channels = await ChannelModel.findAll(companyId, slotId);
     const whatsappChannel = channels.find((c) => c.type === "whatsapp");
     const existingByExternal = await ChannelModel.findAnyByExternalId(phoneNumberId, "whatsapp");
@@ -321,6 +345,7 @@ const embeddedSignupWhatsApp = async (req, res) => {
       res.status(400).json({ success: false, error: "No se obtuvo access token de Meta" });
       return;
     }
+    if (!(await assertWhatsAppCapacityAllowed(req, res))) return;
     const { default: axios } = await import("axios");
     let realPhoneId = String(phoneNumberId || "").trim() || "pending_id";
     let realPhoneName = "WhatsApp Business";

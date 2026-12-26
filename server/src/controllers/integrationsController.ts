@@ -12,6 +12,33 @@ import { twilioService } from '../services/twilioService.js';
 import { query } from '../config/database.js';
 import { validateInstagramAccessToken, parseMetaTokenExpiryFromError } from '../services/instagramMessagingService.js';
 import { getFreshTikTokConnection } from '../services/tiktokService.js';
+import { checkWhatsAppAccountCapacity } from '../utils/ecosystemLimits.js';
+
+/** Bloquea una cuenta adicional de WhatsApp si no se activó el modo por consumo. */
+async function assertWhatsAppCapacityAllowed(req: Request, res: Response): Promise<boolean> {
+  const companyId = (req as any).user?.company_id;
+  const slotId = (req as any).slotId || 'slot-1';
+  const existing = await ChannelModel.findOneByType(companyId, 'whatsapp', slotId).catch(() => null);
+  const alreadyConnected = Boolean(
+    existing &&
+      existing.status === 'active' &&
+      existing.external_id &&
+      existing.external_id !== 'pending_id' &&
+      existing.access_token
+  );
+  const cap = await checkWhatsAppAccountCapacity(companyId, slotId, alreadyConnected);
+  if (!cap.allowed) {
+    res.status(402).json({
+      success: false,
+      code: cap.code,
+      error: cap.error,
+      isExtraAccount: cap.isExtra,
+      requiresPayPerUse: true,
+    });
+    return false;
+  }
+  return true;
+}
 
 // Cache para /integrations/status — 8 queries DB por llamada, estado casi nunca cambia
 const integStatusCache = new Map<string, { data: any; expiresAt: number }>();
@@ -257,6 +284,7 @@ export const saveWhatsAppConfig = async (req: Request, res: Response): Promise<v
       res.status(401).json({ success: false, error: 'Empresa no identificada' });
       return;
     }
+    if (!(await assertWhatsAppCapacityAllowed(req, res))) return;
 
     const channels = await ChannelModel.findAll(companyId, slotId);
     const whatsappChannel = channels.find(c => c.type === 'whatsapp');
@@ -378,6 +406,8 @@ export const embeddedSignupWhatsApp = async (req: Request, res: Response): Promi
       res.status(400).json({ success: false, error: 'No se obtuvo access token de Meta' });
       return;
     }
+
+    if (!(await assertWhatsAppCapacityAllowed(req, res))) return;
 
     const { default: axios } = await import('axios');
     let realPhoneId = String(phoneNumberId || '').trim() || 'pending_id';

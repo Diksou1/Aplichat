@@ -1659,17 +1659,19 @@ const App: React.FC = () => {
             setShowAccountSwitcher(false);
             setAccountHighlight({ account: null, message: null });
           }}
-          onPrimaryLogin={() => {
-            navigateTab('settings');
+          onMetaLogin={() => {
+            window.localStorage.setItem('integrationSelectedKey', 'whatsapp');
             window.dispatchEvent(
               new CustomEvent('integration_selected_key', { detail: { selectedKey: 'whatsapp' } })
             );
-          }}
-          onAddAccount={() => {
-            navigateTab('settings');
-            window.dispatchEvent(
-              new CustomEvent('integration_selected_key', { detail: { selectedKey: 'whatsapp' } })
-            );
+            const start = () =>
+              window.dispatchEvent(new CustomEvent('start_whatsapp_embedded_signup'));
+            if (activeTab === 'settings') {
+              start();
+            } else {
+              navigateTab('settings');
+              window.setTimeout(start, 200);
+            }
           }}
           onOpenEcosystem={() => setShowUsageModal(true)}
           onSwitchAccount={handleSwitchAccount}

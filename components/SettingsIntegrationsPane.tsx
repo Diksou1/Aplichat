@@ -1502,7 +1502,7 @@ export function SettingsIntegrationsPane() {
                 }`}>Inicio rápido</div>
                 <button
                   type="button"
-                  onClick={handleFacebookLogin}
+                  onClick={() => window.dispatchEvent(new CustomEvent('open_account_switcher'))}
                   className="w-full text-left px-3 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5c] text-black font-extrabold text-sm transition-all active:scale-[0.98] shadow-md shadow-[#25D366]/10"
                 >
                   Click a mi cuenta
@@ -1722,6 +1722,17 @@ export function SettingsIntegrationsPane() {
     waSignupPendingRef.current.code = code;
     await submitWhatsAppEmbeddedSignup();
   };
+
+  // Permite que el selector de cuentas (o Estatus) lance el asistente de Meta
+  const fbLoginRef = useRef(handleFacebookLogin);
+  fbLoginRef.current = handleFacebookLogin;
+  useEffect(() => {
+    const onStartMeta = () => {
+      void fbLoginRef.current();
+    };
+    window.addEventListener('start_whatsapp_embedded_signup', onStartMeta);
+    return () => window.removeEventListener('start_whatsapp_embedded_signup', onStartMeta);
+  }, []);
 
   // Callback del registro alojado de Meta (redirect_uri → apli-chats.web.app/?code=…)
   useEffect(() => {

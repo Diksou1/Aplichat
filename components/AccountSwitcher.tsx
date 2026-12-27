@@ -29,8 +29,8 @@ export type OpenAccount = {
 
 type AccountSwitcherProps = {
   onClose: () => void;
-  onPrimaryLogin: () => void;
-  onAddAccount: () => void;
+  /** Abre el asistente oficial de Meta (Embedded Signup) para iniciar/añadir cuenta. */
+  onMetaLogin: () => void;
   onOpenEcosystem: () => void;
   onSwitchAccount: (account: OpenAccount) => Promise<void> | void;
   highlightAccount?: OpenAccount | null;
@@ -166,8 +166,7 @@ export function useHasPreviousAccounts(): boolean {
 
 export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
   onClose,
-  onPrimaryLogin,
-  onAddAccount,
+  onMetaLogin,
   onOpenEcosystem,
   onSwitchAccount,
   highlightAccount,
@@ -252,6 +251,13 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
   const suggested = getPreviousOpenAccounts().filter(
     (r) => !merged.some((a) => a.id === r.id)
   );
+  const currentKey = `${current?.companyId || ''}:${current?.slotId || 'slot-1'}`;
+  const highlightCanSwitch = Boolean(
+    highlightAccount?.switchable && !highlightAccount.isCurrent && highlightAccount.id !== currentKey
+  );
+  const primaryTarget: OpenAccount | null = highlightCanSwitch
+    ? highlightAccount || null
+    : merged.find((a) => a.switchable !== false && !a.isCurrent && a.id !== currentKey) || null;
 
   // Paleta alineada al tema global (Claro / Oscuro)
   const overlay = isDark ? 'bg-black/70' : 'bg-gray-900/35';
@@ -313,6 +319,11 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               {highlightMessage || 'Esta cuenta ya está abierta'}
             </div>
+            {highlightAccount && highlightAccount.switchable === false && (
+              <p className="mt-1 pl-6 opacity-90">
+                Para entrar, usa «Iniciar sesión con Meta» con el correo dueño de esa cuenta.
+              </p>
+            )}
           </div>
         )}
 
@@ -415,7 +426,10 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
                   </div>
                   <button
                     type="button"
-                    onClick={onAddAccount}
+                    onClick={() => {
+                      onClose();
+                      onMetaLogin();
+                    }}
                     className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold shrink-0 ${btnSecondary}`}
                   >
                     Entrar
@@ -428,22 +442,38 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
 
         {/* Acciones tipo Meta */}
         <div className={`px-4 py-3 border-t space-y-2 ${divider}`}>
+          {primaryTarget ? (
+            <button
+              type="button"
+              disabled={switchingId !== null}
+              onClick={() => void handleSelect(primaryTarget)}
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#25D366] hover:bg-[#20bd5c] text-black font-extrabold text-sm transition-all active:scale-[0.99] disabled:opacity-60"
+            >
+              {switchingId === primaryTarget.id ? (
+                <RefreshCw className="w-4 h-4 animate-spin" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4" />
+              )}
+              Entrar en {highlightCanSwitch ? 'esta cuenta' : 'mi cuenta'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onMetaLogin();
+              }}
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#25D366] hover:bg-[#20bd5c] text-black font-extrabold text-sm transition-all active:scale-[0.99]"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              Iniciar sesión con Meta
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
               onClose();
-              onPrimaryLogin();
-            }}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#25D366] hover:bg-[#20bd5c] text-black font-extrabold text-sm transition-all active:scale-[0.99]"
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            Click a mi cuenta
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onAddAccount();
+              onMetaLogin();
             }}
             className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border font-bold text-xs transition-colors ${btnSecondary}`}
           >

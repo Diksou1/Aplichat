@@ -1129,9 +1129,17 @@ const App: React.FC = () => {
 
   React.useEffect(() => {
     const onProfileRefreshRequest = () => void fetchBotProfile(true);
+    const onAccountsChanged = () => {
+      void fetchBotProfile(true);
+      if (activeIntegrationKey) void fetchData(activeIntegrationKey);
+    };
     window.addEventListener('bot_profile_refresh_request', onProfileRefreshRequest);
-    return () => window.removeEventListener('bot_profile_refresh_request', onProfileRefreshRequest);
-  }, [fetchBotProfile]);
+    window.addEventListener('open_accounts_changed', onAccountsChanged);
+    return () => {
+      window.removeEventListener('bot_profile_refresh_request', onProfileRefreshRequest);
+      window.removeEventListener('open_accounts_changed', onAccountsChanged);
+    };
+  }, [fetchBotProfile, fetchData, activeIntegrationKey]);
 
   const handleUpdateUser = async (updatedUser: BotUser) => {
     const channel = (updatedUser.channel as IntegrationChannelKey) || activeIntegrationKey;

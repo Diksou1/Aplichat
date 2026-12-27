@@ -166,6 +166,7 @@ export function SettingsIntegrationsPane() {
   const [refreshingIg, setRefreshingIg] = useState(false);
   const [connectingMetaOAuth, setConnectingMetaOAuth] = useState(false);
   const [savingWhatsapp, setSavingWhatsapp] = useState(false);
+  const [statusRefreshTick, setStatusRefreshTick] = useState(0);
   const [whatsappActionFeedback, setWhatsappActionFeedback] = useState<{
     ok: boolean;
     message: string;
@@ -380,25 +381,28 @@ export function SettingsIntegrationsPane() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [statusRefreshTick]);
 
-  const handleSaveWhatsAppConfig = async () => {
-    if (!whatsappPhoneNumberId.trim()) {
-      window.alert('Introduce el Phone Number ID.');
-      return;
-    }
-    if (!whatsappAccessToken.trim()) {
-      window.alert('Introduce el Access Token.');
-      return;
-    }
-    if (!whatsappAppSecret.trim()) {
-      window.alert('Introduce el App Secret.');
-      return;
-    }
-    if (!whatsappVerifyToken.trim()) {
-      window.alert('Introduce el Verify Token.');
-      return;
-    }
+  const [pendingTransfer, setPendingTransfer] = useState<{
+    account: any;
+    message: string;
+    creds: {
+      phoneNumberId: string;
+      accessToken: string;
+      appSecret: string;
+      verifyToken: string;
+      apiVersion: string;
+    };
+  } | null>(null);
+
+  const submitWhatsAppConfig = async (transferExisting: boolean, overrideCreds?: any) => {
+    const creds = overrideCreds || {
+      phoneNumberId: whatsappPhoneNumberId.trim(),
+      accessToken: whatsappAccessToken.trim(),
+      appSecret: whatsappAppSecret.trim(),
+      verifyToken: whatsappVerifyToken.trim(),
+      apiVersion: whatsappApiVersion.trim() || 'v21.0',
+    };
 
     setSavingWhatsapp(true);
     let saveStatus = 0;
@@ -407,19 +411,14 @@ export function SettingsIntegrationsPane() {
       const r = await fetch(`${API_BASE_URL}/integrations/whatsapp/config`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-        body: JSON.stringify({
-          phoneNumberId: whatsappPhoneNumberId.trim(),
-          accessToken: whatsappAccessToken.trim(),
-          appSecret: whatsappAppSecret.trim(),
-          verifyToken: whatsappVerifyToken.trim(),
-          apiVersion: whatsappApiVersion.trim() || 'v21.0',
-        }),
+        body: JSON.stringify({ ...creds, transferExisting }),
       });
       saveStatus = r.status;
       const parsed = await readJsonSafe(r);
       saveParsed = parsed.data || null;
       if (!r.ok) throw new Error(parsed.data?.error || parsed.raw || 'Error guardando WhatsApp');
 
+      setPendingTransfer(null);
       // Limpia inputs sensibles (quedan guardados en servidor)
       setWhatsappAccessToken('');
       setWhatsappAppSecret('');
@@ -441,20 +440,22 @@ export function SettingsIntegrationsPane() {
         // ignore
       }
 
+      setStatusRefreshTick((n) => n + 1);
       window.dispatchEvent(new CustomEvent('bot_profile_refresh_request'));
-      window.alert('Credenciales de WhatsApp guardadas.');
+      window.dispatchEvent(new CustomEvent('open_accounts_changed'));
+      window.alert(
+        saveParsed?.transferred
+          ? 'Cuenta abierta en tu empresa con su historial de WhatsApp.'
+          : 'Credenciales de WhatsApp guardadas.'
+      );
     } catch (e: any) {
-      if (saveStatus === 409 && saveParsed?.code === 'PHONE_NUMBER_ID_IN_USE') {
-        window.dispatchEvent(
-          new CustomEvent('open_account_switcher', {
-            detail: {
-              account: saveParsed?.account || null,
-              message:
-                saveParsed?.error ||
-                'Esta cuenta ya está abierta. Selecciónala para entrar sin volver a vincularla.',
-            },
-          })
-        );
+      if (saveStatus === 409 && saveParsed?.code === 'PHONE_NUMBER_ID_IN_USE' && saveParsed?.canTransfer) {
+        // En vez de dejar el panel vacío, ofrecer abrir la cuenta aquí de forma explícita
+        setPendingTransfer({
+          account: saveParsed.account || null,
+          message: saveParsed.error || 'Esta cuenta ya está abierta en otra empresa del CRM.',
+          creds,
+        });
         return;
       }
       if (saveStatus === 402 || saveParsed?.code === 'EXTRA_ACCOUNT_REQUIRES_PAY_PER_USE') {
@@ -464,6 +465,26 @@ export function SettingsIntegrationsPane() {
     } finally {
       setSavingWhatsapp(false);
     }
+  };
+
+  const handleSaveWhatsAppConfig = async () => {
+    if (!whatsappPhoneNumberId.trim()) {
+      window.alert('Introduce el Phone Number ID.');
+      return;
+    }
+    if (!whatsappAccessToken.trim()) {
+      window.alert('Introduce el Access Token.');
+      return;
+    }
+    if (!whatsappAppSecret.trim()) {
+      window.alert('Introduce el App Secret.');
+      return;
+    }
+    if (!whatsappVerifyToken.trim()) {
+      window.alert('Introduce el Verify Token.');
+      return;
+    }
+    await submitWhatsAppConfig(false);
   };
 
   useEffect(() => {
@@ -1375,13 +1396,17 @@ export function SettingsIntegrationsPane() {
       // MODO MANUAL
       return (
         <div className="space-y-4">
-          <div className="p-4 rounded-xl border border-white/10 bg-black/20">
+          <div className={`p-4 rounded-xl border ${isLight ? 'border-gray-200 bg-white' : 'border-white/10 bg-black/20'}`}>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-4">
-              <div className="text-[#d1d7db] font-semibold text-sm">Registro Manual de Credenciales</div>
+              <div className={`font-semibold text-sm ${isLight ? 'text-gray-900' : 'text-[#d1d7db]'}`}>Registro Manual de Credenciales</div>
               <a
                 href="https://developers.facebook.com/?no_redirect=true"
                 target="_blank"
-                className="inline-flex shrink-0 items-center justify-center gap-2 px-4 py-2 rounded-xl font-semibold text-[11px] text-[#d1d7db] border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
+                className={`inline-flex shrink-0 items-center justify-center gap-2 px-4 py-2 rounded-xl font-semibold text-[11px] border transition-colors ${
+                  isLight
+                    ? 'text-gray-700 border-gray-200 bg-gray-50 hover:bg-gray-100'
+                    : 'text-[#d1d7db] border-white/10 bg-white/5 hover:bg-white/10'
+                }`}
               >
                 <ExternalLink className="w-3 h-3" />
                 Meta for Developers
@@ -1396,12 +1421,16 @@ export function SettingsIntegrationsPane() {
                 { label: "App Secret", value: whatsappAppSecret, setter: setWhatsappAppSecret, placeholder: whatsappHasAppSecret ? 'Reemplazar app secret...' : 'Pega la clave secreta de tu App Meta', has: whatsappHasAppSecret },
                 { label: "Verify Token", value: whatsappVerifyToken, setter: setWhatsappVerifyToken, placeholder: whatsappHasVerifyToken ? 'Reemplazar verify token...' : 'Crea un string secreto', has: whatsappHasVerifyToken },
               ].map((input, i) => (
-                <label key={i} className="text-[11px] text-[#8696a0] font-bold uppercase tracking-wider">
-                  {input.label} {input.has && <span className="text-blue-400 capitalize">(Guardado)</span>}
+                <label key={i} className={`text-[11px] font-bold uppercase tracking-wider ${isLight ? 'text-gray-500' : 'text-[#8696a0]'}`}>
+                  {input.label} {input.has && <span className="text-blue-500 capitalize">(Guardado)</span>}
                   <input
                     value={input.value}
                     onChange={(e) => input.setter(e.target.value)}
-                    className="mt-1.5 w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-[#d1d7db] text-[13px] focus:border-blue-500/50 outline-none transition-colors"
+                    className={`mt-1.5 w-full px-4 py-3 rounded-xl border text-[13px] outline-none transition-colors ${
+                      isLight
+                        ? 'bg-gray-50 border-gray-200 text-gray-900 focus:border-blue-500/60'
+                        : 'bg-black/40 border-white/10 text-[#d1d7db] focus:border-blue-500/50'
+                    }`}
                     placeholder={input.placeholder}
                   />
                 </label>
@@ -1415,6 +1444,52 @@ export function SettingsIntegrationsPane() {
             >
               {savingWhatsapp ? 'Guardando...' : 'Guardar credenciales manuales'}
             </button>
+
+            {pendingTransfer && (
+              <div
+                className={`mt-4 p-4 rounded-2xl border text-left space-y-3 ${
+                  isLight
+                    ? 'border-amber-300 bg-amber-50 text-gray-800'
+                    : 'border-amber-400/30 bg-amber-500/10 text-[#d1d7db]'
+                }`}
+              >
+                <div className="flex items-center gap-2 font-bold text-sm">
+                  <Check className="w-4 h-4 text-amber-500 shrink-0" />
+                  Esta cuenta ya está abierta en otra empresa del CRM
+                </div>
+                <p className={`text-xs leading-relaxed ${isLight ? 'text-gray-600' : 'text-[#8696a0]'}`}>
+                  {pendingTransfer.account?.name
+                    ? `${pendingTransfer.account.name}${
+                        pendingTransfer.account.phoneNumber ? ` · ${pendingTransfer.account.phoneNumber}` : ''
+                      }`
+                    : pendingTransfer.creds.phoneNumberId}
+                  . Para abrirla aquí y que el panel deje de estar vacío, se validará tu Access Token ante Meta
+                  y se trasladará el canal junto con sus chats de WhatsApp a tu empresa (sin duplicar el número).
+                </p>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <button
+                    type="button"
+                    disabled={savingWhatsapp}
+                    onClick={() => void submitWhatsAppConfig(true, pendingTransfer.creds)}
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5c] text-black font-extrabold text-xs transition-all disabled:opacity-60"
+                  >
+                    {savingWhatsapp ? 'Abriendo cuenta...' : 'Abrir esta cuenta aquí'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingWhatsapp}
+                    onClick={() => setPendingTransfer(null)}
+                    className={`px-4 py-2.5 rounded-xl border font-bold text-xs transition-colors ${
+                      isLight
+                        ? 'bg-white hover:bg-gray-100 border-gray-300 text-gray-700'
+                        : 'bg-white/5 hover:bg-white/10 border-white/10 text-white'
+                    }`}
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            )}
 
             {isConnected && (
               <button

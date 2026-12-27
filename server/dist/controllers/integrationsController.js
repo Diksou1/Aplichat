@@ -60,6 +60,7 @@ async function respondAlreadyOpen(res, phoneNumberId, companyId, slotId, userId)
     code: "PHONE_NUMBER_ID_IN_USE",
     alreadyOpen: true,
     switchable: conflict.switchable,
+    canTransfer: true,
     account: conflict.account,
     error: sameCompany
       ? `Esta cuenta (${conflict.account.name || phoneNumberId}) ya está abierta en tu CRM. Puedes cambiar a ella desde el selector de cuentas.`
@@ -273,6 +274,46 @@ const saveWhatsAppConfig = async (req, res) => {
     const whatsappChannel = channels.find((c) => c.type === "whatsapp");
     const existingByExternal = await ChannelModel.findAnyByExternalId(phoneNumberId, "whatsapp");
     if (existingByExternal && existingByExternal.id !== whatsappChannel?.id) {
+      if (req.body?.transferExisting === true) {
+        const { transferWhatsAppAccount } = await import("../utils/transferWhatsAppAccount.js");
+        const fromCompanyId = String(existingByExternal.company_id || companyId);
+        const fromSlotId = String(existingByExternal.slot_id || "slot-1");
+        const transfer = await transferWhatsAppAccount({
+          channelId: String(existingByExternal.id),
+          fromCompanyId,
+          fromSlotId,
+          toCompanyId: companyId,
+          toSlotId: slotId,
+          phoneNumberId,
+          accessToken,
+          appSecret,
+          verifyToken,
+          apiVersion
+        });
+        if (!transfer.ok) {
+          res.status(transfer.code === "INVALID_META_TOKEN" ? 403 : 500).json({
+            success: false,
+            code: transfer.code,
+            error: transfer.error
+          });
+          return;
+        }
+        await SettingsModel.set("whatsapp_disabled", "false", "Apertura/traslado de cuenta con token válido", companyId, slotId);
+        invalidateBotProfileCache("whatsapp", slotId, companyId);
+        invalidateBotProfileCache("whatsapp", fromSlotId, fromCompanyId);
+        invalidateIntegStatusCache(companyId, slotId);
+        invalidateIntegStatusCache(fromCompanyId, fromSlotId);
+        res.json({
+          success: true,
+          transferred: true,
+          displayName: transfer.displayName,
+          phoneNumber: transfer.phoneNumber,
+          movedUsers: transfer.movedUsers,
+          movedMessages: transfer.movedMessages,
+          message: "Cuenta abierta en tu empresa con su historial de WhatsApp."
+        });
+        return;
+      }
       await respondAlreadyOpen(res, phoneNumberId, companyId, slotId, req.user?.user_id);
       return;
     }

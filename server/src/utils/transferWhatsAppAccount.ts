@@ -88,10 +88,13 @@ export async function transferWhatsAppAccount(params: TransferParams): Promise<T
       channelId,
     ]);
     const prevSettings = (current.rows[0]?.settings || {}) as Record<string, any>;
+    // No sobrescribir secretos reales con valores de relleno ("x", etc.)
+    const safeSecret = (incoming?: string, previous?: string) =>
+      incoming && incoming.trim().length >= 8 ? incoming.trim() : previous || '';
     const mergedSettings = {
       ...prevSettings,
-      appSecret: appSecret || prevSettings.appSecret || '',
-      verifyToken: verifyToken || prevSettings.verifyToken || '',
+      appSecret: safeSecret(appSecret, prevSettings.appSecret),
+      verifyToken: safeSecret(verifyToken, prevSettings.verifyToken),
       apiVersion: apiVersion || prevSettings.apiVersion || 'v21.0',
       displayName: meta.displayName,
       phoneNumber: meta.phoneNumber,
@@ -121,43 +124,92 @@ export async function transferWhatsAppAccount(params: TransferParams): Promise<T
        WHERE company_id = $1 AND slot_id = $2 AND lower(COALESCE(channel, '')) = 'whatsapp'`,
       [fromCompanyId, fromSlotId]
     );
-    const userIds = waUsers.rows.map((r) => r.id);
+    const sourceIds: string[] = waUsers.rows.map((r) => r.id);
 
-    let movedMessages = 0;
-    if (userIds.length > 0) {
-      const mRes = await client.query(
-        `UPDATE messages SET company_id = $1, slot_id = $2
-         WHERE company_id = $3 AND slot_id = $4 AND user_id = ANY($5::uuid[])`,
-        [toCompanyId, toSlotId, fromCompanyId, fromSlotId, userIds]
+    // `messages_whatsapp_message_id_key` es única a nivel global: si el destino ya tiene
+    // el mismo mensaje, conservamos el del destino y descartamos el duplicado del origen.
+    let removedDuplicateMessages = 0;
+    if (sourceIds.length > 0) {
+      const dupRes = await client.query(
+        `DELETE FROM messages m USING messages t
+         WHERE m.user_id = ANY($1::uuid[]) AND m.company_id = $2 AND m.slot_id = $3
+           AND t.whatsapp_message_id = m.whatsapp_message_id AND t.id <> m.id`,
+        [sourceIds, fromCompanyId, fromSlotId]
       );
-      movedMessages = mRes.rowCount || 0;
+      removedDuplicateMessages = dupRes.rowCount || 0;
     }
 
-    const uRes = await client.query(
-      `UPDATE users SET company_id = $1, slot_id = $2
-       WHERE company_id = $3 AND slot_id = $4 AND lower(COALESCE(channel, '')) = 'whatsapp'`,
-      [toCompanyId, toSlotId, fromCompanyId, fromSlotId]
+    // `idx_users_phone_channel_company_slot` impide dos usuarios con el mismo teléfono
+    // en la misma empresa/canal/slot: fusionamos los solapados en el usuario del destino.
+    const overlaps = await client.query(
+      `SELECT s.id AS source_id, t.id AS target_id
+       FROM users s
+       JOIN users t
+         ON t.phone = s.phone AND t.channel = s.channel AND t.slot_id = $5
+       WHERE s.id = ANY($1::uuid[])
+         AND s.company_id = $2 AND s.slot_id = $3
+         AND t.company_id = $4`,
+      [sourceIds, fromCompanyId, fromSlotId, toCompanyId, toSlotId]
     );
+    const overlapMap = new Map<string, string>(
+      overlaps.rows.map((r) => [String(r.source_id), String(r.target_id)])
+    );
+
+    for (const [sourceId, targetId] of overlapMap.entries()) {
+      await client.query(
+        `UPDATE messages SET user_id = $1, company_id = $2, slot_id = $3 WHERE user_id = $4`,
+        [targetId, toCompanyId, toSlotId, sourceId]
+      );
+      await client.query(`DELETE FROM users WHERE id = $1`, [sourceId]);
+    }
+
+    const remainingIds = sourceIds.filter((id) => !overlapMap.has(id));
+    let movedMessages = 0;
+    let movedUsers = 0;
+    if (remainingIds.length > 0) {
+      const mRes = await client.query(
+        `UPDATE messages SET company_id = $1, slot_id = $2 WHERE user_id = ANY($3::uuid[])`,
+        [toCompanyId, toSlotId, remainingIds]
+      );
+      movedMessages = mRes.rowCount || 0;
+      const uRes = await client.query(
+        `UPDATE users SET company_id = $1, slot_id = $2 WHERE id = ANY($3::uuid[])`,
+        [toCompanyId, toSlotId, remainingIds]
+      );
+      movedUsers = uRes.rowCount || 0;
+    }
 
     await client.query('COMMIT');
     logger.info('Cuenta WhatsApp trasladada entre empresas', {
       phoneNumberId,
       fromCompanyId,
       toCompanyId,
-      movedUsers: uRes.rowCount || 0,
+      movedUsers,
+      mergedUsers: overlapMap.size,
       movedMessages,
+      removedDuplicateMessages,
     });
     return {
       ok: true,
       displayName: meta.displayName,
       phoneNumber: meta.phoneNumber,
-      movedUsers: uRes.rowCount || 0,
+      movedUsers,
       movedMessages,
     };
   } catch (error: any) {
     await client.query('ROLLBACK').catch(() => undefined);
     logger.error('Error al trasladar cuenta WhatsApp', error);
-    return { ok: false, code: error?.code || 'TRANSFER_FAILED', error: 'No se pudo abrir la cuenta en tu empresa.' };
+    const detail =
+      error?.code && typeof error?.detail === 'string'
+        ? ` (${error.code}: ${error.detail.slice(0, 160)})`
+        : error?.code
+        ? ` (${error.code})`
+        : '';
+    return {
+      ok: false,
+      code: error?.code || 'TRANSFER_FAILED',
+      error: `No se pudo abrir la cuenta en tu empresa${detail}.`,
+    };
   } finally {
     client.release();
   }

@@ -398,6 +398,8 @@ export function SettingsIntegrationsPane() {
     }
 
     setSavingWhatsapp(true);
+    let saveStatus = 0;
+    let saveParsed: any = null;
     try {
       const r = await fetch(`${API_BASE_URL}/integrations/whatsapp/config`, {
         method: 'POST',
@@ -410,7 +412,9 @@ export function SettingsIntegrationsPane() {
           apiVersion: whatsappApiVersion.trim() || 'v21.0',
         }),
       });
+      saveStatus = r.status;
       const parsed = await readJsonSafe(r);
+      saveParsed = parsed.data || null;
       if (!r.ok) throw new Error(parsed.data?.error || parsed.raw || 'Error guardando WhatsApp');
 
       // Limpia inputs sensibles (quedan guardados en servidor)
@@ -437,6 +441,22 @@ export function SettingsIntegrationsPane() {
       window.dispatchEvent(new CustomEvent('bot_profile_refresh_request'));
       window.alert('Credenciales de WhatsApp guardadas.');
     } catch (e: any) {
+      if (saveStatus === 409 && saveParsed?.code === 'PHONE_NUMBER_ID_IN_USE') {
+        window.dispatchEvent(
+          new CustomEvent('open_account_switcher', {
+            detail: {
+              account: saveParsed?.account || null,
+              message:
+                saveParsed?.error ||
+                'Esta cuenta ya está abierta. Selecciónala para entrar sin volver a vincularla.',
+            },
+          })
+        );
+        return;
+      }
+      if (saveStatus === 402 || saveParsed?.code === 'EXTRA_ACCOUNT_REQUIRES_PAY_PER_USE') {
+        window.dispatchEvent(new CustomEvent('open_ecosystem_status'));
+      }
       window.alert(e?.message || 'Error guardando WhatsApp');
     } finally {
       setSavingWhatsapp(false);
@@ -1442,6 +1462,18 @@ export function SettingsIntegrationsPane() {
             </p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
+            {selectedKey === 'whatsapp' && (
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('open_account_switcher'))}
+                className="rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] px-3.5 py-3 text-left transition-colors shadow-lg"
+                title="Ver y cambiar entre cuentas ya abiertas"
+              >
+                <div className="text-[10px] font-black uppercase tracking-[0.16em] text-[#25D366]">Cuentas abiertas</div>
+                <div className="text-[11px] text-[#d1d7db] mt-1 font-semibold">Cambiar / añadir</div>
+                <div className="text-[9px] text-[#8696a0] mt-0.5">Foto, nombre y número</div>
+              </button>
+            )}
             {selectedKey === 'whatsapp' && !isConnected && connectionMode === 'easy' && (
               <div className="rounded-2xl border border-[#25D366]/25 bg-[#0f1a12] p-3 sm:p-4 min-w-[200px] max-w-[250px] shadow-lg">
                 <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#25D366]/80 mb-2">Inicio rápido</div>
@@ -1554,7 +1586,18 @@ export function SettingsIntegrationsPane() {
         message: '¡Conexión exitosa! WhatsApp quedó vinculado en tu CRM.',
       });
     } catch (e: any) {
-      if (e?.status === 402 || e?.code === 'EXTRA_ACCOUNT_REQUIRES_PAY_PER_USE') {
+      if (e?.status === 409 || e?.code === 'PHONE_NUMBER_ID_IN_USE') {
+        window.dispatchEvent(
+          new CustomEvent('open_account_switcher', {
+            detail: {
+              account: parsed.data?.account || null,
+              message:
+                parsed.data?.error ||
+                'Esta cuenta ya está abierta. Selecciónala para entrar sin volver a vincularla.',
+            },
+          })
+        );
+      } else if (e?.status === 402 || e?.code === 'EXTRA_ACCOUNT_REQUIRES_PAY_PER_USE') {
         setWhatsappActionFeedback({
           ok: false,
           message:

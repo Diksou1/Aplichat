@@ -34,6 +34,38 @@ async function assertWhatsAppCapacityAllowed(req, res) {
   }
   return true;
 }
+async function respondAlreadyOpen(res, phoneNumberId, companyId, slotId, userId) {
+  const { describeAccountConflict } = await import("./accountsController.js");
+  const userEmailRow = await query("SELECT lower(email) AS email FROM system_users WHERE id = $1 LIMIT 1", [
+    userId
+  ]).catch(() => ({ rows: [] }));
+  const conflict = await describeAccountConflict(
+    phoneNumberId,
+    companyId,
+    slotId,
+    String(userEmailRow.rows?.[0]?.email || "")
+  );
+  if (!conflict) {
+    res.status(409).json({
+      success: false,
+      code: "PHONE_NUMBER_ID_IN_USE",
+      alreadyOpen: false,
+      error: `Este Phone Number ID (${phoneNumberId}) ya está vinculado a otra cuenta o slot en el CRM. Desconéctalo primero en esa cuenta o usa otro número.`
+    });
+    return;
+  }
+  const sameCompany = conflict.account?.companyId === companyId && conflict.switchable;
+  res.status(409).json({
+    success: false,
+    code: "PHONE_NUMBER_ID_IN_USE",
+    alreadyOpen: true,
+    switchable: conflict.switchable,
+    account: conflict.account,
+    error: sameCompany
+      ? `Esta cuenta (${conflict.account.name || phoneNumberId}) ya está abierta en tu CRM. Puedes cambiar a ella desde el selector de cuentas.`
+      : `Esta cuenta (${conflict.account.name || phoneNumberId}) ya está abierta en otra empresa del CRM. Cambia de cuenta con el mismo correo o desconéctala allí primero.`
+  });
+}
 const integStatusCache = /* @__PURE__ */ new Map();
 const INTEG_STATUS_TTL_MS = 5 * 60 * 1e3;
 function invalidateIntegStatusCache(companyId, slotId = "slot-1") {
@@ -216,8 +248,10 @@ const getWhatsAppConfig = async (req, res) => {
   }
 };
 const saveWhatsAppConfig = async (req, res) => {
+  const phoneNumberId = String(req.body?.phoneNumberId || "").trim();
+  const companyId = req.user?.company_id;
+  const slotId = req.slotId || "slot-1";
   try {
-    const phoneNumberId = String(req.body?.phoneNumberId || "").trim();
     const accessToken = String(req.body?.accessToken || "").trim();
     const appSecret = String(req.body?.appSecret || "").trim();
     const verifyToken = String(req.body?.verifyToken || "").trim();
@@ -230,8 +264,6 @@ const saveWhatsAppConfig = async (req, res) => {
       res.status(400).json({ success: false, error: "accessToken es requerido" });
       return;
     }
-    const companyId = req.user?.company_id;
-    const slotId = req.slotId || "slot-1";
     if (!companyId) {
       res.status(401).json({ success: false, error: "Empresa no identificada" });
       return;
@@ -241,14 +273,7 @@ const saveWhatsAppConfig = async (req, res) => {
     const whatsappChannel = channels.find((c) => c.type === "whatsapp");
     const existingByExternal = await ChannelModel.findAnyByExternalId(phoneNumberId, "whatsapp");
     if (existingByExternal && existingByExternal.id !== whatsappChannel?.id) {
-      const sameCompany = String(existingByExternal.company_id || "") === String(companyId);
-      res.status(409).json({
-        success: false,
-        code: "PHONE_NUMBER_ID_IN_USE",
-        error: sameCompany
-          ? `Este Phone Number ID (${phoneNumberId}) ya est\xE1 vinculado en otro slot (${existingByExternal.slot_id || "slot-1"}) de tu empresa. Descon\xE9ctalo all\xED primero.`
-          : `Este Phone Number ID (${phoneNumberId}) ya est\xE1 vinculado a otra empresa en el CRM. Descon\xE9ctalo primero en esa cuenta o usa otro n\xFAmero.`
-      });
+      await respondAlreadyOpen(res, phoneNumberId, companyId, slotId, req.user?.user_id);
       return;
     }
     const prevSettings = whatsappChannel?.settings || {};
@@ -280,11 +305,7 @@ const saveWhatsAppConfig = async (req, res) => {
     res.json({ success: true, message: "Configuraci\xF3n de WhatsApp guardada correctamente" });
   } catch (error) {
     if (error?.code === "23505") {
-      res.status(409).json({
-        success: false,
-        code: "PHONE_NUMBER_ID_IN_USE",
-        error: "Este Phone Number ID ya est\xE1 vinculado a otra cuenta o slot en el CRM. Descon\xE9ctalo primero en esa cuenta o usa otro n\xFAmero."
-      });
+      await respondAlreadyOpen(res, phoneNumberId, companyId, slotId, req.user?.user_id);
       return;
     }
     logger.error("Error al guardar config de WhatsApp", error);
@@ -406,6 +427,14 @@ const embeddedSignupWhatsApp = async (req, res) => {
       }
     } catch (e) {
       logger.warn("No se pudieron resolver tel\xE9fonos WA", e?.message);
+    }
+    if (realPhoneId && realPhoneId !== "pending_id") {
+      const existingByExternal = await ChannelModel.findAnyByExternalId(realPhoneId, "whatsapp").catch(() => null);
+      const currentChannel = await ChannelModel.findOneByType(companyId, "whatsapp", slotId).catch(() => null);
+      if (existingByExternal && existingByExternal.id !== currentChannel?.id) {
+        await respondAlreadyOpen(res, realPhoneId, companyId, slotId, req.user?.user_id);
+        return;
+      }
     }
     if (resolvedWabaId) {
       try {

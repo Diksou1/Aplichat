@@ -5,6 +5,7 @@ import { getGmailMirrorImage, getGmailMirrorAttachment } from "../controllers/gm
 import { updateUser, getUser, deleteUser, getBlockedUsers } from "../controllers/usersController.js";
 import { getStats } from "../controllers/statsController.js";
 import { getEcosystemStatus, acceptEcosystemPayPerUse } from "../controllers/ecosystemController.js";
+import { listAccounts, getAccountByPhone, switchAccount } from "../controllers/accountsController.js";
 import { getBotProfile } from "../controllers/botController.js";
 import { getScheduledEvents, createScheduledEvent, updateScheduledEvent, deleteScheduledEvent, deleteAllScheduledEvents } from "../controllers/scheduledController.js";
 import { getLabels, createLabel, updateLabel, deleteLabel, syncUserLabels, getUserLabels } from "../controllers/labelsController.js";
@@ -170,6 +171,9 @@ router.post("/gmail/compose", composeGmailMessage);
 router.get("/integrations/status", getIntegrationsStatus);
 router.get("/ecosystem/status", getEcosystemStatus);
 router.post("/ecosystem/pay-per-use/accept", acceptEcosystemPayPerUse);
+router.get("/accounts/list", listAccounts);
+router.get("/accounts/by-phone/:phoneNumberId", getAccountByPhone);
+router.post("/accounts/switch", switchAccount);
 router.get("/integrations/gmail/config", getGmailConfig);
 router.post("/integrations/gmail/config", saveGmailConfig);
 router.post("/integrations/whatsapp/connect", connectWhatsApp);

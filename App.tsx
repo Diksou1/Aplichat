@@ -10,6 +10,7 @@ import {
   LogOut,
   Database,
   X,
+  Users,
 } from 'lucide-react';
 import { ChatInterface } from './components/ChatInterface';
 import { Dashboard } from './components/Dashboard';
@@ -24,6 +25,7 @@ import { Login } from './components/Login';
 import { Pricing } from './components/Pricing';
 import CompanySetup from './components/CompanySetup';
 import { EcosystemStatus } from './components/EcosystemStatus';
+import { AccountSwitcher, rememberAccount, type OpenAccount } from './components/AccountSwitcher';
 import { PlexusBackground } from './components/PlexusBackground';
 import PublicCatalogPage from './components/PublicCatalogPage';
 import PublicMesasLivePage from './components/PublicMesasLivePage';
@@ -281,6 +283,11 @@ const App: React.FC = () => {
   const [loadedChannels, setLoadedChannels] = useState<Set<string>>(new Set());
   const [showBotProfile, setShowBotProfile] = useState(false);
   const [showUsageModal, setShowUsageModal] = useState(false);
+  const [showAccountSwitcher, setShowAccountSwitcher] = useState(false);
+  const [accountHighlight, setAccountHighlight] = useState<{
+    account?: OpenAccount | null;
+    message?: string | null;
+  }>({ account: null, message: null });
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [isViewingPricing, setIsViewingPricing] = useState(false);
   const [botProfile, setBotProfile] = useState<any | null>(null);
@@ -400,6 +407,48 @@ const App: React.FC = () => {
     window.addEventListener('open_ecosystem_status', openEcosystem);
     return () => window.removeEventListener('open_ecosystem_status', openEcosystem);
   }, []);
+
+  useEffect(() => {
+    const openSwitcher = (e: Event) => {
+      const detail = (e as CustomEvent<{ account?: OpenAccount | null; message?: string | null }>)?.detail;
+      setAccountHighlight({
+        account: detail?.account || null,
+        message: detail?.message || null,
+      });
+      setShowAccountSwitcher(true);
+    };
+    window.addEventListener('open_account_switcher', openSwitcher as EventListener);
+    return () => window.removeEventListener('open_account_switcher', openSwitcher as EventListener);
+  }, []);
+
+  /** Cambia a otra cuenta abierta sin cerrar las demás (mantiene token/aislamiento por empresa). */
+  const handleSwitchAccount = useCallback(async (account: OpenAccount) => {
+    if (!auth?.token || !account.companyId) {
+      throw new Error('No se pudo identificar la cuenta destino.');
+    }
+    const res = await fetch(`${API_BASE_URL}/accounts/switch`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${auth.token}`,
+        'x-slot-id': activeSlotId,
+      },
+      body: JSON.stringify({ companyId: account.companyId, slotId: account.slotId || 'slot-1' }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.success || !data?.token) {
+      throw new Error(data?.error || 'No se pudo cambiar de cuenta.');
+    }
+    rememberAccount(account);
+    const nextAuth = {
+      token: data.token,
+      user: data.user,
+      company: data.company,
+    };
+    window.localStorage.setItem('crm_auth', JSON.stringify(nextAuth));
+    window.localStorage.setItem('activeSlotId', data.slotId || account.slotId || 'slot-1');
+    window.location.reload();
+  }, [auth?.token, activeSlotId]);
 
   const handleLogin = (authData: any) => {
     setAuth(authData);
@@ -1370,6 +1419,15 @@ const App: React.FC = () => {
             isActive={activeTab === 'settings'}
             onClick={() => navigateTab('settings')}
           />
+          <SidebarItem
+            icon={Users}
+            label="Cambiar cuenta"
+            isActive={showAccountSwitcher}
+            onClick={() => {
+              setAccountHighlight({ account: null, message: null });
+              setShowAccountSwitcher(true);
+            }}
+          />
           
           <div className="hidden md:block">
             <SidebarItem
@@ -1587,6 +1645,32 @@ const App: React.FC = () => {
             const updatedAuth = { ...auth, company: { ...auth.company, has_paid: false } };
             setAuth(updatedAuth);
           }}
+        />
+      )}
+
+      {/* Selector de cuentas abiertas estilo Meta */}
+      {showAccountSwitcher && (
+        <AccountSwitcher
+          onClose={() => {
+            setShowAccountSwitcher(false);
+            setAccountHighlight({ account: null, message: null });
+          }}
+          onPrimaryLogin={() => {
+            navigateTab('settings');
+            window.dispatchEvent(
+              new CustomEvent('integration_selected_key', { detail: { selectedKey: 'whatsapp' } })
+            );
+          }}
+          onAddAccount={() => {
+            navigateTab('settings');
+            window.dispatchEvent(
+              new CustomEvent('integration_selected_key', { detail: { selectedKey: 'whatsapp' } })
+            );
+          }}
+          onOpenEcosystem={() => setShowUsageModal(true)}
+          onSwitchAccount={handleSwitchAccount}
+          highlightAccount={accountHighlight.account}
+          highlightMessage={accountHighlight.message}
         />
       )}
     </div>

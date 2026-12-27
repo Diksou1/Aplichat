@@ -1258,7 +1258,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
     if (selectedUserId) {
       const fetchHistory = async () => {
         try {
-          const res = await fetch(`${API_BASE_URL}/conversations/${encodeURIComponent(selectedUserId)}/messages`, { headers: getCrmAuthHeaders(activeSlotId) });
+          const res = await fetch(`${API_BASE_URL}/conversations/${encodeURIComponent(selectedUserId)}/messages?channel=${encodeURIComponent(channelKey)}`, { headers: getCrmAuthHeaders(activeSlotId) });
           if (res.ok) {
             const data = await res.json();
             const serverMsgs = (data.messages || []).map((m: any) => ({
@@ -1299,7 +1299,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
     } else {
       setActiveMessages([]);
     }
-  }, [selectedUserId]);
+  }, [selectedUserId, channelKey]);
 
   // Método de pago (Bolsa de Cobros): sin él el bot no procede ventas
   useEffect(() => {
@@ -1484,7 +1484,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
       return;
     }
     try {
-      const response = await fetch(`${API_BASE_URL}/conversations/${selectedUser.id}/messages`, { method: 'DELETE', headers: getCrmAuthHeaders(activeSlotId) });
+      const response = await fetch(`${API_BASE_URL}/conversations/${selectedUser.id}/messages?channel=${encodeURIComponent(channelKey)}`, { method: 'DELETE', headers: getCrmAuthHeaders(activeSlotId) });
       if (response.ok) {
         setActiveMessages([]);
         onUpdateUserRef.current({ ...selectedUser, messages: [] } as BotUser);

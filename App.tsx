@@ -25,7 +25,7 @@ import { Login } from './components/Login';
 import { Pricing } from './components/Pricing';
 import CompanySetup from './components/CompanySetup';
 import { EcosystemStatus } from './components/EcosystemStatus';
-import { AccountSwitcher, rememberAccount, type OpenAccount } from './components/AccountSwitcher';
+import { AccountSwitcher, rememberAccount, useHasPreviousAccounts, type OpenAccount } from './components/AccountSwitcher';
 import { PlexusBackground } from './components/PlexusBackground';
 import PublicCatalogPage from './components/PublicCatalogPage';
 import PublicMesasLivePage from './components/PublicMesasLivePage';
@@ -284,6 +284,7 @@ const App: React.FC = () => {
   const [showBotProfile, setShowBotProfile] = useState(false);
   const [showUsageModal, setShowUsageModal] = useState(false);
   const [showAccountSwitcher, setShowAccountSwitcher] = useState(false);
+  const hasPreviousAccounts = useHasPreviousAccounts();
   const [accountHighlight, setAccountHighlight] = useState<{
     account?: OpenAccount | null;
     message?: string | null;
@@ -1419,15 +1420,17 @@ const App: React.FC = () => {
             isActive={activeTab === 'settings'}
             onClick={() => navigateTab('settings')}
           />
-          <SidebarItem
-            icon={Users}
-            label="Cambiar cuenta"
-            isActive={showAccountSwitcher}
-            onClick={() => {
-              setAccountHighlight({ account: null, message: null });
-              setShowAccountSwitcher(true);
-            }}
-          />
+          {hasPreviousAccounts && (
+            <SidebarItem
+              icon={Users}
+              label="Cambiar cuenta"
+              isActive={showAccountSwitcher}
+              onClick={() => {
+                setAccountHighlight({ account: null, message: null });
+                setShowAccountSwitcher(true);
+              }}
+            />
+          )}
           
           <div className="hidden md:block">
             <SidebarItem
@@ -1651,6 +1654,7 @@ const App: React.FC = () => {
       {/* Selector de cuentas abiertas estilo Meta */}
       {showAccountSwitcher && (
         <AccountSwitcher
+          theme={theme}
           onClose={() => {
             setShowAccountSwitcher(false);
             setAccountHighlight({ account: null, message: null });

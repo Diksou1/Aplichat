@@ -10,6 +10,7 @@ import {
   Facebook,
 } from 'lucide-react';
 import { IntegrationChannelIcon } from './IntegrationChannelIcon';
+import { useHasPreviousAccounts, useIsLightTheme } from './AccountSwitcher';
 
 type IntegrationChannelId =
   | 'instagram'
@@ -125,6 +126,8 @@ function useClipboard() {
 }
 
 export function SettingsIntegrationsPane() {
+  const isLight = useIsLightTheme();
+  const hasPreviousAccounts = useHasPreviousAccounts();
   const [selectedKey, setSelectedKey] = useState<IntegrationChannelId>(() => {
     try {
       const saved = window.localStorage.getItem('integrationSelectedKey');
@@ -1260,40 +1263,48 @@ export function SettingsIntegrationsPane() {
           return (
             <div className="space-y-6 pt-2 animate-in fade-in duration-300">
               {/* Tarjeta de Estado Conectado (Estilo SendPulse) */}
-              <div className="p-6 rounded-3xl bg-green-500/5 border border-green-500/10 flex flex-col items-center text-center">
+              <div className={`p-6 rounded-3xl border flex flex-col items-center text-center ${
+                isLight ? 'bg-green-50/60 border-green-200' : 'bg-green-500/5 border-green-500/10'
+              }`}>
                 <div className="w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center mb-4 shadow-lg shadow-green-500/20">
                   <Check className="w-8 h-8 text-green-500" />
                 </div>
-                <h4 className="text-white font-bold text-lg">WhatsApp conectado</h4>
-                <p className="text-sm text-[#8696a0] mt-1 max-w-sm">
-                  Tu cuenta está vinculada y lista. Solo se permite <span className="text-white font-semibold">1 cuenta incluida</span> por ahora.
+                <h4 className={`font-bold text-lg ${isLight ? 'text-gray-900' : 'text-white'}`}>WhatsApp conectado</h4>
+                <p className={`text-sm mt-1 max-w-sm ${isLight ? 'text-gray-600' : 'text-[#8696a0]'}`}>
+                  Tu cuenta está vinculada y lista. Solo se permite <span className={`font-semibold ${isLight ? 'text-gray-900' : 'text-white'}`}>1 cuenta incluida</span> por ahora.
                 </p>
 
                 <div className="mt-6 w-full grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                    <div className="text-[10px] text-[#8696a0] uppercase font-bold tracking-wider">Estado</div>
-                    <div className="text-green-400 text-sm font-semibold">Activo</div>
-                  </div>
-                  <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                    <div className="text-[10px] text-[#8696a0] uppercase font-bold tracking-wider">Plan</div>
-                    <div className="text-white text-sm font-semibold">1 cuenta incluida</div>
-                  </div>
-                  <div className="p-3 rounded-2xl bg-white/5 border border-white/10 text-left overflow-hidden">
-                    <div className="text-[10px] text-[#8696a0] uppercase font-bold tracking-wider">Número ID</div>
-                    <div className="text-white text-sm font-semibold truncate">{whatsappPhoneNumberId || 'Vinculado'}</div>
-                  </div>
+                  {[
+                    { label: 'Estado', value: 'Activo', valueClass: 'text-green-600 dark:text-green-400' },
+                    { label: 'Plan', value: '1 cuenta incluida', valueClass: isLight ? 'text-gray-900' : 'text-white' },
+                    { label: 'Número ID', value: whatsappPhoneNumberId || 'Vinculado', valueClass: isLight ? 'text-gray-900' : 'text-white' },
+                  ].map((stat) => (
+                    <div key={stat.label} className={`p-3 rounded-2xl border text-left overflow-hidden ${
+                      isLight ? 'bg-white border-gray-200' : 'bg-white/5 border-white/10'
+                    }`}>
+                      <div className={`text-[10px] uppercase font-bold tracking-wider ${isLight ? 'text-gray-500' : 'text-[#8696a0]'}`}>{stat.label}</div>
+                      <div className={`text-sm font-semibold truncate ${stat.valueClass}`}>{stat.value}</div>
+                    </div>
+                  ))}
                 </div>
 
-                <div className="mt-4 w-full p-4 rounded-2xl bg-[#0f1418] border border-white/10 text-left">
-                  <p className="text-[11px] uppercase tracking-wider text-[#8696a0] font-bold">Añadir más cuentas</p>
-                  <p className="text-sm text-[#d1d7db] mt-1 leading-relaxed">
-                    Para agregar otra cuenta de WhatsApp se habilita por <span className="text-[#25D366] font-semibold">consumo</span> (costo real de Meta por uso).
-                    Consulta el detalle en <span className="text-white font-semibold">Estatus de ecosistema</span>.
+                <div className={`mt-4 w-full p-4 rounded-2xl border text-left ${
+                  isLight ? 'bg-white border-gray-200' : 'bg-[#0f1418] border-white/10'
+                }`}>
+                  <p className={`text-[11px] uppercase tracking-wider font-bold ${isLight ? 'text-gray-500' : 'text-[#8696a0]'}`}>Añadir más cuentas</p>
+                  <p className={`text-sm mt-1 leading-relaxed ${isLight ? 'text-gray-700' : 'text-[#d1d7db]'}`}>
+                    Para agregar otra cuenta de WhatsApp se habilita por <span className="text-[#128c4a] dark:text-[#25D366] font-semibold">consumo</span> (costo real de Meta por uso).
+                    Consulta el detalle en <span className={`font-semibold ${isLight ? 'text-gray-900' : 'text-white'}`}>Estatus de ecosistema</span>.
                   </p>
                   <button
                     type="button"
                     onClick={() => { try { window.dispatchEvent(new CustomEvent('open_ecosystem_status')); } catch {} }}
-                    className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-bold transition-colors"
+                    className={`mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-bold transition-colors ${
+                      isLight
+                        ? 'bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-800'
+                        : 'bg-white/5 hover:bg-white/10 border-white/10 text-white'
+                    }`}
                   >
                     Ver consumo / agregar por uso
                   </button>
@@ -1462,21 +1473,33 @@ export function SettingsIntegrationsPane() {
             </p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
-            {selectedKey === 'whatsapp' && (
+            {selectedKey === 'whatsapp' && hasPreviousAccounts && (
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent('open_account_switcher'))}
-                className="rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] px-3.5 py-3 text-left transition-colors shadow-lg"
+                className={`rounded-2xl border px-3.5 py-3 text-left transition-colors shadow-sm ${
+                  isLight
+                    ? 'border-gray-200 bg-white hover:bg-gray-50 text-gray-900'
+                    : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-white'
+                }`}
                 title="Ver y cambiar entre cuentas ya abiertas"
               >
-                <div className="text-[10px] font-black uppercase tracking-[0.16em] text-[#25D366]">Cuentas abiertas</div>
-                <div className="text-[11px] text-[#d1d7db] mt-1 font-semibold">Cambiar / añadir</div>
-                <div className="text-[9px] text-[#8696a0] mt-0.5">Foto, nombre y número</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.16em] text-[#128c4a] dark:text-[#25D366]">Cuentas abiertas</div>
+                <div className={`text-[11px] mt-1 font-semibold ${isLight ? 'text-gray-700' : 'text-[#d1d7db]'}`}>Cambiar / añadir</div>
+                <div className={`text-[9px] mt-0.5 ${isLight ? 'text-gray-500' : 'text-[#8696a0]'}`}>Foto, nombre y número</div>
               </button>
             )}
             {selectedKey === 'whatsapp' && !isConnected && connectionMode === 'easy' && (
-              <div className="rounded-2xl border border-[#25D366]/25 bg-[#0f1a12] p-3 sm:p-4 min-w-[200px] max-w-[250px] shadow-lg">
-                <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#25D366]/80 mb-2">Inicio rápido</div>
+              <div
+                className={`rounded-2xl border p-3 sm:p-4 min-w-[200px] max-w-[250px] shadow-sm ${
+                  isLight
+                    ? 'border-emerald-200 bg-emerald-50/70'
+                    : 'border-[#25D366]/25 bg-[#0f1a12]'
+                }`}
+              >
+                <div className={`text-[10px] font-black uppercase tracking-[0.18em] mb-2 ${
+                  isLight ? 'text-emerald-700' : 'text-[#25D366]/80'
+                }`}>Inicio rápido</div>
                 <button
                   type="button"
                   onClick={handleFacebookLogin}
@@ -1487,11 +1510,15 @@ export function SettingsIntegrationsPane() {
                 <button
                   type="button"
                   onClick={handleFacebookLogin}
-                  className="w-full mt-2 text-left px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-[12px] transition-colors"
+                  className={`w-full mt-2 text-left px-3 py-2 rounded-xl border font-semibold text-[12px] transition-colors ${
+                    isLight
+                      ? 'bg-white hover:bg-gray-100 border-gray-200 text-gray-800'
+                      : 'bg-white/5 hover:bg-white/10 border-white/10 text-white'
+                  }`}
                 >
                   Entrar ahora / añadir más
                 </button>
-                <p className="mt-2 text-[10px] text-[#8696a0] leading-relaxed">
+                <p className={`mt-2 text-[10px] leading-relaxed ${isLight ? 'text-gray-500' : 'text-[#8696a0]'}`}>
                   1 cuenta incluida. Cuentas extra por consumo (Meta).
                 </p>
               </div>

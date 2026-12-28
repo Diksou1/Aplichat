@@ -2226,7 +2226,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
 
 
-        <div className="h-[60px] px-4 flex items-center justify-between bg-[#ffffff] relative">
+        <div className="chat-selector-bar h-[60px] px-4 flex items-center justify-between bg-[#ffffff] relative">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
@@ -3692,7 +3692,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
 
 
-                <div className="px-4 py-2 bg-[#ffffff] flex items-center gap-2 z-10 border-t border-[#e9edef] relative">
+                <div className="chat-composer-bar px-4 py-2 bg-[#ffffff] flex items-center gap-2 z-10 border-t border-[#e9edef] relative">
                   {/* Selector de Emojis */}
                   {showEmojiPicker && (
                     <>

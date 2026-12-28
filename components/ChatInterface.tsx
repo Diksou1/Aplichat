@@ -4321,7 +4321,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 )}
               </>
             )) : (
-              <div className="flex-1 flex flex-col items-center justify-center text-center z-10 p-8 bg-[#f0f2f5] border-b-[6px] border-[#25d366]">
+              <div className="flex-1 flex flex-col items-center justify-center text-center z-10 p-8 bg-[#f0f2f5] border-b-[6px] border-white">
                 <img
                   src="/apli_chat.png?v=1789604000001"
                   alt="Apli Chat Logo"

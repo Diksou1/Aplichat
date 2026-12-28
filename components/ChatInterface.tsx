@@ -2588,7 +2588,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <div className="text-[13px] text-[#54656f] truncate w-full flex items-center gap-1 overflow-hidden">
+                    <div className="text-[13px] text-[#54656f] opacity-90 truncate w-full flex items-center gap-1 overflow-hidden">
                       {isFuture ? (
                         <div className="flex items-center gap-1 overflow-hidden">
                           <span className="text-[#00a884] font-medium shrink-0">Borrador:</span>

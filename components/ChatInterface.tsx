@@ -75,6 +75,7 @@ import {
 } from 'lucide-react';
 import { BotUser, ChatMessage, Poll, MessageType, ScheduledEvent, PaymentFormat } from '../types';
 import { getBotResponse } from '../services/geminiService';
+import { useIsLightTheme } from './AccountSwitcher';
 import { CampaignCreator } from './CampaignCreator';
 import { emojiCategories, emojisByCategory } from './emojiData';
 import { EmojiText } from './EmojiText';
@@ -826,6 +827,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
   activeSlotId,
   isChannelConnected,
 }) => {
+  const isLightTheme = useIsLightTheme();
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [paymentMethodReady, setPaymentMethodReady] = useState<boolean | null>(null);
   const [inputText, setInputText] = useState('');
@@ -3097,15 +3099,15 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 <div
                   className="flex-1 overflow-y-auto p-4 md:p-10 space-y-1 z-10 custom-scrollbar relative"
                   style={{
-                    backgroundColor: 'rgba(26, 26, 26, 0.39)',
+                    backgroundColor: isLightTheme ? '#efeae2' : 'rgba(26, 26, 26, 0.39)',
                     backgroundImage: 'url(/D1f0nd0w4ts4pp1.png)',
                     backgroundSize: 'auto',
                     backgroundPosition: 'left top',
                     backgroundRepeat: 'repeat'
                   }}
                 >
-                  {/* Overlay oscuro que cubre toda la imagen repetida - opacidad 16% como en Canva */}
-                  <div className="absolute inset-0 bg-[#161616]/[0.16] pointer-events-none z-0"></div>
+                  {/* Overlay según tema: claro ≈ WhatsApp Web claro, oscuro ≈ WhatsApp Web oscuro */}
+                  <div className={`absolute inset-0 pointer-events-none z-0 ${isLightTheme ? 'bg-white/[0.06]' : 'bg-[#161616]/[0.16]'}`}></div>
                   <div className="relative z-10 h-full">
                     {activeMessages.length === 0 && (
                       <div className="flex flex-col items-center justify-center h-full min-h-[400px] text-center px-4">

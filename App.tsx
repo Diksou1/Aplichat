@@ -1272,7 +1272,7 @@ const App: React.FC = () => {
       />
       <h2
         className="text-[28px] font-bold tracking-tight mb-2"
-        style={{ color: activeIntegrationKey === 'whatsapp' ? '#111b21' : activeIntegrationColor }}
+        style={{ color: activeIntegrationKey === 'whatsapp' ? (theme === 'light' ? '#111b21' : '#25d366') : activeIntegrationColor }}
       >
         {activeChannelName}
       </h2>

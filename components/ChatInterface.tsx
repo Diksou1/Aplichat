@@ -957,8 +957,10 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
   const activeNetwork = NETWORK_CHANNELS.find((c) => c.key === channelKey) || NETWORK_CHANNELS.find((c) => c.key === 'whatsapp')!;
   const networkLabel = channelKey === 'email' ? 'Gmail' : activeNetwork.name;
   const isEmailMode = channelKey === 'email';
-  /** WhatsApp título en negro (como prod); otras redes usan su color de marca. */
-  const networkTitleColor = channelKey === 'whatsapp' ? '#111b21' : activeNetwork.brandColor;
+  /** WhatsApp: negro en modo claro, verde en oscuro para que se lea; otras redes usan su color de marca. */
+  const networkTitleColor = channelKey === 'whatsapp'
+    ? (isLightTheme ? '#111b21' : '#25d366')
+    : activeNetwork.brandColor;
 
   const openSocialPublishForChannel = (channel: string) => {
     const ch = String(channel || '').toLowerCase();
@@ -5609,7 +5611,9 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
               Cambiar red
             </p>
             {NETWORK_CHANNELS.map((ch) => {
-              const itemColor = ch.key === 'whatsapp' ? '#111b21' : ch.brandColor;
+              const itemColor = ch.key === 'whatsapp'
+                ? (isLightTheme ? '#111b21' : '#25d366')
+                : ch.brandColor;
               const selected = channelKey === ch.key;
               return (
                 <button

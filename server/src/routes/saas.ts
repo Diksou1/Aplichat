@@ -94,6 +94,11 @@ router.post('/register', async (req, res) => {
   } finally { client.release(); }
 });
 
+// CLIENT ID PÚBLICO DE GOOGLE (para el botón "Continuar con Google" en el login)
+router.get('/google-config', (_req, res) => {
+  res.json({ clientId: googleAudiences[0] || null });
+});
+
 // GOOGLE LOGIN / REGISTER GLOBAL
 router.post('/google-login', async (req, res) => {
   const { credential } = req.body;

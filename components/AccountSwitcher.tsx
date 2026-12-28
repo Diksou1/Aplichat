@@ -141,6 +141,19 @@ export function useHasPreviousAccounts(): boolean {
     refresh();
     // También consultar el servidor por si hay otras cuentas abiertas con el mismo correo
     let cancelled = false;
+    let hasToken = false;
+    try {
+      hasToken = Boolean(JSON.parse(localStorage.getItem('crm_auth') || '{}')?.token);
+    } catch {
+      // ignore
+    }
+    if (!hasToken) {
+      return () => {
+        cancelled = true;
+        window.removeEventListener(ACCOUNTS_CHANGED_EVENT, refresh);
+        window.removeEventListener('storage', refresh);
+      };
+    }
     (async () => {
       try {
         const res = await fetch(`${API_BASE_URL}/accounts/list`, { headers: getHeaders() });

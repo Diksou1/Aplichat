@@ -78,12 +78,24 @@ export const Login: React.FC<LoginProps> = ({ onLogin, apiBaseUrl }) => {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`${apiBaseUrl}/google-config`);
-        const json = await res.json().catch(() => ({}));
+        let clientId = '';
+        for (let attempt = 0; attempt < 2 && !clientId; attempt++) {
+          try {
+            const res = await fetch(`${apiBaseUrl}/google-config`);
+            const json = await res.json().catch(() => ({}));
+            clientId = String(json?.clientId || '').trim();
+          } catch {
+            // reintento
+          }
+          if (!clientId && attempt === 0) {
+            await new Promise((r) => window.setTimeout(r, 1500));
+          }
+        }
         if (cancelled) return;
-        const clientId = String(json?.clientId || '').trim();
         if (!clientId) {
-          setGoogleError('Google no está configurado en el servidor.');
+          setGoogleError(
+            'No se pudo cargar el acceso con Google desde el servidor. Recarga la página en unos segundos.'
+          );
           return;
         }
         setGoogleClientId(clientId);

@@ -102,6 +102,38 @@
       font-size: 14px;
     }
 
+    /* ===== Modo oscuro: revierte las clases claras fijas del JSX ===== */
+    html.theme-dark body {
+      background: #0b141a !important;
+      color: #e9edef !important;
+    }
+    html.theme-dark .bg-\[\#ffffff\],
+    html.theme-dark .bg-white {
+      background-color: #202c33 !important;
+    }
+    html.theme-dark .bg-\[\#f5f6f6\] {
+      background-color: #2a3942 !important;
+    }
+    html.theme-dark .bg-\[\#f0f2f5\] {
+      background-color: #111b21 !important;
+    }
+    html.theme-dark .bg-\[\#161616\]\/\[0\.69\],
+    html.theme-dark .bg-\[\#161616\] {
+      background-color: #111b21 !important;
+    }
+    html.theme-dark .text-\[\#111b21\] {
+      color: #e9edef !important;
+    }
+    html.theme-dark .text-\[\#54656f\] {
+      color: #8696a0 !important;
+    }
+    html.theme-dark .border-\[\#e9edef\] {
+      border-color: #2a3942 !important;
+    }
+    html.theme-dark .bg-\[\#193b21\] {
+      background-color: #005c4b !important;
+    }
+
     /* Ajustes globales para modo claro */
     html.theme-light body {
       background: #f3f5f9 !important;

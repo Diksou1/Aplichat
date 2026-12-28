@@ -20,6 +20,9 @@ declare global {
 }
 
 const GIS_SCRIPT_ID = 'google-identity-services';
+/** Client ID público de OAuth Web (no es secreto; se usa si el backend no responde). */
+const FALLBACK_GOOGLE_CLIENT_ID =
+  '79455911942-hicgk1vs52vpcubqftlma8aeqnrl9i8k.apps.googleusercontent.com';
 
 function loadGoogleIdentityScript(): Promise<void> {
   if (window.google?.accounts?.id) return Promise.resolve();
@@ -92,12 +95,7 @@ export const Login: React.FC<LoginProps> = ({ onLogin, apiBaseUrl }) => {
           }
         }
         if (cancelled) return;
-        if (!clientId) {
-          setGoogleError(
-            'No se pudo cargar el acceso con Google desde el servidor. Recarga la página en unos segundos.'
-          );
-          return;
-        }
+        if (!clientId) clientId = FALLBACK_GOOGLE_CLIENT_ID;
         setGoogleClientId(clientId);
         await loadGoogleIdentityScript();
         if (cancelled || !googleButtonRef.current || !window.google?.accounts?.id) return;
@@ -115,8 +113,8 @@ export const Login: React.FC<LoginProps> = ({ onLogin, apiBaseUrl }) => {
           type: 'standard',
           theme: isLight ? 'outline' : 'filled_black',
           size: 'large',
-          text: 'continue_with',
-          shape: 'pill',
+          text: 'signin_with',
+          shape: 'rectangular',
           width: 320,
           locale: 'es',
         });

@@ -5606,7 +5606,13 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
             onClick={() => setShowNetworkMenu(false)}
             aria-hidden
           />
-          <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[201] bg-white border border-[#e9edef] rounded-2xl shadow-2xl min-w-[280px] max-w-[90vw] py-2 overflow-hidden">
+          <div
+            className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[201] border rounded-2xl shadow-2xl min-w-[280px] max-w-[90vw] py-2 overflow-hidden"
+            style={{
+              backgroundColor: isLightTheme ? '#ffffff' : '#1e1e1e',
+              borderColor: isLightTheme ? '#e9edef' : '#303030',
+            }}
+          >
             <p className="px-4 py-2 text-[11px] font-black uppercase tracking-widest text-[#8696a0]">
               Cambiar red
             </p>
@@ -5623,7 +5629,12 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
                   className={`w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[#f5f6f6] transition-colors border-l-[3px] ${
                     selected ? 'bg-[#f0f2f5]' : 'bg-transparent'
                   }`}
-                  style={{ borderLeftColor: ch.brandColor }}
+                  style={{
+                    borderLeftColor: ch.brandColor,
+                    backgroundColor: selected
+                      ? (isLightTheme ? '#f0f2f5' : '#262626')
+                      : undefined,
+                  }}
                 >
                   <span
                     className="w-2.5 h-2.5 rounded-full shrink-0"

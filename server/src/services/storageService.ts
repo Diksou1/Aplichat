@@ -1,56 +1,92 @@
-import { Storage } from "@google-cloud/storage";
 import path from "path";
 import fs from "fs";
 import crypto from "crypto";
 import { logger } from "../utils/logger.js";
 
-// Configuración de la cuenta de servicio
-const KEY_FILE_PATH_ROOT = path.join(process.cwd(), "config", "service-account.json");
-const KEY_FILE_PATH_SRC = path.join(process.cwd(), "src", "config", "service-account.json");
+/**
+ * Almacenamiento de archivos.
+ * - Si hay credenciales de Cloudflare R2 (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
+ *   R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME), todo se sube/sirve desde R2.
+ * - Si no, se mantiene el modo legacy de Google Cloud Storage.
+ */
 
-let storage: Storage;
+const R2_ACCOUNT_ID = (process.env.R2_ACCOUNT_ID || "").trim();
+const R2_ACCESS_KEY_ID = (process.env.R2_ACCESS_KEY_ID || "").trim();
+const R2_SECRET_ACCESS_KEY = (process.env.R2_SECRET_ACCESS_KEY || "").trim();
+const R2_BUCKET_NAME = (process.env.R2_BUCKET_NAME || "").trim();
+const R2_PUBLIC_BASE_URL = (process.env.R2_PUBLIC_BASE_URL || "").trim().replace(/\/+$/, "");
 
-const GCP_PROJECT_ID = process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || "cubic-9dfb1";
+export const R2_ENABLED = Boolean(
+  R2_ACCOUNT_ID && R2_ACCESS_KEY_ID && R2_SECRET_ACCESS_KEY && R2_BUCKET_NAME
+);
 
-try {
-  if (fs.existsSync(KEY_FILE_PATH_ROOT)) {
-    storage = new Storage({
-      keyFilename: KEY_FILE_PATH_ROOT,
-      projectId: GCP_PROJECT_ID,
-    });
-    logger.info("Google Cloud Storage inicializado con credenciales de root/config.");
-  } else if (fs.existsSync(KEY_FILE_PATH_SRC)) {
-    storage = new Storage({
-      keyFilename: KEY_FILE_PATH_SRC,
-      projectId: GCP_PROJECT_ID,
-    });
-    logger.info("Google Cloud Storage inicializado con credenciales de src/config.");
-  } else {
-    // Si no hay archivo, Google buscará automáticamente en GOOGLE_APPLICATION_CREDENTIALS o en el entorno del servicio (Cloud Run)
-    storage = new Storage({
-      projectId: GCP_PROJECT_ID,
-    });
-    logger.info(`Google Cloud Storage inicializado con credenciales de entorno (Project: ${GCP_PROJECT_ID}).`);
+let r2ClientPromise: Promise<any> | null = null;
+async function getR2Client(): Promise<any> {
+  if (!r2ClientPromise) {
+    r2ClientPromise = import("@aws-sdk/client-s3").then(({ S3Client }) =>
+      new S3Client({
+        region: "auto",
+        endpoint: `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+        credentials: {
+          accessKeyId: R2_ACCESS_KEY_ID,
+          secretAccessKey: R2_SECRET_ACCESS_KEY,
+        },
+        forcePathStyle: true,
+      })
+    );
   }
-} catch (error) {
-  logger.error("Error al inicializar Google Cloud Storage:", error);
-  // Fallback para evitar que el servidor no arranque si falla la conexión inicial
-  storage = new Storage({
-    projectId: GCP_PROJECT_ID,
-  });
+  return r2ClientPromise;
 }
 
-const BUCKET_NAME = process.env.GCS_BUCKET_NAME || "cubic-9dfb1-crm-media";
-const bucket = storage.bucket(BUCKET_NAME);
+function getR2PublicUrl(key: string): string {
+  const safeKey = String(key)
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+  const base = R2_PUBLIC_BASE_URL || `https://${R2_BUCKET_NAME}.${R2_ACCOUNT_ID}.r2.dev`;
+  return `${base}/${safeKey}`;
+}
 
-// Caché para URLs firmadas para evitar llamadas excesivas a la API de GCS
+// Configuración legacy de Google Cloud Storage
+const KEY_FILE_PATH_ROOT = path.join(process.cwd(), "config", "service-account.json");
+const KEY_FILE_PATH_SRC = path.join(process.cwd(), "src", "config", "service-account.json");
+const GCP_PROJECT_ID = process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || "cubic-9dfb1";
+const BUCKET_NAME = process.env.GCS_BUCKET_NAME || "cubic-9dfb1-crm-media";
+
+let gcsBucketPromise: Promise<any> | null = null;
+async function getGcsBucket(): Promise<any> {
+  if (!gcsBucketPromise) {
+    gcsBucketPromise = import("@google-cloud/storage").then(({ Storage }) => {
+      let storage: any;
+      try {
+        if (fs.existsSync(KEY_FILE_PATH_ROOT)) {
+          storage = new Storage({ keyFilename: KEY_FILE_PATH_ROOT, projectId: GCP_PROJECT_ID });
+          logger.info("Google Cloud Storage inicializado con credenciales de root/config.");
+        } else if (fs.existsSync(KEY_FILE_PATH_SRC)) {
+          storage = new Storage({ keyFilename: KEY_FILE_PATH_SRC, projectId: GCP_PROJECT_ID });
+          logger.info("Google Cloud Storage inicializado con credenciales de src/config.");
+        } else {
+          storage = new Storage({ projectId: GCP_PROJECT_ID });
+          logger.info(`Google Cloud Storage inicializado con credenciales de entorno (Project: ${GCP_PROJECT_ID}).`);
+        }
+      } catch (error) {
+        logger.error("Error al inicializar Google Cloud Storage:", error);
+        storage = new Storage({ projectId: GCP_PROJECT_ID });
+      }
+      return storage.bucket(BUCKET_NAME);
+    });
+  }
+  return gcsBucketPromise;
+}
+
+// Caché para URLs firmadas de GCS para evitar llamadas excesivas a la API
 const urlCache = new Map<string, { url: string; expiresAt: number }>();
-const CACHE_TTL = 50 * 60 * 1000; // 50 minutos (las URLs duran 1 hora)
+const CACHE_TTL = 50 * 60 * 1000; // 50 minutos (las URLs duran 7 días)
 
 async function checkStorageQuota(additionalBytes: number, slotId: string = 'slot-1'): Promise<void> {
   const { query } = await import("../config/database.js");
   const { SettingsModel } = await import("../models/Settings.js");
-  
+
   // 1. Obtener uso actual
   try {
     const statsResult = await query(
@@ -75,17 +111,16 @@ async function optimizeMediaBeforeUpload(tempPath: string, type: string): Promis
   try {
     const os = await import("os");
     const path = await import("path");
-    const fs = await import("fs");
 
     if (type === 'image') {
       const webpPath = path.join(os.tmpdir(), `opt_${Date.now()}.webp`);
       const { default: ffmpeg } = await import("fluent-ffmpeg");
       const { default: ffmpegPath } = await import("ffmpeg-static");
-      
+
       if (ffmpegPath) {
         ffmpeg.setFfmpegPath(ffmpegPath);
       }
-      
+
       return new Promise((resolve) => {
         ffmpeg(tempPath)
           .outputOptions(['-q:v 75', '-vf scale=1200:-1:force_original_aspect_ratio=decrease'])
@@ -112,11 +147,11 @@ function generateFileHash(data: Buffer | string): string {
   if (Buffer.isBuffer(data)) {
     hash.update(data);
   } else {
-    // Es una ruta de archivo
     hash.update(fs.readFileSync(data));
   }
   return hash.digest('hex');
 }
+
 /**
  * @param file Objeto de archivo (compatible con Multer)
  * @param type Tipo de multimedia (image, video, audio, document)
@@ -127,11 +162,12 @@ export async function uploadFileToStorage(
   type: string,
   slotId: string = 'slot-1'
 ): Promise<{ destination: string; size: number; hash: string }> {
+  const provider = R2_ENABLED ? "R2" : "GCS";
   try {
     const fileData = file.buffer || file.path!;
     const fileHash = generateFileHash(fileData);
 
-    // 1. Verificar deduplicación en la base de datos (con protección ante errores)
+    // 1. Verificar deduplicación en la base de datos (solo URLs del proveedor activo)
     try {
       const { query } = await import("../config/database.js");
       const existingResult = await query(
@@ -141,20 +177,26 @@ export async function uploadFileToStorage(
 
       if (existingResult.rows.length > 0) {
         const existing = existingResult.rows[0];
-        logger.info(`Deduplicación activa: usando archivo existente para hash ${fileHash}`);
-        return { 
-          destination: existing.media_url, 
-          size: parseInt(existing.file_size, 10),
-          hash: fileHash 
-        };
+        const reusable =
+          R2_ENABLED
+            ? !/firebasestorage\.googleapis\.com|googleapis\.com/i.test(String(existing.media_url || ""))
+            : !/\.r2\.dev|r2\.cloudflarestorage\.com/i.test(String(existing.media_url || ""));
+        if (reusable) {
+          logger.info(`Deduplicación activa: usando archivo existente para hash ${fileHash}`);
+          return {
+            destination: existing.media_url,
+            size: parseInt(existing.file_size, 10),
+            hash: fileHash,
+          };
+        }
       }
     } catch (e) {
       logger.warn("Deduplicación fallida (DB error), procediendo con subida", e);
     }
 
-    const destination = `global/${type}s/${Date.now()}-${file.originalname.replace(/\s+/g, "_")}`;
-    const blob = bucket.file(destination);
-    
+    const safeName = String(file.originalname || "file").replace(/[^a-zA-Z0-9._-]/g, "_");
+    const destination = `global/${type}s/${Date.now()}-${crypto.randomBytes(4).toString("hex")}-${safeName}`;
+
     let size = 0;
     if (file.buffer) {
       size = file.buffer.length;
@@ -182,32 +224,50 @@ export async function uploadFileToStorage(
     // Verificar cuota antes de subir
     await checkStorageQuota(size, slotId);
 
-    if (file.buffer) {
-      size = file.buffer.length;
-      await blob.save(file.buffer, {
-        resumable: false,
-        contentType: file.mimetype,
-      });
-    } else if (finalPath) {
-      await bucket.upload(finalPath, {
-        destination,
-        resumable: false,
-        metadata: {
-          contentType: finalMime,
-        },
-      });
-      // Limpiar archivo optimizado temporal si se creó uno nuevo
-      if (finalPath !== file.path) {
+    if (R2_ENABLED) {
+      const client = await getR2Client();
+      const { PutObjectCommand } = await import("@aws-sdk/client-s3");
+      const body = file.buffer || (finalPath ? fs.readFileSync(finalPath) : null);
+      if (!body) {
+        throw new Error("El archivo no tiene buffer ni ruta local.");
+      }
+      await client.send(
+        new PutObjectCommand({
+          Bucket: R2_BUCKET_NAME,
+          Key: destination,
+          Body: body,
+          ContentType: finalMime || file.mimetype || "application/octet-stream",
+        })
+      );
+      if (finalPath && finalPath !== file.path) {
         try { fs.unlinkSync(finalPath); } catch (e) {}
       }
     } else {
-      throw new Error("El archivo no tiene buffer ni ruta local.");
+      const bucket = await getGcsBucket();
+      const blob = bucket.file(destination);
+      if (file.buffer) {
+        await blob.save(file.buffer, {
+          resumable: false,
+          contentType: file.mimetype,
+        });
+      } else if (finalPath) {
+        await bucket.upload(finalPath, {
+          destination,
+          resumable: false,
+          metadata: { contentType: finalMime },
+        });
+        if (finalPath !== file.path) {
+          try { fs.unlinkSync(finalPath); } catch (e) {}
+        }
+      } else {
+        throw new Error("El archivo no tiene buffer ni ruta local.");
+      }
     }
 
-    logger.info(`Archivo subido a GCS: ${destination} (${size} bytes) [Hash: ${fileHash}]`);
+    logger.info(`Archivo subido a ${provider}: ${destination} (${size} bytes) [Hash: ${fileHash}]`);
     return { destination, size, hash: fileHash };
   } catch (error: any) {
-    logger.error("Error al subir archivo a GCS:", {
+    logger.error(`Error al subir archivo a ${provider}:`, {
       error: error.message,
       stack: error.stack,
       fileName: file.originalname,
@@ -218,52 +278,58 @@ export async function uploadFileToStorage(
 }
 
 /**
- * Descarga un archivo privado del bucket GCS por su ruta interna.
+ * Descarga un archivo privado del bucket por su ruta interna.
  */
 export async function downloadFileFromStorage(filePath: string): Promise<Buffer> {
   const trimmed = String(filePath || '').trim();
   if (!trimmed || trimmed.startsWith('http') || trimmed.startsWith('/uploads/')) {
     throw new Error('Ruta de archivo inválida');
   }
+  if (R2_ENABLED) {
+    const client = await getR2Client();
+    const { GetObjectCommand } = await import("@aws-sdk/client-s3");
+    const response = await client.send(
+      new GetObjectCommand({ Bucket: R2_BUCKET_NAME, Key: trimmed })
+    );
+    const bytes = await response.Body?.transformToByteArray();
+    return Buffer.from(bytes || []);
+  }
+  const bucket = await getGcsBucket();
   const [data] = await bucket.file(trimmed).download();
   return data;
 }
 
 /**
- * Genera una URL firmada (temporal) para visualizar un archivo privado.
- * @param filePath Ruta interna del archivo en el bucket
- * @returns URL firmada válida por 1 hora
+ * Genera la URL para visualizar un archivo.
+ * - R2: URL pública del bucket (no caduca).
+ * - GCS: URL firmada válida por 7 días.
  */
 export async function getSignedUrl(filePath: string): Promise<string> {
   if (!filePath) return "";
-  
+
   // Si la ruta ya es una URL pública (fallback para compatibilidad), la devolvemos tal cual
   if (filePath.startsWith("http") || filePath.startsWith("/uploads/")) {
     return filePath;
   }
 
+  if (R2_ENABLED) {
+    return getR2PublicUrl(filePath);
+  }
+
   try {
-    // 1. Verificar caché
     const cached = urlCache.get(filePath);
     if (cached && cached.expiresAt > Date.now()) {
       return cached.url;
     }
 
-    const file = bucket.file(filePath);
-
-    // 2. Generar URL firmada efectiva por 1 hora
-    const [url] = await file.getSignedUrl({
+    const bucket = await getGcsBucket();
+    const [url] = await bucket.file(filePath).getSignedUrl({
       version: 'v4',
       action: 'read',
-      expires: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 días
+      expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
     });
 
-    // 3. Guardar en caché
-    urlCache.set(filePath, {
-      url,
-      expiresAt: Date.now() + CACHE_TTL,
-    });
-
+    urlCache.set(filePath, { url, expiresAt: Date.now() + CACHE_TTL });
     return url;
   } catch (error) {
     logger.error(`Error al generar URL firmada para ${filePath}:`, error);
@@ -272,8 +338,7 @@ export async function getSignedUrl(filePath: string): Promise<string> {
 }
 
 /**
- * Elimina un archivo de Google Cloud Storage.
- * @param filePath Ruta interna del archivo en el bucket
+ * Elimina un archivo del almacenamiento.
  */
 export async function deleteFileFromStorage(filePath: string): Promise<void> {
   if (!filePath || filePath.startsWith("http") || filePath.startsWith("/uploads/")) {
@@ -281,10 +346,17 @@ export async function deleteFileFromStorage(filePath: string): Promise<void> {
   }
 
   try {
-    const file = bucket.file(filePath);
-    await file.delete();
+    if (R2_ENABLED) {
+      const client = await getR2Client();
+      const { DeleteObjectCommand } = await import("@aws-sdk/client-s3");
+      await client.send(new DeleteObjectCommand({ Bucket: R2_BUCKET_NAME, Key: filePath }));
+      logger.info(`Archivo eliminado de R2: ${filePath}`);
+      return;
+    }
+    const bucket = await getGcsBucket();
+    await bucket.file(filePath).delete();
     logger.info(`Archivo eliminado de GCS: ${filePath}`);
   } catch (error) {
-    logger.error(`Error al eliminar archivo de GCS ${filePath}:`, error);
+    logger.error(`Error al eliminar archivo ${filePath}:`, error);
   }
 }

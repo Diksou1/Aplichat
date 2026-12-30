@@ -29,8 +29,7 @@ async function getR2Client() {
 }
 function getR2PublicUrl(key) {
   const safeKey = String(key).split("/").map((segment) => encodeURIComponent(segment)).join("/");
-  const base = R2_PUBLIC_BASE_URL || `https://${R2_BUCKET_NAME}.${R2_ACCOUNT_ID}.r2.dev`;
-  return `${base}/${safeKey}`;
+  return `${R2_PUBLIC_BASE_URL}/${safeKey}`;
 }
 const KEY_FILE_PATH_ROOT = path.join(process.cwd(), "config", "service-account.json");
 const KEY_FILE_PATH_SRC = path.join(process.cwd(), "src", "config", "service-account.json");
@@ -243,7 +242,22 @@ async function getSignedUrl(filePath) {
     return filePath;
   }
   if (R2_ENABLED) {
-    return getR2PublicUrl(filePath);
+    if (R2_PUBLIC_BASE_URL) {
+      return getR2PublicUrl(filePath);
+    }
+    try {
+      const client = await getR2Client();
+      const { GetObjectCommand } = await import("@aws-sdk/client-s3");
+      const { getSignedUrl: presign } = await import("@aws-sdk/s3-request-presigner");
+      return await presign(
+        client,
+        new GetObjectCommand({ Bucket: R2_BUCKET_NAME, Key: filePath }),
+        { expiresIn: 7 * 24 * 60 * 60 }
+      );
+    } catch (error) {
+      logger.error(`Error al generar URL de R2 para ${filePath}:`, error);
+      return "";
+    }
   }
   try {
     const cached = urlCache.get(filePath);

@@ -296,7 +296,7 @@ export const CampaignCreator: React.FC<CampaignCreatorProps> = ({ users, onAddBr
   }, [showEmojiPicker, activeEmojiCategory]);
 
   return (
-    <div className="w-full h-full flex flex-col bg-black text-[#e9edef] overflow-hidden">
+    <div className="campaign-root w-full h-full flex flex-col bg-black text-[#e9edef] overflow-hidden">
       {/* Main Container: Two Panels */}
       <div className="flex flex-1 overflow-hidden">
 
@@ -1635,7 +1635,7 @@ export const CampaignCreator: React.FC<CampaignCreatorProps> = ({ users, onAddBr
           >
             <div className="relative z-10">
               {/* Overlay */}
-              <div className="absolute inset-0 bg-[#0b141a]/96 pointer-events-none"></div>
+              <div className="campaign-chat-overlay absolute inset-0 bg-[#0b141a]/96 pointer-events-none"></div>
 
               <div className="relative z-10 space-y-4">
                 {/* "Hoy" label */}

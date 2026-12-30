@@ -1236,18 +1236,21 @@ export function SettingsIntegrationsPane() {
       if (showEasyMode && connectionMode === 'easy') {
         // WhatsApp usa la tarjeta Embedded Signup (enlace Meta + Facebook) en Checklist
         if (selectedKey === 'whatsapp') return null;
-        return (
-          <button
-            type="button"
-            onClick={handleFacebookLogin}
-            className={`${baseBtn} bg-[#1877F2] hover:bg-[#166fe5] ring-4 ring-[#1877F2]/10`}
-          >
-            <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-            </svg>
-            Iniciar sesión con Facebook
-          </button>
-        );
+        if (selectedKey === 'instagram' || selectedKey === 'messenger') {
+          const isIg = selectedKey === 'instagram';
+          return (
+            <button
+              type="button"
+              onClick={isIg ? handleInstagramConnect : handleMessengerConnect}
+              disabled={connectingMetaOAuth}
+              className={`${baseBtn} ${isIg ? '' : 'bg-[#0084FF] hover:bg-[#0073e0] ring-4 ring-[#0084FF]/10'}`}
+              style={isIg ? { background: 'linear-gradient(135deg, #f09433 0%, #e6683c 35%, #dc2743 65%, #bc1888 100%)' } : undefined}
+            >
+              {connectingMetaOAuth ? 'Conectando…' : isIg ? 'Conectar Instagram' : 'Conectar Messenger'}
+            </button>
+          );
+        }
+        return null;
       }
 
       if (selectedKey === 'whatsapp') {
@@ -1631,18 +1634,22 @@ export function SettingsIntegrationsPane() {
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-6 sm:justify-between pt-4">
-          {!isConnected && <ContinueButton />}
+          {!channelConnected && <ContinueButton />}
           <div className="text-xs text-[#8696a0] min-h-[1.25rem]">
             {selectedKey === 'whatsapp' && whatsappActionFeedback ? (
               <div className={`px-4 py-2 rounded-xl border ${whatsappActionFeedback.ok ? 'bg-green-500/10 border-green-500/20 text-green-400' : 'bg-red-500/10 border-red-500/20 text-red-400'} font-bold`}>
                 {whatsappActionFeedback.message}
               </div>
-            ) : connected ? (
+            ) : channelConnected ? (
               <div className="px-4 py-2 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 font-bold">
                 Canal Activo y Sincronizado
               </div>
             ) : (
-              <span className="italic opacity-50">Esperando finalización del flujo de conexión...</span>
+              <span className="italic opacity-50">
+                {showEasyMode && connectionMode === 'easy' && (selectedKey === 'instagram' || selectedKey === 'messenger')
+                  ? 'Pulsa el botón para conectar tu cuenta de Meta.'
+                  : 'Esperando finalización del flujo de conexión...'}
+              </span>
             )}
           </div>
         </div>

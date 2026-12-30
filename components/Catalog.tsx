@@ -1283,17 +1283,17 @@ export const Catalog: React.FC<CatalogProps> = ({ token, theme = 'dark', activeS
           </div>
           <button
             type="button"
-            onClick={openBackgroundPicker}
+            onClick={() => backgroundInputRef.current?.click()}
             disabled={uploadingBackground || applyingTemplate}
             className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full bg-white/95 text-gray-900 text-xs sm:text-sm font-semibold shadow-lg hover:bg-white transition disabled:opacity-60 min-h-[40px]"
           >
             {uploadingBackground || applyingTemplate ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <Palette className="w-4 h-4 text-red-600" />
+              <ImageIcon className="w-4 h-4 text-red-600" />
             )}
-            <span className="hidden xs:inline sm:inline">Cambiar tema</span>
-            <span className="sm:hidden">Tema</span>
+            <span className="hidden xs:inline sm:inline">Subir foto o video</span>
+            <span className="sm:hidden">Foto/video</span>
           </button>
         </div>
         <input
@@ -1449,7 +1449,7 @@ export const Catalog: React.FC<CatalogProps> = ({ token, theme = 'dark', activeS
                 type="button"
                 onClick={handlePublish}
                 disabled={publishing}
-                className={`col-span-2 sm:col-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-semibold min-h-[44px] ${
+                className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-semibold min-h-[44px] ${
                   hasUnpublishedChanges
                     ? 'bg-green-600 hover:bg-green-700 text-white'
                     : 'bg-white border border-green-200 text-green-700 hover:bg-green-50'
@@ -1475,6 +1475,19 @@ export const Catalog: React.FC<CatalogProps> = ({ token, theme = 'dark', activeS
                 <ExternalLink className="w-4 h-4" />
                 Ver página
               </a>
+              <button
+                type="button"
+                onClick={openBackgroundPicker}
+                disabled={uploadingBackground || applyingTemplate}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-medium border border-red-200 bg-white hover:bg-red-50 text-red-700 min-h-[44px] disabled:opacity-60"
+              >
+                {uploadingBackground || applyingTemplate ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Palette className="w-4 h-4" />
+                )}
+                Cambiar tema
+              </button>
             </div>
           </div>
         )}
